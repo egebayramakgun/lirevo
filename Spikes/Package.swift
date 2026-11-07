@@ -1,0 +1,20 @@
+// swift-tools-version: 6.0
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import PackageDescription
+
+// M0 spike'ları (docs/implementation_plan.md M0). Ana projeden bağımsızdır; buradaki kod
+// ana projeye kopyalanmaz, yalnız öğrenilen sonuç docs/spikes/S<n>.md'ye yazılır.
+// Derleme ve paketleme: Spikes/bundle.sh <ÜrünAdı>
+
+let package = Package(
+    name: "Spikes",
+    platforms: [.macOS("14.2")],
+    targets: [
+        .target(name: "SpikeAtomics"),
+        .target(name: "SpikeSupport"),
+        .executableTarget(name: "S1AudioTap", dependencies: ["SpikeSupport", "SpikeAtomics"]),
+        .executableTarget(name: "S2NowPlaying", dependencies: ["SpikeSupport"]),
+    ],
+    swiftLanguageModes: [.v6]
+)
