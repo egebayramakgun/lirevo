@@ -6,16 +6,25 @@ import SwiftUI
 /// Menü çubuğu uygulaması. Dock ikonu yoktur (`LSUIElement = YES`, docs/prd.md F-01).
 @main
 struct LirevoApp: App {
-    private let appInfo = AppInfo.current
+    @State private var environment = AppEnvironment()
 
     var body: some Scene {
         MenuBarExtra {
-            MenuPanelView(appInfo: appInfo)
+            MenuPanelView(appInfo: environment.appInfo, status: environment.systemStatus)
         } label: {
             // Geçici simge: nihai şablon görsel docs/ui_ux_brief.md §2 ile M7-T2'de gelir.
             Image(systemName: "music.note")
-                .accessibilityLabel(Text(verbatim: appInfo.name))
+                .accessibilityLabel(Text(verbatim: environment.appInfo.name))
         }
         .menuBarExtraStyle(.window)
+
+        Window(Text("System Status"), id: SystemStatusView.windowID) {
+            SystemStatusView(
+                model: environment.systemStatus,
+                showsSampleNotice: environment.usesSampleServices
+            )
+        }
+        .windowResizability(.contentSize)
+        .defaultPosition(.center)
     }
 }

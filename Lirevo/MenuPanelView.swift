@@ -4,17 +4,22 @@ import AppKit
 import Core
 import SwiftUI
 
-/// Menü çubuğu paneli iskeleti (M1-T2). Bölümler docs/ui_ux_brief.md §4'e göre
-/// sonraki görevlerde eklenir: Şimdi çalıyor (M2-T8), Sistem Durumu (M1-T5),
-/// sahneler ve hızlı geçişler (M7-T2).
+/// Menü çubuğu paneli iskeleti. Bölümler docs/ui_ux_brief.md §4'e göre sonraki görevlerde eklenir:
+/// Şimdi çalıyor (M2-T8), sahneler ve hızlı geçişler (M7-T2).
 struct MenuPanelView: View {
     let appInfo: AppInfo
+    let status: SystemStatusModel
+
+    @Environment(\.openWindow) private var openWindow
 
     /// docs/ui_ux_brief.md §4: 340 pt genişlik.
     static let width: CGFloat = 340
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if status.needsAttention {
+                attentionStrip
+            }
             header
             Divider()
             emptyState
@@ -22,6 +27,29 @@ struct MenuPanelView: View {
             footer
         }
         .frame(width: Self.width)
+        .task { await status.refresh() }
+    }
+
+    /// docs/ui_ux_brief.md §4: bir alt sistem `unavailable` ise tek satırlık sarı şerit.
+    private var attentionStrip: some View {
+        Button(action: openSystemStatus) {
+            HStack(spacing: 6) {
+                Image(systemName: "exclamationmark.triangle.fill")
+                    .accessibilityHidden(true)
+                Text("Something isn't working fully. Click for details.")
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .font(.caption)
+            .foregroundStyle(.black)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity)
+            .background(Color.yellow)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("panel.attention")
     }
 
     private var header: some View {
@@ -56,6 +84,9 @@ struct MenuPanelView: View {
 
     private var footer: some View {
         HStack {
+            Button("System Status", action: openSystemStatus)
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("panel.systemStatus")
             Spacer()
             Button("Quit") {
                 NSApplication.shared.terminate(nil)
@@ -67,10 +98,10 @@ struct MenuPanelView: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
     }
-}
 
-#Preview {
-    MenuPanelView(appInfo: AppInfo(
-        name: "Preview", bundleIdentifier: "preview", version: "0.0.0", build: "0", website: nil
-    ))
+    private func openSystemStatus() {
+        // LSUIElement uygulamada pencerenin öne gelmesi için uygulamayı etkinleştir.
+        NSApplication.shared.activate()
+        openWindow(id: SystemStatusView.windowID)
+    }
 }

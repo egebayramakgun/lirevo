@@ -229,8 +229,16 @@ Sahne düzenleme kuralı: Bir sahne seçiliyken Işık/Sözler sekmesindeki değ
 | Kilit ekranı katmanı | Kapalı / Etkin / Bu macOS'ta desteklenmiyor | Sahne Modu'nu dene |
 | Güç | AC 60 fps / Pil 30 fps / Termal kısıtlama | — |
 | Güncelleme | Güncel / Yeni sürüm var | Güncelle |
+| Veritabanı | Çalışıyor / Kısıtlı (geçici bellek içi) | — |
 
 "Teşhis paketini kopyala" düğmesi.
+
+Uygulama (M1-T5 iskeleti):
+- Kaynak: `Core.HealthRegistry` (kayıt sırası = satır sırası). Liste, herhangi bir `HealthChanged` olayında ve panel/pencere açıldığında yenilenir.
+- Satır: simge + alt sistem adı + durum metni (Çalışıyor / Kısıtlı çalışıyor / Kullanılamıyor / Kapalı). `HealthState.reason` gösterilmez.
+- Panelde "Sistem Durumu" düğmesi; bir alt sistem `unavailable` ise panelin üstünde sarı şerit (`ui_ux_brief.md` §4), tıklanınca pencere açılır.
+- Debug derlemesinde gerçek servisler gelene kadar bu tablodaki alt sistemler için örnek (sahte) servisler kaydedilir ve pencerede "Örnek veriler" notu görünür. Release'te yalnız gerçek servisler (şu an Veritabanı) listelenir.
+- Satır eylemleri ve "Teşhis paketini kopyala" ilgili görevlerde gelir (M2-T6, M3-T6, M8-T7).
 
 ## 12. Klip dışa aktarma akışı (v1.5)
 
