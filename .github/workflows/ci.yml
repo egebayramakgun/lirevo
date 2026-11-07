@@ -27,7 +27,8 @@ concurrency:
 
 env:
   SIGNING_FLAGS: CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
-  STRICT_FLAGS: SWIFT_TREAT_WARNINGS_AS_ERRORS=YES GCC_TREAT_WARNINGS_AS_ERRORS=YES
+  # Yalnız proje hedefleri (Config/App.xcconfig); uzak paketler (GRDB) etkilenmez.
+  STRICT_FLAGS: LIREVO_STRICT_WARNINGS=YES
   DERIVED_DATA: ${{ github.workspace }}/DerivedData
 
 jobs:

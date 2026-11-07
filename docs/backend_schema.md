@@ -145,7 +145,9 @@ CREATE TABLE clip_export (
 - 180 gündür çalınmamış `track` kayıtlarını sil (offset'i olanlar hariç).
 - `PRAGMA optimize`.
 
-**Migration kuralı**: Her şema değişikliği yeni bir GRDB migration'ı; önbellek tablolarında uyumsuzlukta tabloyu düşürüp yeniden oluşturmak kabul edilir, `track_offset` asla düşürülmez.
+Uygulama (M1-T4): Bakım `AppDatabase.startMaintenanceSchedule()` ile açılışta hemen, sonra 24 saatte bir çalışır (`Persistence/Maintenance.swift`). Silmeler tek işlemde, `PRAGMA optimize` işlem dışında yapılır. Hata uygulamayı durdurmaz; `persistence` sağlığı `degraded` olur. Zaman alanları unix saniyedir.
+
+**Migration kuralı**: Her şema değişikliği yeni bir GRDB migration'ı (`Persistence/Migrations.swift`, şu an `v1`); yayınlanmış migration değiştirilmez. Önbellek tablolarında uyumsuzlukta tabloyu düşürüp yeniden oluşturmak kabul edilir, `track_offset` asla düşürülmez; bu yüzden GRDB'nin `eraseDatabaseOnSchemaChange` seçeneği kullanılmaz. Yabancı anahtarlar açıktır (cascade'ler buna dayanır).
 
 ## 3. UserDefaults anahtarları
 

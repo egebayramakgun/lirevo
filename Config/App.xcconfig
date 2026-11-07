@@ -28,6 +28,13 @@ EXCLUDED_ARCHS = x86_64
 SWIFT_VERSION = 6.0
 SWIFT_STRICT_CONCURRENCY = complete
 
+// Uyarıları hata say: yalnız bu projenin hedefleri. CI `LIREVO_STRICT_WARNINGS=YES` geçer.
+// (SWIFT_TREAT_WARNINGS_AS_ERRORS komut satırından verilirse uzak paketlere de uygulanır ve
+// Xcode'un onlar için kullandığı -suppress-warnings ile çakışır.)
+LIREVO_STRICT_WARNINGS = NO
+SWIFT_TREAT_WARNINGS_AS_ERRORS = $(LIREVO_STRICT_WARNINGS)
+GCC_TREAT_WARNINGS_AS_ERRORS = $(LIREVO_STRICT_WARNINGS)
+
 // MARK: - Güvenlik ve dağıtım (docs/trd.md §2)
 
 ENABLE_APP_SANDBOX = NO

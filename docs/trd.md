@@ -59,7 +59,7 @@ App (Lirevo.app)
  ├─ Language          SymbolMapper, Translator, Romanizer
  ├─ Platform          PowerGovernor, LockStateMonitor, DisplayAwake, ForegroundAppMonitor, Hotkeys
  ├─ Services          CapabilitiesService, UpdateService
- ├─ Persistence       Database (GRDB), PresetStore, SettingsStore
+ ├─ Persistence       AppDatabase (GRDB), Migrations, Maintenance, StorageLocations, PresetStore, SettingsStore
  ├─ Core              Modeller, EventBus, Logger, FeatureFlags, Health, AppInfo
  └─ CAtomics          C hedefi: stdatomic sarmalayıcıları (kilitsiz halka arabellek indeksleri)
 ```
@@ -270,7 +270,7 @@ protocol PresentationHost: AnyObject {
 
 ## 5. Eşzamanlılık modeli
 - `@MainActor`: UI, pencere yönetimi, SceneEngine'in kare çıktısını tüketen renderer'lar.
-- `actor`: `NowPlayingService`, `LyricsService`, `PaletteService`, `Database`.
+- `actor`: `NowPlayingService`, `LyricsService`, `PaletteService`, `AppDatabase` (GRDB'nin `Database` tipiyle çakışmasın diye bu ad).
 - Gerçek zamanlı ses: C-uyumlu, kilitsiz halka arabellek. İndeksler `CAtomics` C hedefindeki `stdatomic` sarmalayıcılarıyla tutulur (`swift-atomics` üçüncü taraf bağımlılık; `Synchronization.Atomic` macOS 15+ gerektirir, alt sınır 14.2).
 - Kare hesaplama: `SceneEngine` kare başına saf fonksiyon, `MainActor` üzerinde ≤ 0.5 ms bütçe.
 

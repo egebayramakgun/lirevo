@@ -252,6 +252,7 @@ flowchart TD
 | Söz bulunamadı | Söz katmanı yok | Işık + kart devam |
 | Kapak yok | Palet yok | Son palet veya sahnenin varsayılan renkleri |
 | Ağ yok | Yeni söz/kapak yok | Önbellek; negatif önbelleğe yazma |
+| Veritabanı açılamadı / migration hatası | Önbellekler ve offset'ler kalıcı değil | Bellek içi geçici veritabanı, `persistence` `degraded`; sorunlu dosyaya dokunulmaz (offset'ler korunur) |
 | Metal cihaz hatası | Işık render edilemez | Işık `unavailable`, sözler SwiftUI yedek (shader'sız) |
 | Kilit host hatası | Kilit ekranında görüntü yok | LockFallback + tek seferlik bildirim |
 | Ekran tak/çıkar | Pencereler geçersiz | Yeniden kurulum, sahne kesintisiz |

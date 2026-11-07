@@ -19,10 +19,14 @@ let package = Package(
             ]
         ),
     ],
+    dependencies: [
+        // İzinli üçüncü taraf bağımlılık (CLAUDE.md): SQLite erişimi, docs/trd.md §1.
+        .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.11.0"),
+    ],
     targets: [
         .target(name: "CAtomics"),
         .target(name: "Core"),
-        .target(name: "Persistence", dependencies: ["Core"]),
+        .target(name: "Persistence", dependencies: ["Core", .product(name: "GRDB", package: "GRDB.swift")]),
         .target(name: "NowPlaying", dependencies: ["Core"]),
         .target(name: "Platform", dependencies: ["Core"]),
         .target(name: "Services", dependencies: ["Core"]),
@@ -36,6 +40,7 @@ let package = Package(
 
         .testTarget(name: "CoreTests", dependencies: ["Core"]),
         .testTarget(name: "CAtomicsTests", dependencies: ["CAtomics"]),
+        .testTarget(name: "PersistenceTests", dependencies: ["Persistence", "Core", .product(name: "GRDB", package: "GRDB.swift")]),
         .testTarget(name: "PackageStructureTests", dependencies: [
             "Core", "Persistence", "NowPlaying", "Lyrics", "Palette", "Analysis",
             "SceneEngine", "Rendering", "Presentation", "Platform", "Language", "Services",
