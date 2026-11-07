@@ -306,6 +306,8 @@ struct AnalysisFrame: Sendable {
 
 ## 6. Olay kataloğu (EventBus)
 
+Her olay ayrı bir `BusEvent` tipidir ve yayınlayan servisin modülünde tanımlanır (`trd.md` §3.1). Aşağıdaki adlar o tiplerin adlarıdır (`trackChanged` → `TrackChanged`). Şu an tanımlı olan: `Core.HealthChanged`.
+
 | Olay | Yayınlayan | Yük | Tüketenler |
 |---|---|---|---|
 | `playbackChanged` | NowPlaying | `PlaybackSample`, `Track?` | SceneEngine, VisibilityPolicy, DisplayAwake, AudioTap |
@@ -395,6 +397,8 @@ Ed25519 ile imzalı; imza `capabilities.json.sig` dosyasında. Uygulama yalnızc
 ```
 - Alınamaz veya imza geçersizse: yerel varsayılanlar + son geçerli kopya.
 - `message` doluysa (örn. kritik hata bilgisi) menüde tek seferlik gösterilir.
+- Özellik kuralında `enabled` eksikse `true` sayılır; `blockedOSBuilds`/`blockedAppVersions` tam eşleşmeyle karşılaştırılır.
+- **Açık not (M8-T3'te netleşecek):** `minAppVersion` alanının anlamı tanımlı değil (dosyanın hangi sürümlere uygulanacağı mı, yoksa "güncelle" mesajı eşiği mi). Şimdilik okunur ama uygulanmaz.
 
 ## 9. Gizlilik envanteri
 

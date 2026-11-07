@@ -66,8 +66,14 @@ App (Lirevo.app)
 
 ### 3.1 Olay omurgası (EventBus)
 - `AsyncStream` tabanlı, tipli olaylar. Her servis yalnız kendi olaylarını yayınlar.
-- Olaylar ve yükleri `backend_schema.md` §5'te.
+- Olaylar ve yükleri `backend_schema.md` §6'da.
 - Kural: Bir tüketici hata verirse yalnızca kendisi `degraded` olur, akış devam eder.
+- Uygulama (`Core/EventBus.swift`, M1-T3):
+  - Her olay `BusEvent` protokolüne uyan ayrı bir tiptir ve **yayınlayan servisin modülünde** tanımlanır (ör. `NowPlaying.TrackChanged`). `Core` yalnız ortak `HealthChanged`'i tanımlar. Abonelik tipe göredir: `bus.subscribe(to: TrackChanged.self)`.
+  - Her abone kendi `AsyncStream`'ini alır, tampon politikası `bufferingNewest(Event.bufferLimit)` (varsayılan 64). Yavaş abone yalnız kendi eski olaylarını kaybeder; düşen olaylar `droppedEventCount` ile sayılır. Yüksek frekanslı olaylar (`AnalysisFrame`) küçük `bufferLimit` seçer.
+  - Tek yayıncının olayları her aboneye sırayla ulaşır; eşzamanlı yayıncılar arasında sıra garantisi yoktur. Geçmiş olaylar yeni aboneye tekrar oynatılmaz.
+  - Abonelik, tüketen görev iptal edilince veya akışa son referans bırakılınca kalkar.
+  - İç durum `OSAllocatedUnfairLock` ile korunur; bu yüzden gerçek zamanlı ses iş parçacığından yayın yapılmaz (ses verisi halka arabellekten ayrı bir kuyrukta okunup oradan yayınlanır).
 
 ### 3.2 Sağlık (Health) modeli
 Her servis bir `HealthReporting` protokolü uygular:
@@ -84,6 +90,9 @@ Sistem Durumu paneli bunları listeler. `unavailable` bir alt sistem, sahne moto
 ### 3.3 Feature flags
 - Yerel varsayılanlar (`FeatureFlags.default`) + uzaktan `capabilities.json` (yalnızca kapatabilir, açamaz; fail-open değil fail-safe: uzak dosya alınamazsa yerel varsayılan geçerli).
 - Kritik bayraklar: `lockScreenBridge`, `lrclibProvider`, `translation`, `clipExport`, `symbolMapperML`.
+- Yerel varsayılanlar yalnız tamamlanmış özellikleri açar: şu an `lrclibProvider`, `symbolMapperML`. `lockScreenBridge` (M9), `translation` (M10-T1) ve `clipExport` (M10-T3/T4) kendi görevleri bitince açılır.
+- Uzak kural: Bayrak açık kalır ⇔ yerelde açık ∧ uzakta `enabled ≠ false` ∧ OS build `blockedOSBuilds`'te değil ∧ uygulama sürümü `blockedAppVersions`'ta değil. Bilinmeyen özellik adları ve anahtarlar yok sayılır; `schema` desteklenenden büyükse dosya hiç uygulanmaz; bozuk veri yerel varsayılanlara düşer (`Core/FeatureFlags.swift`).
+- Bayraklar "özellik bu sürümde kullanılabilir mi" sorusunu yanıtlar; kullanıcı tercihi (ör. `experimental.lockScreen`) ayrıca gerekir.
 
 ## 4. Alt sistem tasarımları
 
@@ -279,7 +288,9 @@ protocol PresentationHost: AnyObject {
 Ölçüm: Instruments (Time Profiler, Metal System Trace, Energy Log) + uygulama içi `os_signpost` aralıkları.
 
 ## 7. Gözlemlenebilirlik
-- `os.Logger`: subsystem = bundle ID (`app.lirevo`, `Bundle.main`'den okunur), alt sistem başına kategori.
+- `os.Logger`: subsystem = bundle ID (`app.lirevo`, `Bundle.main`'den okunur), alt sistem başına kategori (`Core/Log.swift`, `LogCategory`): `app, eventBus, health, featureFlags, persistence, nowPlaying, lyrics, palette, audio, scene, rendering, presentation, lockScreen, platform, power, language, network, updates, capabilities`.
+- Log gizliliği: şarkı adı, sanatçı, söz, dosya yolu `privacy: .private` (dinamik dizgiler için varsayılan); yalnız kimlik içermeyen teşhis değerleri `.public`.
+- `HealthState.reason` teşhis metnidir, kullanıcıya olduğu gibi gösterilmez ve kişisel veri içermez; Sistem Durumu kullanıcı metnini `SubsystemID` + durumdan lokalize üretir.
 - Sistem Durumu panelinde "Teşhis paketini kopyala": sürüm, OS, sağlık durumları, son 200 log satırı (kişisel veri yok; parça adları maskelenir).
 - Analytics yok. Çökme raporu: opt-in, Sparkle ile aynı sitede basit uç nokta veya üçüncü taraf (karar: açık).
 
