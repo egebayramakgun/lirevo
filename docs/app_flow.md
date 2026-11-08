@@ -45,7 +45,7 @@ flowchart TD
 ```
 
 **Otomasyon izni ayrıntısı**
-- macOS bu izni ilk Apple Event gönderiminde sorar. Onboarding'de "İzin ver" düğmesi, çalışan oynatıcıya zararsız bir sorgu (`player state`) gönderir. Oynatıcı kapalıysa: "Spotify veya Müzik'i aç, sonra tekrar dene" mesajı; uygulamayı biz açmayız.
+- macOS bu izni ilk Apple Event gönderiminde sorar. Onboarding'de "İzin ver" düğmesi, çalışan oynatıcı için `AEDeterminePermissionToAutomateTarget(askUserIfNeeded: true)` çağırır; arka plan kontrolleri istem açmaz. Oynatıcı kapalıysa: "Spotify veya Müzik'i aç, sonra tekrar dene" mesajı; uygulamayı biz açmayız.
 - Her oynatıcı için ayrı izin istenir (Spotify, Müzik).
 
 **Sahne ve görünürlük adımı**
@@ -256,7 +256,7 @@ flowchart TD
 | Hata | Etki | Davranış |
 |---|---|---|
 | Otomasyon izni yok | Parça bilgisi yok | Sahne motoru boşta; ışık "Sabit idle" modda ses tap'e göre çalışabilir; menüde uyarı |
-| Sistem sesi izni yok | Ritim yok | SyntheticPulse |
+| Sistem sesi izni yok | Ritim yok | Hata kodu gelmez, tap sıfır örnek verir: çalarken 3 sn dijital sessizlik → `systemAudio` `degraded`, SyntheticPulse |
 | Söz bulunamadı | Söz katmanı yok | Işık + kart devam |
 | Kapak yok | Palet yok | Son palet veya sahnenin varsayılan renkleri |
 | Ağ yok | Yeni söz/kapak yok | Önbellek; negatif önbelleğe yazma |

@@ -98,10 +98,11 @@ Sistem Durumu paneli bunları listeler. `unavailable` bir alt sistem, sahne moto
 
 ### 4.1 NowPlaying
 
-**Kaynaklar**
-- `SpotifySource`: `DistributedNotificationCenter` → `com.spotify.client.PlaybackStateChanged`. Pozisyon ve kapak URL'si AppleScript ile (`player position`, `artwork url of current track`, `id of current track`, `duration` ms cinsinden).
-- `MusicSource`: `com.apple.Music.playerInfo` bildirimi. Pozisyon `player position`, kapak `raw data of artwork 1 of current track`; boşsa iTunes Search API yedeği.
-- AppleScript çağrıları ScriptingBridge veya `NSAppleScript` ile, **ayrı bir seri kuyrukta**, 750 ms zaman aşımıyla. Uygulama kapalıysa asla script gönderilmez (önce `NSRunningApplication` kontrolü; aksi halde script oynatıcıyı açar).
+**Kaynaklar** (ölçümler: `docs/spikes/S2.md`)
+- `SpotifySource`: `DistributedNotificationCenter` → `com.spotify.client.PlaybackStateChanged`. Bildirim `Playback Position`, `Track ID`, `Duration` (ms) taşır; doğrudan konum örneği olarak kullanılır, ardından teyit snapshot'ı alınır. Seek bildirim üretmez, yoklamayla yakalanır. Kapak `artwork url of current track` (`i.scdn.co` HTTPS URL'si).
+- `MusicSource`: `com.apple.Music.playerInfo` bildirimi konum ve kalıcı kimlik taşımaz; yalnız tetikleyicidir → anında snapshot. Kopya bildirimler (ms arayla) 150 ms'lik birleştirmeyle tek olaya indirilir. Kapak `raw data of artwork 1 of current track`; kapaksız parçada script hata verir → iTunes Search API yedeği.
+- Okuma yolu **NSAppleScript**: derlenmiş script nesneleri yeniden kullanılır, tek çağrıda `{player position, player state, kimlik}` okunur (ölçülen ~30 ms). ScriptingBridge kullanılmaz: izin reddinde hata vermeden boş değer döndürüyor. Çağrılar **ayrı bir seri kuyrukta**, 750 ms zaman aşımıyla. Uygulama kapalıysa asla script gönderilmez (önce `NSRunningApplication` kontrolü; aksi halde script oynatıcıyı açar).
+- İzin durumu `AEDeterminePermissionToAutomateTarget` ile: arka plan kontrolleri `askUserIfNeeded: false` (istem açmaz). İstem yalnız kullanıcı eylemiyle (onboarding / Sistem Durumu "İzin ver") `true` ile açılır; bu çağrı istem açık kaldığı sürece bloklar (ölçülen 19,7 sn), bu yüzden zaman aşımı sayacının dışındadır.
 
 **PlaybackClock**
 - Pozisyon örneği: `(position, machTime)`. Tahmin: `pos = sample.pos + (now - sample.machTime) * rate`.
@@ -113,7 +114,7 @@ Sistem Durumu paneli bunları listeler. `unavailable` bir alt sistem, sahne moto
 - İki kaynak da çalıyorsa son durum değişikliği yapan aktif olur. Kullanıcı "Kaynağı sabitle" diyebilir.
 
 **Hata/yedek**
-- Automation izni yok → `unavailable`, Sistem Durumu'nda "İzin ver" (Sistem Ayarları > Gizlilik > Otomasyon derin bağlantısı).
+- Automation izni yok (`-1743` veya izin kontrolü) → `unavailable`, yoklama durur; bildirim veya kullanıcı eylemiyle yeniden denenir. Sistem Durumu'nda "İzin ver" (Sistem Ayarları > Gizlilik > Otomasyon derin bağlantısı).
 - Script zaman aşımı 3 kez üst üste → kaynak 10 sn `degraded`, üstel geri çekilme.
 
 ### 4.2 Lyrics
@@ -163,7 +164,9 @@ Ticari sağlayıcı uygulanmaz. `LyricsProvider` protokolü, ileride eklenecek s
 - Renk geçişi: parça değişiminde 800 ms OKLab interpolasyon.
 
 ### 4.4 Analysis (ses)
-- `AudioTap`: Global (tüm süreçler) process tap, stereo → mono, 48 kHz. Yalnızca bir sunum hedefi görünürken ve müzik çalarken açık; aksi halde tap yok edilir.
+- `AudioTap` (ölçümler: `docs/spikes/S1.md`): `CATapDescription(stereoGlobalTapButExcludeProcesses: [])` + özel aggregate device (tap + varsayılan çıkış ana alt aygıt) + `AudioDeviceCreateIOProcIDWithBlock` (kuyruk `nil`). Format 48 kHz stereo float interleaved, 512 kare/geri çağırma; stereo → mono. Açma ~30 ms. Yalnızca bir sunum hedefi görünürken ve müzik çalarken açık; aksi halde tap yok edilir.
+- Varsayılan çıkış aygıtı değişiminde (`kAudioHardwarePropertyDefaultOutputDevice` dinleyicisi) aggregate yeniden kurulur.
+- İzin reddi hata kodu üretmez; tap tam sıfır örnek verir. Oynatıcı `playing` iken 3 sn dijital sessizlik → `systemAudio` `degraded` ("ses alınamıyor, izin kapalı olabilir") ve SyntheticPulse; ses gelince otomatik `ok`.
 - `FFTAnalyzer`: 2048 örnek, hop 512, Hann pencere, vDSP. Çıktı: 32 log-ölçekli bant, RMS, spektral akı.
 - `BeatTracker`: Spektral akı tepe noktaları + uyarlanabilir eşik, tempo tahmini (otokorelasyon, 70–180 BPM).
 - `EnergyEnvelope`: 2 sn ve 8 sn hareketli ortalama → "nakarat/yükseliş" algısı (kısa/uzun oranı > 1.3).
@@ -311,6 +314,6 @@ Test korpusu: 200 parçalık liste (TR/EN/ES/JP/KR) — kaynak isabet oranı ve 
 | ID | Konu | Not |
 |---|---|---|
 | T-1 | Kilit ekranı katmanının hangi macOS build'lerinde çalıştığı | M0 spike'ı ile belirlenecek |
-| T-2 | `NSAudioCaptureUsageDescription` ve tap izni akışının macOS 14.2/15/26'daki davranış farkları | M0 spike'ı |
+| T-2 | `NSAudioCaptureUsageDescription` ve tap izni akışının macOS 14.2/15/26'daki davranış farkları | 27.2'de ölçüldü (`docs/spikes/S1.md`); 14.2/15/26 açık |
 | T-3 | Stage Modu'ndan çıkışta Mac'i public API ile kilitleme yolu | Yoksa ayar önerisiyle yetinilecek |
 | T-4 | `sharingType = .none`'ın güncel yakalama API'lerinde etkisi | Otomatik gizleme asıl korumadır |
