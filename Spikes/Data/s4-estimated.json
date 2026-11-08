@@ -1,0 +1,468 @@
+{
+  "delta" : 1,
+  "environment" : {
+    "date" : "2026-11-08T02:04:30Z",
+    "macOS" : "Version 27.2 (Build 26B123)",
+    "model" : "MacBookPro18,1",
+    "osBuild" : "26B123"
+  },
+  "estimated" : {
+    "count" : 5326,
+    "max" : 93.07787586206916,
+    "mean" : 0.5882593210898148,
+    "median" : 0.3300000000000125,
+    "min" : 0,
+    "p95" : 1.5352400000001296
+  },
+  "estimatedNonFirst" : {
+    "count" : 4438,
+    "max" : 93.07787586206916,
+    "mean" : 0.6640746156206279,
+    "median" : 0.3855000000000359,
+    "min" : 0.00045714285714382186,
+    "p95" : 1.6644761904762078
+  },
+  "mode" : "estimated",
+  "offsetSeconds" : 0,
+  "onsetFeature" : "fluxVocal (300–3400 Hz)",
+  "spike" : "M0-S4",
+  "tracks" : [
+    {
+      "artist" : "Adele",
+      "estimatedError" : {
+        "count" : 541,
+        "max" : 3.1061999999999443,
+        "mean" : 0.7747902744534744,
+        "median" : 0.6307519999999869,
+        "min" : 0,
+        "p95" : 1.9719999999999516
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 473,
+        "max" : 3.1061999999999443,
+        "mean" : 0.8819694259605275,
+        "median" : 0.7615076923076955,
+        "min" : 0.02143999999999835,
+        "p95" : 2.02079999999998
+      },
+      "evaluatedWords" : 541,
+      "lang" : "en",
+      "title" : "Rolling in the Deep",
+      "words" : 541
+    },
+    {
+      "artist" : "Taylor Swift",
+      "estimatedError" : {
+        "count" : 337,
+        "max" : 2.7227586206896603,
+        "mean" : 0.26638853634723825,
+        "median" : 0.145909677419354,
+        "min" : 0,
+        "p95" : 1.1100000000000705
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 285,
+        "max" : 2.7227586206896603,
+        "mean" : 0.3096945149088395,
+        "median" : 0.1858666666666693,
+        "min" : 0.0014352941176483114,
+        "p95" : 1.1899999999999977
+      },
+      "evaluatedWords" : 337,
+      "lang" : "en",
+      "title" : "Anti-Hero",
+      "words" : 337
+    },
+    {
+      "artist" : "Dua Lipa",
+      "estimatedError" : {
+        "count" : 542,
+        "max" : 1.4203473684210906,
+        "mean" : 0.26083596320664887,
+        "median" : 0.18019999999999925,
+        "min" : 0,
+        "p95" : 0.8021538461538285
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 468,
+        "max" : 1.4203473684210906,
+        "mean" : 0.3020728462777855,
+        "median" : 0.22174285714287123,
+        "min" : 0.0011739130434733624,
+        "p95" : 0.8331684210525623
+      },
+      "evaluatedWords" : 542,
+      "lang" : "en",
+      "title" : "Levitating",
+      "words" : 542
+    },
+    {
+      "artist" : "Phoebe Bridgers",
+      "estimatedError" : {
+        "count" : 254,
+        "max" : 3.446000000000055,
+        "mean" : 0.5241893131402066,
+        "median" : 0.32971200000000067,
+        "min" : 0,
+        "p95" : 1.973652173912967
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 221,
+        "max" : 3.446000000000055,
+        "mean" : 0.5972583056000564,
+        "median" : 0.3988000000000014,
+        "min" : 0.007919999999998595,
+        "p95" : 2.02800000000002
+      },
+      "evaluatedWords" : 254,
+      "lang" : "en",
+      "title" : "Motion Sickness",
+      "words" : 254
+    },
+    {
+      "artist" : "Lorde",
+      "estimatedError" : {
+        "count" : 348,
+        "max" : 3.9160769230768864,
+        "mean" : 0.7321390126632028,
+        "median" : 0.6662222222222312,
+        "min" : 0.003999999999990678,
+        "p95" : 1.5029142857142688
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 302,
+        "max" : 3.9160769230768864,
+        "mean" : 0.6810740940622343,
+        "median" : 0.5791333333333455,
+        "min" : 0.003999999999990678,
+        "p95" : 1.6474400000000007
+      },
+      "evaluatedWords" : 348,
+      "lang" : "en",
+      "title" : "Royals",
+      "words" : 348
+    },
+    {
+      "artist" : "Sufjan Stevens",
+      "estimatedError" : {
+        "count" : 328,
+        "max" : 93.07787586206916,
+        "mean" : 1.4374927411374703,
+        "median" : 0.21000000000000796,
+        "min" : 0,
+        "p95" : 1.165040000000019
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 272,
+        "max" : 93.07787586206916,
+        "mean" : 1.7130794819598905,
+        "median" : 0.27739999999997167,
+        "min" : 0.0023076923077098854,
+        "p95" : 1.1949103448274627
+      },
+      "evaluatedWords" : 328,
+      "lang" : "en",
+      "title" : "Chicago",
+      "words" : 328
+    },
+    {
+      "artist" : "Japanese Breakfast",
+      "estimatedError" : {
+        "count" : 216,
+        "max" : 1.97025,
+        "mean" : 0.3454801495400957,
+        "median" : 0.19189411764707387,
+        "min" : 0,
+        "p95" : 1.1491999999999933
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 180,
+        "max" : 1.97025,
+        "mean" : 0.4070206238925591,
+        "median" : 0.2954000000000008,
+        "min" : 0.00045714285714382186,
+        "p95" : 1.2466399999999958
+      },
+      "evaluatedWords" : 216,
+      "lang" : "en",
+      "title" : "Be Sweet",
+      "words" : 216
+    },
+    {
+      "artist" : "Black Country, New Road",
+      "estimatedError" : {
+        "count" : 242,
+        "max" : 30.925999999999988,
+        "mean" : 1.3391655291634768,
+        "median" : 0.629400000000004,
+        "min" : 0.00887058823528264,
+        "p95" : 3.049888888888873
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 196,
+        "max" : 30.925999999999988,
+        "mean" : 1.5531533574365373,
+        "median" : 0.7550888888888885,
+        "min" : 0.00887058823528264,
+        "p95" : 3.2550285714286247
+      },
+      "evaluatedWords" : 242,
+      "lang" : "en",
+      "title" : "Concorde",
+      "words" : 242
+    },
+    {
+      "artist" : "Alvvays",
+      "estimatedError" : {
+        "count" : 112,
+        "max" : 6.992479999999986,
+        "mean" : 0.723975062403998,
+        "median" : 0.2959200000000024,
+        "min" : 0.004600000000010596,
+        "p95" : 2.683664516129028
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 94,
+        "max" : 6.992479999999986,
+        "mean" : 0.8433532658430611,
+        "median" : 0.4287777777777819,
+        "min" : 0.004600000000010596,
+        "p95" : 3.0383999999999993
+      },
+      "evaluatedWords" : 112,
+      "lang" : "en",
+      "title" : "Archie, Marry Me",
+      "words" : 112
+    },
+    {
+      "artist" : "Luis Fonsi & Daddy Yankee",
+      "estimatedError" : {
+        "count" : 479,
+        "max" : 4.432133333333411,
+        "mean" : 0.8755094514375528,
+        "median" : 0.8564666666666767,
+        "min" : 0.004519999999999413,
+        "p95" : 1.4852000000000203
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 413,
+        "max" : 4.432133333333411,
+        "mean" : 0.9488281531200673,
+        "median" : 0.9104666666666503,
+        "min" : 0.004519999999999413,
+        "p95" : 1.5420000000000016
+      },
+      "evaluatedWords" : 479,
+      "lang" : "es",
+      "title" : "Despacito",
+      "words" : 479
+    },
+    {
+      "artist" : "Maná",
+      "estimatedError" : {
+        "count" : 194,
+        "max" : 2.086666666666666,
+        "mean" : 0.5801486251957357,
+        "median" : 0.41844000000001813,
+        "min" : 0,
+        "p95" : 1.6850000000000023
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 159,
+        "max" : 2.086666666666666,
+        "mean" : 0.6721939200501427,
+        "median" : 0.5460000000000065,
+        "min" : 0.005893333333347073,
+        "p95" : 1.775689655172421
+      },
+      "evaluatedWords" : 194,
+      "lang" : "es",
+      "title" : "Rayando el Sol",
+      "words" : 194
+    },
+    {
+      "artist" : "Soda Stereo",
+      "estimatedError" : {
+        "count" : 84,
+        "max" : 2.191333333333329,
+        "mean" : 0.8822842316413764,
+        "median" : 0.6865200000000016,
+        "min" : 0.06620000000000914,
+        "p95" : 1.9825999999999944
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 62,
+        "max" : 2.191333333333329,
+        "mean" : 1.019062507385091,
+        "median" : 0.8240000000000123,
+        "min" : 0.06620000000000914,
+        "p95" : 2.013933333333341
+      },
+      "evaluatedWords" : 84,
+      "lang" : "es",
+      "title" : "De Música Ligera",
+      "words" : 84
+    },
+    {
+      "artist" : "Camilo",
+      "estimatedError" : {
+        "count" : 300,
+        "max" : 2.0905999999999807,
+        "mean" : 0.40268388682197265,
+        "median" : 0.30000000000001137,
+        "min" : 0,
+        "p95" : 1.0322857142857167
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 254,
+        "max" : 2.0905999999999807,
+        "mean" : 0.42958726789996765,
+        "median" : 0.3371999999999673,
+        "min" : 0.0033999999999849706,
+        "p95" : 1.068533333333333
+      },
+      "evaluatedWords" : 300,
+      "lang" : "es",
+      "title" : "Vida de Rico",
+      "words" : 300
+    },
+    {
+      "artist" : "Bomba Estéreo",
+      "estimatedError" : {
+        "count" : 343,
+        "max" : 1.389955555555531,
+        "mean" : 0.25306212315536153,
+        "median" : 0.1331199999999626,
+        "min" : 0,
+        "p95" : 0.9583999999999975
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 295,
+        "max" : 1.389955555555531,
+        "mean" : 0.28620443471962337,
+        "median" : 0.15963999999996759,
+        "min" : 0.002960000000001628,
+        "p95" : 0.9705999999999904
+      },
+      "evaluatedWords" : 343,
+      "lang" : "en",
+      "title" : "To My Love",
+      "words" : 343
+    },
+    {
+      "artist" : "Vaundy",
+      "estimatedError" : {
+        "count" : 68,
+        "max" : 4.85658823529414,
+        "mean" : 0.460645165025287,
+        "median" : 0.19300000000001205,
+        "min" : 0.0020000000000024443,
+        "p95" : 1.3472352941176666
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 16,
+        "max" : 4.85658823529414,
+        "mean" : 1.3221794513574676,
+        "median" : 1.0275384615384553,
+        "min" : 0.30069999999997776,
+        "p95" : 2.2394000000000176
+      },
+      "evaluatedWords" : 68,
+      "lang" : "ja",
+      "title" : "怪獣の花唄",
+      "words" : 68
+    },
+    {
+      "artist" : "ヨルシカ",
+      "estimatedError" : {
+        "count" : 45,
+        "max" : 1.9577999999999918,
+        "mean" : 0.4718926013071907,
+        "median" : 0.4000000000000057,
+        "min" : 0.04999999999999716,
+        "p95" : 1.1114800000000002
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 10,
+        "max" : 1.9577999999999918,
+        "mean" : 0.7865167058823538,
+        "median" : 0.727800000000002,
+        "min" : 0.09931764705881818,
+        "p95" : 1.9577999999999918
+      },
+      "evaluatedWords" : 45,
+      "lang" : "ja",
+      "title" : "ただ君に晴れ",
+      "words" : 45
+    },
+    {
+      "artist" : "BTS",
+      "estimatedError" : {
+        "count" : 238,
+        "max" : 3.518000000000008,
+        "mean" : 0.34437208751692483,
+        "median" : 0.19999999999998863,
+        "min" : 0.001599999999996271,
+        "p95" : 1.270542857142857
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 188,
+        "max" : 3.518000000000008,
+        "mean" : 0.3889923235586601,
+        "median" : 0.24890000000000612,
+        "min" : 0.001599999999996271,
+        "p95" : 1.4163714285714377
+      },
+      "evaluatedWords" : 238,
+      "lang" : "ko",
+      "title" : "Spring Day",
+      "words" : 238
+    },
+    {
+      "artist" : "PSY",
+      "estimatedError" : {
+        "count" : 269,
+        "max" : 2.278628571428527,
+        "mean" : 0.281746913095929,
+        "median" : 0.20644137931034834,
+        "min" : 0.0008333333333041537,
+        "p95" : 0.8710000000000022
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 211,
+        "max" : 2.278628571428527,
+        "mean" : 0.30312284181424104,
+        "median" : 0.21313684210526418,
+        "min" : 0.0008333333333041537,
+        "p95" : 0.9106666666666285
+      },
+      "evaluatedWords" : 269,
+      "lang" : "ko",
+      "title" : "Gangnam Style",
+      "words" : 269
+    },
+    {
+      "artist" : "ZICO",
+      "estimatedError" : {
+        "count" : 386,
+        "max" : 1.2781839999999676,
+        "mean" : 0.30985438716926667,
+        "median" : 0.2382999999999953,
+        "min" : 0,
+        "p95" : 0.8352500000000447
+      },
+      "estimatedErrorNonFirst" : {
+        "count" : 339,
+        "max" : 1.2781839999999676,
+        "mean" : 0.34862475943167215,
+        "median" : 0.2875142857143089,
+        "min" : 0.0020307692307639513,
+        "p95" : 0.8435000000000024
+      },
+      "evaluatedWords" : 386,
+      "lang" : "ko",
+      "title" : "Any Song",
+      "words" : 386
+    }
+  ]
+}

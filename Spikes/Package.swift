@@ -17,6 +17,9 @@ let package = Package(
         .executableTarget(name: "S2NowPlaying", dependencies: ["SpikeSupport"]),
         .executableTarget(name: "S3LRCLIB", dependencies: ["SpikeSupport"]),
         // .metal dosyaları swift build ile derlenmez; bundle.sh Metal Toolchain ile default.metallib üretir.
+        .executableTarget(name: "S4Capture", dependencies: ["SpikeSupport", "SpikeAtomics"]),
+        .executableTarget(name: "S4Align", dependencies: ["SpikeSupport"]),
+        .executableTarget(name: "S5LockScreen", dependencies: ["SpikeSupport"]),
         .executableTarget(name: "S6Fisheye", dependencies: ["SpikeSupport"], exclude: ["Shaders"]),
     ],
     swiftLanguageModes: [.v6]

@@ -5,10 +5,10 @@
 # macOS izinleri (Otomasyon, sistem sesi) uygulamanın Info.plist açıklamasına ve imzasına
 # bağlıdır; bu yüzden spike'lar Terminal'den çıplak ikili olarak değil .app olarak çalıştırılır.
 #
-# Kullanım: Spikes/bundle.sh S1AudioTap | S2NowPlaying | S6Fisheye
+# Kullanım: Spikes/bundle.sh S1AudioTap | S2NowPlaying | S4Capture | S5LockScreen | S6Fisheye
 set -euo pipefail
 
-name="${1:?Kullanım: $0 <S1AudioTap|S2NowPlaying|S6Fisheye>}"
+name="${1:?Kullanım: $0 <S1AudioTap|S2NowPlaying|S4Capture|S5LockScreen|S6Fisheye>}"
 cd "$(dirname "$0")"
 
 swift build -c release --product "$name"
