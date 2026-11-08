@@ -255,7 +255,7 @@ flowchart TD
 
 | Hata | Etki | Davranış |
 |---|---|---|
-| Otomasyon izni yok | Parça bilgisi yok | Sahne motoru boşta; ışık "Sabit idle" modda ses tap'e göre çalışabilir; menüde uyarı |
+| Otomasyon izni yok | Parça bilgisi yok (izinsiz gelen Spotify bildirimleri de kullanılmaz; kısmi mod yok) | Sahne motoru boşta; ışık "Sabit idle" modda ses tap'e göre çalışabilir; menüde uyarı |
 | Sistem sesi izni yok | Ritim yok | Hata kodu gelmez, tap sıfır örnek verir: çalarken 3 sn dijital sessizlik → `systemAudio` `degraded`, SyntheticPulse |
 | Söz bulunamadı | Söz katmanı yok | Işık + kart devam |
 | Kapak yok | Palet yok | Son palet veya sahnenin varsayılan renkleri |

@@ -114,7 +114,7 @@ Sistem Durumu paneli bunları listeler. `unavailable` bir alt sistem, sahne moto
 - İki kaynak da çalıyorsa son durum değişikliği yapan aktif olur. Kullanıcı "Kaynağı sabitle" diyebilir.
 
 **Hata/yedek**
-- Automation izni yok (`-1743` veya izin kontrolü) → `unavailable`, yoklama durur; bildirim veya kullanıcı eylemiyle yeniden denenir. Sistem Durumu'nda "İzin ver" (Sistem Ayarları > Gizlilik > Otomasyon derin bağlantısı).
+- Automation izni yok (`-1743` veya izin kontrolü) → `unavailable`, yoklama durur; bildirim veya kullanıcı eylemiyle yeniden denenir. Bildirimdeki veriler izin yokken parça göstermek için kullanılmaz (ürün kararı, `docs/spikes/S2.md`). Sistem Durumu'nda "İzin ver" (Sistem Ayarları > Gizlilik > Otomasyon derin bağlantısı).
 - Script zaman aşımı 3 kez üst üste → kaynak 10 sn `degraded`, üstel geri çekilme.
 
 ### 4.2 Lyrics
