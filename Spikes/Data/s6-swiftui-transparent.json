@@ -1,0 +1,36 @@
+{
+  "cpuPercent" : 31.428601053008563,
+  "environment" : {
+    "date" : "2026-11-08T01:46:47Z",
+    "macOS" : "Version 27.2 (Build 26B123)",
+    "model" : "MacBookPro18,1",
+    "osBuild" : "26B123"
+  },
+  "mainThreadFrameInterval" : {
+    "count" : 1800,
+    "max" : 0.010212583001703024,
+    "mean" : 0.00833334962999086,
+    "median" : 0.008333291974849999,
+    "min" : 0.006276124971918762,
+    "p95" : 0.008347041963133961
+  },
+  "mainThreadHitches" : 0,
+  "measuredSeconds" : 15.004203666001558,
+  "mode" : "swiftui",
+  "residentMB" : 75.765625,
+  "screen" : {
+    "maximumFramesPerSecond" : 120,
+    "name" : "Built-in Retina Display",
+    "pixelSize" : [
+      3456,
+      2234
+    ],
+    "pointSize" : [
+      1728,
+      1117
+    ]
+  },
+  "spike" : "M0-S6",
+  "swiftUIBodyEvaluationsPerSecond" : 120.03302808271897,
+  "transparent" : true
+}

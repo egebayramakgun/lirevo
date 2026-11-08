@@ -1,0 +1,60 @@
+{
+  "cpuPercent" : 14.31086459334636,
+  "encodeTime" : {
+    "count" : 2100,
+    "max" : 0.006638708990067244,
+    "mean" : 0.0004653338962955223,
+    "median" : 0.00021895900135859847,
+    "min" : 4.2750034481287e-05,
+    "p95" : 0.0006709579611197114
+  },
+  "environment" : {
+    "date" : "2026-11-08T01:47:05Z",
+    "macOS" : "Version 27.2 (Build 26B123)",
+    "model" : "MacBookPro18,1",
+    "osBuild" : "26B123"
+  },
+  "gpuTime" : {
+    "count" : 2100,
+    "max" : 0.004291624994948506,
+    "mean" : 0.003033851368929304,
+    "median" : 0.0028098750044591725,
+    "min" : 0.0016430833493359387,
+    "p95" : 0.004244458337780088
+  },
+  "mainThreadFrameInterval" : {
+    "count" : 1852,
+    "max" : 0.011023833008948714,
+    "mean" : 0.008334040924431263,
+    "median" : 0.008331874967552722,
+    "min" : 0.007000832993071526,
+    "p95" : 0.008370625029783696
+  },
+  "mainThreadHitches" : 0,
+  "measuredSeconds" : 15.44015241600573,
+  "mode" : "metal",
+  "presentedHitches" : 1,
+  "presentedInterval" : {
+    "count" : 1971,
+    "max" : 0.0166664999560453,
+    "mean" : 0.00833758400981246,
+    "median" : 0.008333374978974462,
+    "min" : 0.008326208335347474,
+    "p95" : 0.008333625039085746
+  },
+  "residentMB" : 67.625,
+  "screen" : {
+    "maximumFramesPerSecond" : 120,
+    "name" : "Built-in Retina Display",
+    "pixelSize" : [
+      3456,
+      2234
+    ],
+    "pointSize" : [
+      1728,
+      1117
+    ]
+  },
+  "spike" : "M0-S6",
+  "transparent" : false
+}

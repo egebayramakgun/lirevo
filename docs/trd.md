@@ -189,7 +189,7 @@ struct SceneFrame: Sendable {
 ```
 - Söze duyarlı ışık (N-02): `rim.pulse = max(beatPulse × beatWeight, wordOnsetPulse × wordWeight)`; enerji yükselişinde `intensity` +%20.
 - Flaş sınırlayıcı: `intensity` için saniyedeki büyük (> %20 parlaklık) değişim sayısı 3'ü aşamaz; aşarsa düşük geçiren filtre.
-- `FrameClock`: `NSScreen.displayLink(target:selector:)` (macOS 14+), ekran başına. Hedef fps PowerGovernor'dan.
+- `FrameClock`: `NSScreen.displayLink(target:selector:)` (macOS 14+), ekran başına. Hedef fps PowerGovernor'dan (`preferredFrameRateRange`). Metal görünümleri bu saatle elle sürülür; `MTKView`'ın kendi zamanlayıcısı kullanılmaz: ProMotion'da 60 fps isteğinde 16,7/25 ms düzensiz aralık verdi (`docs/spikes/S6.md`).
 
 ### 4.6 Rendering
 
@@ -202,7 +202,7 @@ struct SceneFrame: Sendable {
 **LyricsRenderer (SwiftUI + Metal shader)**
 - Ortak görünüm modeli: `LyricsFrame`. Her stil ayrı `View`.
 - `Ship`: Kelimeler satır satır duvar olarak yığılır; `rotation3DEffect` + derinliğe göre opaklık; aktif kelime highlight rengiyle dolar (maske genişliği = kelime ilerlemesi).
-- `Fisheye`: Dikey yığın, `distortionEffect` ile dışbükey lens (`[[stitchable]]` shader, yarıçap ve güç parametreli); aktif kelime merkezde ve en büyük.
+- `Fisheye`: Dikey yığın, `distortionEffect` ile dışbükey lens (`[[stitchable]]` shader, yarıçap ve güç parametreli); aktif kelime merkezde ve en büyük. S6: GPU maliyeti düşük (7,7 MP / 120 Hz'de ~1,1 ms/kare, en düşük GPU saatinde), lensin CPU maliyeti yok; CPU yükü her karede tüm satırların yeniden çizilmesinden gelir. Yalnız görünür satırlar çizilir, karaoke dolgusu metni yeniden yerleştirmeden shader parametresiyle yapılır.
 - `Fisheye Visual`: Fisheye + SymbolMapper simgeleri.
 - `Visual`: Düz satırlar, eşleşen kelimenin yanında SF Symbol/emoji "pop" (yay animasyonu, 220 ms).
 - `estimated` kalitede kelime geçişi yumuşak dolma; `exact/aligned` kalitede keskin yanma.

@@ -5,10 +5,10 @@
 # macOS izinleri (Otomasyon, sistem sesi) uygulamanın Info.plist açıklamasına ve imzasına
 # bağlıdır; bu yüzden spike'lar Terminal'den çıplak ikili olarak değil .app olarak çalıştırılır.
 #
-# Kullanım: Spikes/bundle.sh S1AudioTap | S2NowPlaying
+# Kullanım: Spikes/bundle.sh S1AudioTap | S2NowPlaying | S6Fisheye
 set -euo pipefail
 
-name="${1:?Kullanım: $0 <S1AudioTap|S2NowPlaying>}"
+name="${1:?Kullanım: $0 <S1AudioTap|S2NowPlaying|S6Fisheye>}"
 cd "$(dirname "$0")"
 
 swift build -c release --product "$name"
@@ -18,6 +18,20 @@ app="build/$name.app"
 rm -rf "$app"
 mkdir -p "$app/Contents/MacOS"
 cp "$bin" "$app/Contents/MacOS/$name"
+
+# Shader'lar: Sources/<ad>/Shaders/*.metal → Contents/Resources/default.metallib (Metal Toolchain gerekir:
+# xcodebuild -downloadComponent MetalToolchain)
+shaders=(Sources/"$name"/Shaders/*.metal)
+if [ -e "${shaders[0]}" ]; then
+  mkdir -p "$app/Contents/Resources" build/air
+  airs=()
+  for f in "${shaders[@]}"; do
+    air="build/air/$(basename "${f%.metal}").air"
+    xcrun -sdk macosx metal -c -fno-fast-math "$f" -o "$air"
+    airs+=("$air")
+  done
+  xcrun -sdk macosx metallib "${airs[@]}" -o "$app/Contents/Resources/default.metallib"
+fi
 
 lower="$(echo "$name" | tr '[:upper:]' '[:lower:]')"
 cat > "$app/Contents/Info.plist" <<PLIST
@@ -33,6 +47,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundleVersion</key><string>1</string>
   <key>LSMinimumSystemVersion</key><string>14.2</string>
   <key>LSUIElement</key><true/>
+  <key>NSHighResolutionCapable</key><true/>
   <key>NSAppleEventsUsageDescription</key>
   <string>Bu spike, Spotify ve Müzik'te çalan parçanın konumunu ölçmek için izin ister.</string>
   <key>NSAudioCaptureUsageDescription</key>
