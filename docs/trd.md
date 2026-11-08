@@ -140,10 +140,11 @@ Ticari sağlayıcı uygulanmaz. `LyricsProvider` protokolü, ileride eklenecek s
 - Başlıktan temizle: `- Remastered 2011`, `(feat. …)`, `[Live]`, `- Radio Edit` vb. (regex listesi testli).
 - Sanatçı: ilk sanatçı, `&`/`,`/`feat` ayrımı.
 - Parça kimliği süreden bağımsızdır: `sha1(norm_artist|norm_title)` (bkz. `backend_schema.md` §2). Süre ayrı alan olarak tutulur.
-- Süre toleransı ±2 sn (önbellek ve sağlayıcı eşleştirmesinde); arama sonuçları için puan = başlık benzerliği (0.5) + sanatçı (0.3) + süre yakınlığı (0.2), eşik 0.75.
+- Süre toleransı ±2 sn (önbellek ve sağlayıcı eşleştirmesinde). Arama adaylarında |Δsüre| > 3 sn (tolerans + yuvarlama payı) olan aday puanlanmadan elenir; aksi halde başlık ve sanatçı tam eşleşen farklı bir versiyonun (ör. canlı kayıt) sözleri kabul edilir (`docs/spikes/S3.md`).
+- Kalan adaylar için puan = başlık benzerliği (0.5) + sanatçı (0.3) + süre yakınlığı (0.2), eşik 0.75. Benzerlik tam metin, parantez dışı ve parantez içi parçalardan en yükseğiyle hesaplanır (`IU (아이유)`, `Through the Night (밤편지)` gibi alternatif yazımlar için).
 
 **Kelime zamanlaması**
-- `exact`: Kaynak kelime zamanı verdiyse olduğu gibi.
+- `exact`: Kaynak kelime zamanı verdiyse olduğu gibi (Enhanced LRC, TTML veya LRCLIB `lyricsfile`; S3'te LRCLIB isabetlerinin %10'u).
 - `estimated` (WordTimingEstimator):
   - Satır penceresi `[t_i, t_{i+1})`; son satırda `t_i + min(8 sn, 0.45 sn × hece)`.
   - Satır sonunda %12 nefes payı.
@@ -151,7 +152,7 @@ Ticari sağlayıcı uygulanmaz. `LyricsProvider` protokolü, ileride eklenecek s
 - `aligned` (OnsetAligner): Ses analizi mevcutsa, vokal bandında (300–3400 Hz) spektral akı ile bulunan başlangıçlar satır penceresinde toplanır; tahmini kelime başlangıçları ±120 ms içindeki en yakın başlangıca, sıra (monoton artış) korunarak dinamik programlama ile eşlenir. Eşleşme oranı < %40 ise `estimated` olarak kalır.
 - Hizalama canlı yapılır (şarkı çalarken), sonuçlar satır satır önbelleğe yazılır; şarkı ikinci kez çalındığında hizalanmış zamanlar hazırdır.
 
-**Parser'lar**: LRC, Enhanced LRC, TTML. Her biri bağımsız birim testli; bozuk girdide `throw`, zincir bir sonrakine geçer.
+**Parser'lar**: LRC, Enhanced LRC, TTML, LRCLIB `lyricsfile` (yalnız `backend_schema.md` §7.1'deki sabit şema için küçük YAML alt kümesi; bağımlılık yok, başarısızsa `syncedLyrics`'e düşülür). Her biri bağımsız birim testli; bozuk girdide `throw`, zincir bir sonrakine geçer.
 
 ### 4.3 Palette
 - Kapak: Spotify URL → indir (önbellek, 300×300 küçült). Music → raw data. Yedek: iTunes Search API `entity=song`.

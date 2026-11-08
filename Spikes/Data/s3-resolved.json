@@ -1,0 +1,1642 @@
+[
+  {
+    "albumName" : "21",
+    "artistName" : "Adele",
+    "duration" : 228,
+    "found" : true,
+    "key" : "en|Adele|Rolling in the Deep",
+    "trackName" : "Rolling in the Deep"
+  },
+  {
+    "albumName" : "Alvvays",
+    "artistName" : "Alvvays",
+    "duration" : 197,
+    "found" : true,
+    "key" : "en|Alvvays|Archie, Marry Me",
+    "trackName" : "Archie, Marry Me"
+  },
+  {
+    "albumName" : "AM",
+    "artistName" : "Arctic Monkeys",
+    "duration" : 272,
+    "found" : true,
+    "key" : "en|Arctic Monkeys|Do I Wanna Know?",
+    "trackName" : "Do I Wanna Know?"
+  },
+  {
+    "albumName" : "I AM...SASHA FIERCE",
+    "artistName" : "Beyoncé",
+    "duration" : 262,
+    "found" : true,
+    "key" : "en|Beyoncé|Halo",
+    "trackName" : "Halo"
+  },
+  {
+    "albumName" : "Two Hands",
+    "artistName" : "Big Thief",
+    "duration" : 367,
+    "found" : true,
+    "key" : "en|Big Thief|Not",
+    "trackName" : "Not"
+  },
+  {
+    "albumName" : "WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?",
+    "artistName" : "Billie Eilish",
+    "duration" : 194,
+    "found" : true,
+    "key" : "en|Billie Eilish|bad guy",
+    "trackName" : "bad guy"
+  },
+  {
+    "albumName" : "Ants From Up There",
+    "artistName" : "Black Country, New Road",
+    "duration" : 364,
+    "found" : true,
+    "key" : "en|Black Country, New Road|Concorde",
+    "trackName" : "Concorde"
+  },
+  {
+    "albumName" : "For Emma, Forever Ago",
+    "artistName" : "Bon Iver",
+    "duration" : 239,
+    "found" : true,
+    "key" : "en|Bon Iver|Skinny Love",
+    "trackName" : "Skinny Love"
+  },
+  {
+    "albumName" : "The Essential Bruce Springsteen",
+    "artistName" : "Bruce Springsteen",
+    "duration" : 271,
+    "found" : true,
+    "key" : "en|Bruce Springsteen|Born to Run",
+    "trackName" : "Born to Run"
+  },
+  {
+    "albumName" : "Drunk Drivers/Killer Whales (Single Version) - Single",
+    "artistName" : "Car Seat Headrest",
+    "duration" : 220,
+    "found" : true,
+    "key" : "en|Car Seat Headrest|Drunk Drivers/Killer Whales",
+    "trackName" : "Drunk Drivers/Killer Whales (Single Version)"
+  },
+  {
+    "albumName" : "Parachutes",
+    "artistName" : "Coldplay",
+    "duration" : 269,
+    "found" : true,
+    "key" : "en|Coldplay|Yellow",
+    "trackName" : "Yellow"
+  },
+  {
+    "albumName" : "Random Access Memories",
+    "artistName" : "Daft Punk, Pharrell Williams & Nile Rodgers",
+    "duration" : 370,
+    "found" : true,
+    "key" : "en|Daft Punk|Get Lucky",
+    "trackName" : "Get Lucky"
+  },
+  {
+    "albumName" : "\"Heroes\" (2017 Remaster)",
+    "artistName" : "David Bowie",
+    "duration" : 371,
+    "found" : true,
+    "key" : "en|David Bowie|\"Heroes\"",
+    "trackName" : "\"Heroes\" (2017 Remaster)"
+  },
+  {
+    "albumName" : "Future Nostalgia",
+    "artistName" : "Dua Lipa",
+    "duration" : 204,
+    "found" : true,
+    "key" : "en|Dua Lipa|Levitating",
+    "trackName" : "Levitating"
+  },
+  {
+    "albumName" : "÷ (Deluxe)",
+    "artistName" : "Ed Sheeran",
+    "duration" : 234,
+    "found" : true,
+    "key" : "en|Ed Sheeran|Shape of You",
+    "trackName" : "Shape of You"
+  },
+  {
+    "albumName" : "8 Mile (Music from and Inspired By the Motion Picture)",
+    "artistName" : "Eminem",
+    "duration" : 322,
+    "found" : true,
+    "key" : "en|Eminem|Lose Yourself",
+    "trackName" : "Lose Yourself"
+  },
+  {
+    "albumName" : "Greatest Hits",
+    "artistName" : "Fleetwood Mac",
+    "duration" : 254,
+    "found" : true,
+    "key" : "en|Fleetwood Mac|Dreams",
+    "trackName" : "Dreams"
+  },
+  {
+    "albumName" : "Romance",
+    "artistName" : "Fontaines D.C.",
+    "duration" : 256,
+    "found" : true,
+    "key" : "en|Fontaines D.C.|Starburster",
+    "trackName" : "Favourite"
+  },
+  {
+    "albumName" : "Blonde",
+    "artistName" : "Frank Ocean",
+    "duration" : 185,
+    "found" : true,
+    "key" : "en|Frank Ocean|Pink + White",
+    "trackName" : "Pink + White"
+  },
+  {
+    "albumName" : "Harry's House",
+    "artistName" : "Harry Styles",
+    "duration" : 167,
+    "found" : true,
+    "key" : "en|Harry Styles|As It Was",
+    "trackName" : "As It Was"
+  },
+  {
+    "albumName" : "Jubilee",
+    "artistName" : "Japanese Breakfast",
+    "duration" : 195,
+    "found" : true,
+    "key" : "en|Japanese Breakfast|Be Sweet",
+    "trackName" : "Be Sweet"
+  },
+  {
+    "albumName" : "DAMN.",
+    "artistName" : "Kendrick Lamar",
+    "duration" : 177,
+    "found" : true,
+    "key" : "en|Kendrick Lamar|HUMBLE.",
+    "trackName" : "HUMBLE."
+  },
+  {
+    "albumName" : "Led Zeppelin IV (Remastered)",
+    "artistName" : "Led Zeppelin",
+    "duration" : 483,
+    "found" : true,
+    "key" : "en|Led Zeppelin|Stairway to Heaven",
+    "trackName" : "Stairway to Heaven"
+  },
+  {
+    "albumName" : "The Love Club EP",
+    "artistName" : "Lorde",
+    "duration" : 190,
+    "found" : true,
+    "key" : "en|Lorde|Royals",
+    "trackName" : "Royals"
+  },
+  {
+    "albumName" : "Thriller",
+    "artistName" : "Michael Jackson",
+    "duration" : 294,
+    "found" : true,
+    "key" : "en|Michael Jackson|Billie Jean",
+    "trackName" : "Billie Jean"
+  },
+  {
+    "albumName" : "Be the Cowboy",
+    "artistName" : "Mitski",
+    "duration" : 193,
+    "found" : true,
+    "key" : "en|Mitski|Nobody",
+    "trackName" : "Nobody"
+  },
+  {
+    "albumName" : "Nevermind",
+    "artistName" : "Nirvana",
+    "duration" : 301,
+    "found" : true,
+    "key" : "en|Nirvana|Smells Like Teen Spirit",
+    "trackName" : "Smells Like Teen Spirit"
+  },
+  {
+    "albumName" : "(What's the Story) Morning Glory?",
+    "artistName" : "Oasis",
+    "duration" : 259,
+    "found" : true,
+    "key" : "en|Oasis|Wonderwall",
+    "trackName" : "Wonderwall"
+  },
+  {
+    "albumName" : "Stranger in the Alps",
+    "artistName" : "Phoebe Bridgers",
+    "duration" : 230,
+    "found" : true,
+    "key" : "en|Phoebe Bridgers|Motion Sickness",
+    "trackName" : "Motion Sickness"
+  },
+  {
+    "albumName" : "The Wall",
+    "artistName" : "Pink Floyd",
+    "duration" : 382,
+    "found" : true,
+    "key" : "en|Pink Floyd|Comfortably Numb",
+    "trackName" : "Comfortably Numb"
+  },
+  {
+    "albumName" : "Purple Rain (Deluxe Expanded Edition) [2015 Paisley Park Remaster]",
+    "artistName" : "Prince & The Revolution",
+    "duration" : 525,
+    "found" : true,
+    "key" : "en|Prince|Purple Rain",
+    "trackName" : "Purple Rain"
+  },
+  {
+    "albumName" : "A Night At The Opera (Deluxe Edition)",
+    "artistName" : "Queen",
+    "duration" : 354,
+    "found" : true,
+    "key" : "en|Queen|Bohemian Rhapsody",
+    "trackName" : "Bohemian Rhapsody"
+  },
+  {
+    "albumName" : "Emoji Antique",
+    "artistName" : "Scott Bradlee's Postmodern Jukebox & Postmodern Jukebox",
+    "duration" : 283,
+    "found" : true,
+    "key" : "en|Radiohead|Creep",
+    "trackName" : "Creep (feat. Haley Reinhart)"
+  },
+  {
+    "albumName" : "Illinois",
+    "artistName" : "Sufjan Stevens",
+    "duration" : 365,
+    "found" : true,
+    "key" : "en|Sufjan Stevens|Chicago",
+    "trackName" : "Chicago"
+  },
+  {
+    "albumName" : "The Less I Know The Better - Single",
+    "artistName" : "Mau P",
+    "duration" : 176,
+    "found" : true,
+    "key" : "en|Tame Impala|The Less I Know the Better",
+    "trackName" : "The Less I Know The Better"
+  },
+  {
+    "albumName" : "Midnights",
+    "artistName" : "Taylor Swift",
+    "duration" : 201,
+    "found" : true,
+    "key" : "en|Taylor Swift|Anti-Hero",
+    "trackName" : "Anti-Hero"
+  },
+  {
+    "albumName" : "Let It Be",
+    "artistName" : "The Beatles",
+    "duration" : 243,
+    "found" : true,
+    "key" : "en|The Beatles|Let It Be",
+    "trackName" : "Let It Be"
+  },
+  {
+    "albumName" : "High Violet (Bonus Track Version)",
+    "artistName" : "The National",
+    "duration" : 276,
+    "found" : true,
+    "key" : "en|The National|Bloodbuzz Ohio",
+    "trackName" : "Bloodbuzz Ohio"
+  },
+  {
+    "albumName" : "Live At SoFi Stadium",
+    "artistName" : "The Weeknd",
+    "duration" : 253,
+    "found" : true,
+    "key" : "en|The Weeknd|Blinding Lights",
+    "trackName" : "Blinding Lights (Live)"
+  },
+  {
+    "albumName" : "Chaise Longue - Single",
+    "artistName" : "Wet Leg",
+    "duration" : 197,
+    "found" : true,
+    "key" : "en|Wet Leg|Chaise Longue",
+    "trackName" : "Chaise Longue"
+  },
+  {
+    "albumName" : "Colección definitiva (Super Deluxe iTunes exclusive)",
+    "artistName" : "Alejandro Sanz",
+    "duration" : 343,
+    "found" : true,
+    "key" : "es|Alejandro Sanz|Corazón Partío",
+    "trackName" : "Corazón partío"
+  },
+  {
+    "albumName" : "Tití me preguntó - Single",
+    "artistName" : "Karavana",
+    "duration" : 180,
+    "found" : true,
+    "key" : "es|Bad Bunny|Tití Me Preguntó",
+    "trackName" : "Tití me preguntó"
+  },
+  {
+    "albumName" : "Amanecer",
+    "artistName" : "Bomba Estéreo",
+    "duration" : 240,
+    "found" : true,
+    "key" : "es|Bomba Estéreo|To My Love",
+    "trackName" : "To My Love"
+  },
+  {
+    "albumName" : "Tú Me Dejaste De Querer - Single",
+    "artistName" : "C. Tangana, Niño de Elche & La Húngara",
+    "duration" : 199,
+    "found" : true,
+    "key" : "es|C. Tangana|Tú Me Dejaste De Querer",
+    "trackName" : "Tú Me Dejaste De Querer"
+  },
+  {
+    "albumName" : "Cuatro Caminos",
+    "artistName" : "Café Tacvba",
+    "duration" : 268,
+    "found" : true,
+    "key" : "es|Café Tacvba|Eres",
+    "trackName" : "Eres"
+  },
+  {
+    "albumName" : "Mis Manos",
+    "artistName" : "Camilo",
+    "duration" : 185,
+    "found" : true,
+    "key" : "es|Camilo|Vida de Rico",
+    "trackName" : "Vida de Rico"
+  },
+  {
+    "albumName" : "Déjenme Llorar (Deluxe Edition)",
+    "artistName" : "Carla Morrison",
+    "duration" : 245,
+    "found" : true,
+    "key" : "es|Carla Morrison|Disfruto",
+    "trackName" : "Disfruto"
+  },
+  {
+    "albumName" : "Barrio Fino (Deluxe Version)",
+    "artistName" : "Daddy Yankee",
+    "duration" : 193,
+    "found" : true,
+    "key" : "es|Daddy Yankee|Gasolina",
+    "trackName" : "Gasolina"
+  },
+  {
+    "albumName" : "SEX AND LOVE (Deluxe Edition)",
+    "artistName" : "Enrique Iglesias",
+    "duration" : 243,
+    "found" : true,
+    "key" : "es|Enrique Iglesias|Bailando",
+    "trackName" : "Bailando (feat. Descemer Bueno & Gente de Zona)"
+  },
+  {
+    "albumName" : "DESVELADO",
+    "artistName" : "Eslabon Armado & Peso Pluma",
+    "duration" : 166,
+    "found" : true,
+    "key" : "es|Eslabon Armado|Ella Baila Sola",
+    "trackName" : "Ella Baila Sola"
+  },
+  {
+    "albumName" : "FERXXO (VOL 1: M.O.R)",
+    "artistName" : "Feid & Justin Quiles",
+    "duration" : 233,
+    "found" : true,
+    "key" : "es|Feid|Normal",
+    "trackName" : "PORFA"
+  },
+  {
+    "albumName" : "Tu Ángel de la Guarda",
+    "artistName" : "Gloria Trevi",
+    "duration" : 207,
+    "found" : true,
+    "key" : "es|Gloria Trevi|Pelo Suelto",
+    "trackName" : "Pelo Suelto"
+  },
+  {
+    "albumName" : "Héroes del Silencio - Canciones 84-96",
+    "artistName" : "Héroes del Silencio",
+    "duration" : 368,
+    "found" : true,
+    "key" : "es|Héroes del Silencio|Entre Dos Tierras",
+    "trackName" : "Entre Dos Tierras"
+  },
+  {
+    "albumName" : "Mi Gente - Single",
+    "artistName" : "J Balvin & Willy William",
+    "duration" : 187,
+    "found" : true,
+    "key" : "es|J Balvin|Mi Gente",
+    "trackName" : "Mi Gente"
+  },
+  {
+    "albumName" : "¿Con quién se queda el perro?",
+    "artistName" : "Jesse & Joy",
+    "duration" : 289,
+    "found" : true,
+    "key" : "es|Jesse & Joy|¡Corre!",
+    "trackName" : "¡Corre!"
+  },
+  {
+    "albumName" : "Recuerdos II",
+    "artistName" : "Juan Gabriel",
+    "duration" : 328,
+    "found" : true,
+    "key" : "es|Juan Gabriel|Querida",
+    "trackName" : "Querida"
+  },
+  {
+    "albumName" : "Mi Sangre (2005 Tour Edition)",
+    "artistName" : "Juanes",
+    "duration" : 230,
+    "found" : true,
+    "key" : "es|Juanes|La Camisa Negra",
+    "trackName" : "La Camisa Negra (Live)"
+  },
+  {
+    "albumName" : "Me Voy",
+    "artistName" : "Julieta Venegas",
+    "duration" : 189,
+    "found" : true,
+    "key" : "es|Julieta Venegas|Me Voy",
+    "trackName" : "Me Voy"
+  },
+  {
+    "albumName" : "MAÑANA SERÁ BONITO",
+    "artistName" : "KAROL G & Maldy",
+    "duration" : 208,
+    "found" : true,
+    "key" : "es|KAROL G|TUSA",
+    "trackName" : "GATÚBELA"
+  },
+  {
+    "albumName" : "Nuestra Casa a la Izquierda del Tiempo",
+    "artistName" : "La Oreja de Van Gogh",
+    "duration" : 262,
+    "found" : true,
+    "key" : "es|La Oreja de Van Gogh|Rosas",
+    "trackName" : "Rosas"
+  },
+  {
+    "albumName" : "Vasos Vacíos (Remastered)",
+    "artistName" : "Los Fabulosos Cadillacs",
+    "duration" : 276,
+    "found" : true,
+    "key" : "es|Los Fabulosos Cadillacs|Matador",
+    "trackName" : "Matador"
+  },
+  {
+    "albumName" : "1999",
+    "artistName" : "Love of Lesbian",
+    "duration" : 231,
+    "found" : true,
+    "key" : "es|Love of Lesbian|Club de Fans de John Boy",
+    "trackName" : "Club de Fans de John Boy"
+  },
+  {
+    "albumName" : "VIDA",
+    "artistName" : "Luis Fonsi & Daddy Yankee",
+    "duration" : 229,
+    "found" : true,
+    "key" : "es|Luis Fonsi|Despacito",
+    "trackName" : "Despacito"
+  },
+  {
+    "albumName" : "Busca una Mujer",
+    "artistName" : "Luis Miguel",
+    "duration" : 257,
+    "found" : true,
+    "key" : "es|Luis Miguel|La Incondicional",
+    "trackName" : "La Incondicional"
+  },
+  {
+    "albumName" : "Próxima Estación: Esperanza",
+    "artistName" : "Manu Chao",
+    "duration" : 240,
+    "found" : true,
+    "key" : "es|Manu Chao|Me Gustas Tu",
+    "trackName" : "Me Gustas Tú"
+  },
+  {
+    "albumName" : "Falta Amor",
+    "artistName" : "Maná",
+    "duration" : 250,
+    "found" : true,
+    "key" : "es|Maná|Rayando el Sol",
+    "trackName" : "Rayando el Sol"
+  },
+  {
+    "albumName" : "Entre el Cielo y el Suelo (Bonus Tracks Edition)",
+    "artistName" : "Mecano",
+    "duration" : 259,
+    "found" : true,
+    "key" : "es|Mecano|Hijo de la Luna",
+    "trackName" : "Hijo de la Luna"
+  },
+  {
+    "albumName" : "Homenaje A Violeta Parra",
+    "artistName" : "Mercedes Sosa",
+    "duration" : 265,
+    "found" : true,
+    "key" : "es|Mercedes Sosa|Gracias a la Vida",
+    "trackName" : "Gracias A La Vida"
+  },
+  {
+    "albumName" : "Mon Laferte, Vol. 1 (Edición Especial)",
+    "artistName" : "Mon Laferte",
+    "duration" : 278,
+    "found" : true,
+    "key" : "es|Mon Laferte|Tu Falta de Querer",
+    "trackName" : "Tu Falta De Querer"
+  },
+  {
+    "albumName" : "Hasta la Raíz (Edición Especial)",
+    "artistName" : "Natalia Lafourcade",
+    "duration" : 222,
+    "found" : true,
+    "key" : "es|Natalia Lafourcade|Hasta la Raíz",
+    "trackName" : "Hasta la Raíz"
+  },
+  {
+    "albumName" : "Columbia - Single",
+    "artistName" : "Quevedo",
+    "duration" : 186,
+    "found" : true,
+    "key" : "es|Quevedo|Columbia",
+    "trackName" : "Columbia"
+  },
+  {
+    "albumName" : "Literal - EP",
+    "artistName" : "Yuridia",
+    "duration" : 176,
+    "found" : true,
+    "key" : "es|ROSALÍA|Malamente",
+    "trackName" : "Malamente"
+  },
+  {
+    "albumName" : "Los Nº 1 de 40 (2021)",
+    "artistName" : "Rauw Alejandro",
+    "duration" : 204,
+    "found" : true,
+    "key" : "es|Rauw Alejandro|Todo de Ti",
+    "trackName" : "Todo De Ti"
+  },
+  {
+    "albumName" : "Entre A Mi Mundo (Remastered 2025)",
+    "artistName" : "Selena",
+    "duration" : 184,
+    "found" : true,
+    "key" : "es|Selena|Como la Flor",
+    "trackName" : "Como La Flor (Remastered 2025)"
+  },
+  {
+    "albumName" : "Dónde Están Los Ladrones",
+    "artistName" : "Shakira",
+    "duration" : 236,
+    "found" : true,
+    "key" : "es|Shakira|Ojos Así",
+    "trackName" : "Ojos Así"
+  },
+  {
+    "albumName" : "Al Final de Este Viaje...",
+    "artistName" : "Silvio Rodríguez",
+    "duration" : 212,
+    "found" : true,
+    "key" : "es|Silvio Rodríguez|Ojalá",
+    "trackName" : "Ojalá"
+  },
+  {
+    "albumName" : "Canción Animal",
+    "artistName" : "Soda Stereo",
+    "duration" : 213,
+    "found" : true,
+    "key" : "es|Soda Stereo|De Música Ligera",
+    "trackName" : "De Música Ligera"
+  },
+  {
+    "albumName" : "Un Día en el Mundo (Deluxe Edition)",
+    "artistName" : "Vetusta Morla",
+    "duration" : 304,
+    "found" : true,
+    "key" : "es|Vetusta Morla|Copenhague",
+    "trackName" : "Copenhague"
+  },
+  {
+    "albumName" : "Arriba Huentitán",
+    "artistName" : "Vicente Fernández",
+    "duration" : 181,
+    "found" : true,
+    "key" : "es|Vicente Fernández|Volver Volver",
+    "trackName" : "Volver Volver"
+  },
+  {
+    "albumName" : "MTV Unplugged: Música de Fondo",
+    "artistName" : "Zoé",
+    "duration" : 243,
+    "found" : true,
+    "key" : "es|Zoé|Labios Rotos",
+    "trackName" : "Labios Rotos"
+  },
+  {
+    "albumName" : "リライト - Single",
+    "artistName" : "ASIAN KUNG-FU GENERATION",
+    "duration" : 233,
+    "found" : true,
+    "key" : "ja|ASIAN KUNG-FU GENERATION|リライト",
+    "trackName" : "リライト"
+  },
+  {
+    "albumName" : "うっせぇわ - Single",
+    "artistName" : "Ado",
+    "duration" : 205,
+    "found" : true,
+    "key" : "ja|Ado|うっせぇわ",
+    "trackName" : "うっせぇわ"
+  },
+  {
+    "albumName" : "残響散歌 / 朝が来る - EP",
+    "artistName" : "Aimer",
+    "duration" : 185,
+    "found" : true,
+    "key" : "ja|Aimer|残響散歌",
+    "trackName" : "残響散歌"
+  },
+  {
+    "albumName" : "Bling-Bang-Bang-Born - Single",
+    "artistName" : "Creepy Nuts",
+    "duration" : 168,
+    "found" : true,
+    "key" : "ja|Creepy Nuts|Bling-Bang-Bang-Born",
+    "trackName" : "Bling-Bang-Bang-Born"
+  },
+  {
+    "albumName" : "廻廻奇譚 - Single",
+    "artistName" : "Eve",
+    "duration" : 219,
+    "found" : true,
+    "key" : "ja|Eve|廻廻奇譚",
+    "trackName" : "廻廻奇譚"
+  },
+  {
+    "albumName" : "白日 - Single",
+    "artistName" : "King Gnu",
+    "duration" : 275,
+    "found" : true,
+    "key" : "ja|King Gnu|白日",
+    "trackName" : "白日"
+  },
+  {
+    "albumName" : "HONEY - Single",
+    "artistName" : "L'Arc-en-Ciel",
+    "duration" : 227,
+    "found" : true,
+    "key" : "ja|L'Arc~en~Ciel|HONEY",
+    "trackName" : "HONEY"
+  },
+  {
+    "albumName" : "紅蓮華 - EP",
+    "artistName" : "LiSA",
+    "duration" : 239,
+    "found" : true,
+    "key" : "ja|LiSA|紅蓮華",
+    "trackName" : "紅蓮華"
+  },
+  {
+    "albumName" : "Atomic Heart",
+    "artistName" : "Mr.Children",
+    "duration" : 345,
+    "found" : true,
+    "key" : "ja|Mr.Children|innocent world",
+    "trackName" : "innocent world"
+  },
+  {
+    "albumName" : "ライラック - Single",
+    "artistName" : "Mrs. GREEN APPLE",
+    "duration" : 288,
+    "found" : true,
+    "key" : "ja|Mrs. GREEN APPLE|ライラック",
+    "trackName" : "ライラック"
+  },
+  {
+    "albumName" : "Traveler",
+    "artistName" : "Official髭男dism",
+    "duration" : 327,
+    "found" : true,
+    "key" : "ja|Official髭男dism|Pretender",
+    "trackName" : "Pretender"
+  },
+  {
+    "albumName" : "GAME",
+    "artistName" : "Perfume",
+    "duration" : 250,
+    "found" : true,
+    "key" : "ja|Perfume|ポリリズム",
+    "trackName" : "ポリリズム"
+  },
+  {
+    "albumName" : "Dear Jubilee -RADWIMPS TRIBUTE-",
+    "artistName" : "Vaundy",
+    "duration" : 263,
+    "found" : true,
+    "key" : "ja|RADWIMPS|前前前世",
+    "trackName" : "前前前世"
+  },
+  {
+    "albumName" : "LOVE&VICE - EP",
+    "artistName" : "Suchmos",
+    "duration" : 299,
+    "found" : true,
+    "key" : "ja|Suchmos|STAY TUNE",
+    "trackName" : "STAY TUNE"
+  },
+  {
+    "albumName" : "strobo",
+    "artistName" : "Vaundy",
+    "duration" : 225,
+    "found" : true,
+    "key" : "ja|Vaundy|怪獣の花唄",
+    "trackName" : "怪獣の花唄"
+  },
+  {
+    "albumName" : "X Singles(2014 Remaster)",
+    "artistName" : "X JAPAN",
+    "duration" : 414,
+    "found" : true,
+    "key" : "ja|X JAPAN|紅",
+    "trackName" : "紅 - KURENAI (シングル・ロングバージョン - Single Long Version)"
+  },
+  {
+    "albumName" : "THE BOOK",
+    "artistName" : "YOASOBI",
+    "duration" : 259,
+    "found" : true,
+    "key" : "ja|YOASOBI|夜に駆ける",
+    "trackName" : "夜に駆ける"
+  },
+  {
+    "albumName" : "back number \"Grateful Yesterdays Tour 2026\" Live at NISSAN STADIUM",
+    "artistName" : "back number",
+    "duration" : 382,
+    "found" : true,
+    "key" : "ja|back number|高嶺の花子さん",
+    "trackName" : "高嶺の花子さん (Live at NISSAN STADIUM, 2026)"
+  },
+  {
+    "albumName" : "Obscure Ride",
+    "artistName" : "cero",
+    "duration" : 295,
+    "found" : true,
+    "key" : "ja|cero|Orphans",
+    "trackName" : "Orphans"
+  },
+  {
+    "albumName" : "15 - Live Edition(NIPPON BUDOKAN ～承認欲求爆発～)",
+    "artistName" : "tuki.",
+    "duration" : 225,
+    "found" : true,
+    "key" : "ja|tuki.|晩餐歌",
+    "trackName" : "晩餐歌 - Live"
+  },
+  {
+    "albumName" : "マリーゴールド - Single",
+    "artistName" : "あいみょん",
+    "duration" : 308,
+    "found" : true,
+    "key" : "ja|あいみょん|マリーゴールド",
+    "trackName" : "マリーゴールド"
+  },
+  {
+    "albumName" : "もしもし原宿",
+    "artistName" : "きゃりーぱみゅぱみゅ",
+    "duration" : 243,
+    "found" : true,
+    "key" : "ja|きゃりーぱみゅぱみゅ|PONPONPON",
+    "trackName" : "PONPONPON"
+  },
+  {
+    "albumName" : "さよならストレンジャー",
+    "artistName" : "くるり",
+    "duration" : 327,
+    "found" : true,
+    "key" : "ja|くるり|東京",
+    "trackName" : "東京"
+  },
+  {
+    "albumName" : "潜潜話",
+    "artistName" : "ずっと真夜中でいいのに。",
+    "duration" : 261,
+    "found" : true,
+    "key" : "ja|ずっと真夜中でいいのに。|秒針を噛む",
+    "trackName" : "秒針を噛む"
+  },
+  {
+    "albumName" : "真夏の果実 - Single",
+    "artistName" : "サザンオールスターズ",
+    "duration" : 279,
+    "found" : true,
+    "key" : "ja|サザンオールスターズ|真夏の果実",
+    "trackName" : "真夏の果実"
+  },
+  {
+    "albumName" : "CYCLE HIT 1991-1997 Spitz Complete Single Collection",
+    "artistName" : "スピッツ",
+    "duration" : 261,
+    "found" : true,
+    "key" : "ja|スピッツ|ロビンソン",
+    "trackName" : "ロビンソン"
+  },
+  {
+    "albumName" : "負け犬にアンコールはいらない",
+    "artistName" : "ヨルシカ",
+    "duration" : 199,
+    "found" : true,
+    "key" : "ja|ヨルシカ|ただ君に晴れ",
+    "trackName" : "ただ君に晴れ"
+  },
+  {
+    "albumName" : "命の別名 - Single",
+    "artistName" : "中島みゆき",
+    "duration" : 307,
+    "found" : true,
+    "key" : "ja|中島みゆき|糸",
+    "trackName" : "糸"
+  },
+  {
+    "albumName" : "NIA",
+    "artistName" : "中村佳穂",
+    "duration" : 230,
+    "found" : true,
+    "key" : "ja|中村佳穂|さよならクレール",
+    "trackName" : "さよならクレール"
+  },
+  {
+    "albumName" : "ドライフラワー - Single",
+    "artistName" : "優里",
+    "duration" : 286,
+    "found" : true,
+    "key" : "ja|優里|ドライフラワー",
+    "trackName" : "ドライフラワー"
+  },
+  {
+    "albumName" : "幻とのつきあい方",
+    "artistName" : "坂本慎太郎",
+    "duration" : 307,
+    "found" : true,
+    "key" : "ja|坂本慎太郎|君はそう決めた",
+    "trackName" : "君はそう決めた"
+  },
+  {
+    "albumName" : "First Love - EP",
+    "artistName" : "宇多田ヒカル",
+    "duration" : 259,
+    "found" : true,
+    "key" : "ja|宇多田ヒカル|First Love",
+    "trackName" : "First Love"
+  },
+  {
+    "albumName" : "クリスマス・イブ (30th Anniversary Edition) - EP",
+    "artistName" : "山下達郎",
+    "duration" : 254,
+    "found" : true,
+    "key" : "ja|山下達郎|クリスマス・イブ",
+    "trackName" : "クリスマス・イブ"
+  },
+  {
+    "albumName" : "恋 - EP",
+    "artistName" : "星野源",
+    "duration" : 253,
+    "found" : true,
+    "key" : "ja|星野源|恋",
+    "trackName" : "恋"
+  },
+  {
+    "albumName" : "松原みき ベスト・コレクション",
+    "artistName" : "松原みき",
+    "duration" : 312,
+    "found" : true,
+    "key" : "ja|松原みき|真夜中のドア〜stay with me",
+    "trackName" : "真夜中のドア〜stay with me"
+  },
+  {
+    "albumName" : "無罪モラトリアム",
+    "artistName" : "椎名林檎",
+    "duration" : 236,
+    "found" : true,
+    "key" : "ja|椎名林檎|丸の内サディスティック",
+    "trackName" : "丸ノ内サディスティック"
+  },
+  {
+    "albumName" : "Expressions (MOON Version)",
+    "artistName" : "竹内まりや",
+    "duration" : 294,
+    "found" : true,
+    "key" : "ja|竹内まりや|プラスティック・ラブ",
+    "trackName" : "プラスティック・ラブ"
+  },
+  {
+    "albumName" : "Lemon - Single",
+    "artistName" : "米津玄師",
+    "duration" : 256,
+    "found" : true,
+    "key" : "ja|米津玄師|Lemon",
+    "trackName" : "Lemon"
+  },
+  {
+    "albumName" : "more than words - EP",
+    "artistName" : "羊文学",
+    "duration" : 290,
+    "found" : true,
+    "key" : "ja|羊文学|more than words",
+    "trackName" : "more than words"
+  },
+  {
+    "albumName" : "HELP EVER HURT NEVER",
+    "artistName" : "藤井 風",
+    "duration" : 186,
+    "found" : true,
+    "key" : "ja|藤井 風|死ぬのがいいわ",
+    "trackName" : "死ぬのがいいわ"
+  },
+  {
+    "albumName" : "I feel - EP",
+    "artistName" : "i-dle",
+    "duration" : 161,
+    "found" : true,
+    "key" : "ko|(여자)아이들|퀸카 (Queencard)",
+    "storefrontFallback" : true,
+    "trackName" : "Queencard"
+  },
+  {
+    "albumName" : "3.2 - Single",
+    "artistName" : "10CM",
+    "duration" : 206,
+    "found" : true,
+    "key" : "ko|10CM|봄이 좋냐??",
+    "storefrontFallback" : true,
+    "trackName" : "What The Spring??"
+  },
+  {
+    "albumName" : "SAILING",
+    "artistName" : "AKMU",
+    "duration" : 290,
+    "found" : true,
+    "key" : "ko|AKMU|어떻게 이별까지 사랑하겠어, 널 사랑하는 거지",
+    "storefrontFallback" : true,
+    "trackName" : "How can I love the heartbreak, you're the one I love"
+  },
+  {
+    "albumName" : "Bam Yang Gang - Single",
+    "artistName" : "BIBI",
+    "duration" : 146,
+    "found" : true,
+    "key" : "ko|BIBI|밤양갱",
+    "storefrontFallback" : true,
+    "trackName" : "Bam Yang Gang"
+  },
+  {
+    "albumName" : "Always - EP",
+    "artistName" : "BIGBANG",
+    "duration" : 229,
+    "found" : true,
+    "key" : "ko|BIGBANG|거짓말",
+    "storefrontFallback" : true,
+    "trackName" : "Lies"
+  },
+  {
+    "albumName" : "모두의 MR반주 101",
+    "artistName" : "모두의MR",
+    "duration" : 208,
+    "found" : true,
+    "key" : "ko|BLACKPINK|뚜두뚜두 (DDU-DU DDU-DU)",
+    "storefrontFallback" : true,
+    "trackName" : "Ddu-Du Ddu-Du (MR)"
+  },
+  {
+    "albumName" : "Proof",
+    "artistName" : "BTS",
+    "duration" : 275,
+    "found" : true,
+    "key" : "ko|BTS|봄날",
+    "storefrontFallback" : true,
+    "trackName" : "Spring Day"
+  },
+  {
+    "albumName" : "Sometimes - Single",
+    "artistName" : "Crush",
+    "duration" : 264,
+    "found" : true,
+    "key" : "ko|Crush|가끔",
+    "storefrontFallback" : true,
+    "trackName" : "Sometimes"
+  },
+  {
+    "albumName" : "Instagram - Single",
+    "artistName" : "DEAN",
+    "duration" : 256,
+    "found" : true,
+    "key" : "ko|DEAN|instagram",
+    "storefrontFallback" : true,
+    "trackName" : "Instagram"
+  },
+  {
+    "albumName" : "The 1st Album 'XOXO' (Repackage)",
+    "artistName" : "EXO",
+    "duration" : 207,
+    "found" : true,
+    "key" : "ko|EXO|으르렁",
+    "storefrontFallback" : true,
+    "trackName" : "Growl"
+  },
+  {
+    "albumName" : "LOVE DIVE - Single",
+    "artistName" : "IVE",
+    "duration" : 177,
+    "found" : true,
+    "key" : "ko|IVE|LOVE DIVE",
+    "storefrontFallback" : true,
+    "trackName" : "LOVE DIVE"
+  },
+  {
+    "albumName" : "ANTIFRAGILE - EP",
+    "artistName" : "LE SSERAFIM",
+    "duration" : 184,
+    "found" : true,
+    "key" : "ko|LE SSERAFIM|ANTIFRAGILE",
+    "storefrontFallback" : true,
+    "trackName" : "ANTIFRAGILE"
+  },
+  {
+    "albumName" : "NewJeans 1st EP 'New Jeans'",
+    "artistName" : "NewJeans",
+    "duration" : 179,
+    "found" : true,
+    "key" : "ko|NewJeans|Hype Boy",
+    "storefrontFallback" : true,
+    "trackName" : "Hype Boy"
+  },
+  {
+    "albumName" : "The Red Summer - Summer Mini Album - EP",
+    "artistName" : "Red Velvet",
+    "duration" : 191,
+    "found" : true,
+    "key" : "ko|Red Velvet|빨간 맛",
+    "storefrontFallback" : true,
+    "trackName" : "Red Flavor"
+  },
+  {
+    "albumName" : "FML",
+    "artistName" : "SEVENTEEN",
+    "duration" : 200,
+    "found" : true,
+    "key" : "ko|SEVENTEEN|손오공",
+    "storefrontFallback" : true,
+    "trackName" : "Super"
+  },
+  {
+    "albumName" : "5-STAR",
+    "artistName" : "Stray Kids",
+    "duration" : 196,
+    "found" : true,
+    "key" : "ko|Stray Kids|특 (S-Class)",
+    "storefrontFallback" : true,
+    "trackName" : "S-Class"
+  },
+  {
+    "albumName" : "Twicecoaster: Lane 1",
+    "artistName" : "TWICE",
+    "duration" : 213,
+    "found" : true,
+    "key" : "ko|TWICE|TT",
+    "storefrontFallback" : true,
+    "trackName" : "TT"
+  },
+  {
+    "albumName" : "Any Song - Single",
+    "artistName" : "ZICO",
+    "duration" : 227,
+    "found" : true,
+    "key" : "ko|ZICO|아무노래",
+    "storefrontFallback" : true,
+    "trackName" : "Any Song"
+  },
+  {
+    "albumName" : "Armageddon - The 1st Album",
+    "artistName" : "aespa",
+    "duration" : 179,
+    "found" : true,
+    "key" : "ko|aespa|Supernova",
+    "storefrontFallback" : true,
+    "trackName" : "Supernova"
+  },
+  {
+    "albumName" : "TEAM BABY",
+    "artistName" : "The Black Skirts",
+    "duration" : 293,
+    "found" : true,
+    "key" : "ko|검정치마|EVERYTHING",
+    "storefrontFallback" : true,
+    "trackName" : "EVERYTHING"
+  },
+  {
+    "albumName" : "김광석 네번째",
+    "artistName" : "Kim Kwang Seok",
+    "duration" : 284,
+    "found" : true,
+    "key" : "ko|김광석|서른 즈음에",
+    "storefrontFallback" : true,
+    "trackName" : "서른 즈음에"
+  },
+  {
+    "albumName" : "꿈을 파는 가게, Vol. 2: 여친 꿈을 샀다 (feat. 낸시랭 & Kim Hyun Min) - Single",
+    "artistName" : "Fatdoo",
+    "duration" : 209,
+    "found" : true,
+    "key" : "ko|너드커넥션|좋은 밤 좋은 꿈",
+    "storefrontFallback" : true,
+    "trackName" : "꿈을 파는 가게, Vol. 2: 여친 꿈을 샀다 (feat. 낸시랭 & Kim Hyun Min)"
+  },
+  {
+    "albumName" : "Every letter I sent you.",
+    "artistName" : "Yerin Baek",
+    "duration" : 262,
+    "found" : true,
+    "key" : "ko|백예린|Square (2017)",
+    "storefrontFallback" : true,
+    "trackName" : "Square (2017)"
+  },
+  {
+    "albumName" : "Full Album RED PLANET",
+    "artistName" : "BOL4",
+    "duration" : 214,
+    "found" : true,
+    "key" : "ko|볼빨간사춘기|우주를 줄게",
+    "storefrontFallback" : true,
+    "trackName" : "Galaxy"
+  },
+  {
+    "albumName" : "Nan Chun - Single",
+    "artistName" : "SE SO NEON",
+    "duration" : 229,
+    "found" : true,
+    "key" : "ko|새소년|난춘",
+    "storefrontFallback" : true,
+    "trackName" : "Nan Chun"
+  },
+  {
+    "albumName" : "Seotaiji and Boys",
+    "artistName" : "Seotaiji and Boys",
+    "duration" : 204,
+    "found" : true,
+    "key" : "ko|서태지와 아이들|난 알아요",
+    "storefrontFallback" : true,
+    "trackName" : "I Know (′92 TV Edit)"
+  },
+  {
+    "albumName" : "The Ballads",
+    "artistName" : "Sung Si Kyung",
+    "duration" : 279,
+    "found" : true,
+    "key" : "ko|성시경|거리에서",
+    "storefrontFallback" : true,
+    "trackName" : "거리에서"
+  },
+  {
+    "albumName" : "Invisible Love",
+    "artistName" : "Shin Seung Hun",
+    "duration" : 250,
+    "found" : true,
+    "key" : "ko|신승훈|보이지 않는 사랑",
+    "storefrontFallback" : true,
+    "trackName" : "Invisible Love"
+  },
+  {
+    "albumName" : "POWER ANDRE 99",
+    "artistName" : "Silica Gel",
+    "duration" : 221,
+    "found" : true,
+    "key" : "ko|실리카겔|NO PAIN",
+    "storefrontFallback" : true,
+    "trackName" : "NO PAIN"
+  },
+  {
+    "albumName" : "Gangnam Style - Single",
+    "artistName" : "PSY",
+    "duration" : 219,
+    "found" : true,
+    "key" : "ko|싸이|강남스타일",
+    "storefrontFallback" : true,
+    "trackName" : "Gangnam Style"
+  },
+  {
+    "albumName" : "Through the Night - Single",
+    "artistName" : "IU",
+    "duration" : 253,
+    "found" : true,
+    "key" : "ko|아이유|밤편지",
+    "storefrontFallback" : true,
+    "trackName" : "Through the Night"
+  },
+  {
+    "albumName" : "Real",
+    "artistName" : "IU",
+    "duration" : 234,
+    "found" : true,
+    "key" : "ko|아이유|좋은 날",
+    "storefrontFallback" : true,
+    "trackName" : "Good Day"
+  },
+  {
+    "albumName" : "신의 놀이",
+    "artistName" : "Lang Lee",
+    "duration" : 413,
+    "found" : true,
+    "key" : "ko|이랑|신의 놀이",
+    "storefrontFallback" : true,
+    "trackName" : "세상 모든 사람들이 나를 미워하기 시작했다"
+  },
+  {
+    "albumName" : "5집",
+    "artistName" : "Lee Moon Sae",
+    "duration" : 223,
+    "found" : true,
+    "key" : "ko|이문세|광화문 연가",
+    "storefrontFallback" : true,
+    "trackName" : "광화문 연가"
+  },
+  {
+    "albumName" : "Memories",
+    "artistName" : "Lim Jae Beum",
+    "duration" : 247,
+    "found" : true,
+    "key" : "ko|임재범|너를 위해",
+    "storefrontFallback" : true,
+    "trackName" : "너를 위해"
+  },
+  {
+    "albumName" : "Goodbye, grief.",
+    "artistName" : "Jaurim",
+    "duration" : 285,
+    "found" : true,
+    "key" : "ko|자우림|스물다섯, 스물하나",
+    "storefrontFallback" : true,
+    "trackName" : "스물다섯, 스물하나"
+  },
+  {
+    "albumName" : "Legend",
+    "artistName" : "JANNABI",
+    "duration" : 265,
+    "found" : true,
+    "key" : "ko|잔나비|주저하는 연인들을 위해",
+    "storefrontFallback" : true,
+    "trackName" : "For Lovers Who Hesitate"
+  },
+  {
+    "albumName" : "Be Melodramatic, Pt. 3 (Original Television Soundtrack) - Single",
+    "artistName" : "Jang Beom June",
+    "duration" : 168,
+    "found" : true,
+    "key" : "ko|장범준|흔들리는 꽃들 속에서 네 샴푸향이 느껴진거야",
+    "storefrontFallback" : true,
+    "trackName" : "Your Shampoo Scent in the Flowers"
+  },
+  {
+    "albumName" : "Four Seasons - Single",
+    "artistName" : "TAEYEON",
+    "duration" : 188,
+    "found" : true,
+    "key" : "ko|태연|사계 (Four Seasons)",
+    "storefrontFallback" : true,
+    "trackName" : "Four Seasons"
+  },
+  {
+    "albumName" : "23",
+    "artistName" : "HYUKOH",
+    "duration" : 242,
+    "found" : true,
+    "key" : "ko|혁오|TOMBOY",
+    "storefrontFallback" : true,
+    "trackName" : "TOMBOY"
+  },
+  {
+    "albumName" : "Eski Dostum Tankla Gelmiş",
+    "artistName" : "Adamlar",
+    "duration" : 234,
+    "found" : true,
+    "key" : "tr|Adamlar|Koca Yaşlı Şişko Dünya",
+    "trackName" : "Koca Yaşlı Şişko Dünya"
+  },
+  {
+    "albumName" : "Süper Star, Vol. 2",
+    "artistName" : "Ajda Pekkan",
+    "duration" : 301,
+    "found" : true,
+    "key" : "tr|Ajda Pekkan|Bambaşka Biri",
+    "trackName" : "Bambaşka Biri"
+  },
+  {
+    "albumName" : "Cevapsız Çınlama (feat. Aleyna Tilki) - Single",
+    "artistName" : "Emrah Karaduman",
+    "duration" : 213,
+    "found" : true,
+    "key" : "tr|Aleyna Tilki|Cevapsız Çınlama",
+    "trackName" : "Cevapsız Çınlama (feat. Aleyna Tilki)"
+  },
+  {
+    "albumName" : "Holigan",
+    "artistName" : "Athena",
+    "duration" : 180,
+    "found" : true,
+    "key" : "tr|Athena|Holigan",
+    "trackName" : "Holigan"
+  },
+  {
+    "albumName" : "Hal Hal",
+    "artistName" : "Barış Manço",
+    "duration" : 285,
+    "found" : true,
+    "key" : "tr|Barış Manço|Gülpembe",
+    "trackName" : "Gülpembe"
+  },
+  {
+    "albumName" : "Love Me Back - Single",
+    "artistName" : "Can Bonomo",
+    "duration" : 182,
+    "found" : true,
+    "key" : "tr|Can Bonomo|Love Me Back",
+    "trackName" : "Love Me Back"
+  },
+  {
+    "albumName" : "Nerde Kalmıştık",
+    "artistName" : "Cem Karaca",
+    "duration" : 291,
+    "found" : true,
+    "key" : "tr|Cem Karaca|Islak Islak",
+    "trackName" : "Islak Islak"
+  },
+  {
+    "albumName" : "Rapstar",
+    "artistName" : "Ceza",
+    "duration" : 208,
+    "found" : true,
+    "key" : "tr|Ceza|Holocaust",
+    "trackName" : "Holocaust"
+  },
+  {
+    "albumName" : "Gitme - Single",
+    "artistName" : "Dolu Kadehi Ters Tut & Sedef Sebüktekin",
+    "duration" : 208,
+    "found" : true,
+    "key" : "tr|Dolu Kadehi Ters Tut|Gitme",
+    "trackName" : "Gitme"
+  },
+  {
+    "albumName" : "Belki Alışman Lazım",
+    "artistName" : "Duman",
+    "duration" : 176,
+    "found" : true,
+    "key" : "tr|Duman|Bu Akşam",
+    "trackName" : "Bu Akşam"
+  },
+  {
+    "albumName" : "Çok Çok - Single",
+    "artistName" : "EDIS",
+    "duration" : 201,
+    "found" : true,
+    "key" : "tr|Edis|Çok Çok",
+    "trackName" : "Çok Çok"
+  },
+  {
+    "albumName" : "Tamam Artık (Remastered)",
+    "artistName" : "Erkin Koray",
+    "duration" : 319,
+    "found" : true,
+    "key" : "tr|Erkin Koray|Öyle Bir Geçer Zaman Ki",
+    "trackName" : "Öyle Bir Geçer Zaman ki"
+  },
+  {
+    "albumName" : "Felaket - Single",
+    "artistName" : "Ezhel",
+    "duration" : 195,
+    "found" : true,
+    "key" : "tr|Ezhel|Felaket",
+    "trackName" : "Felaket"
+  },
+  {
+    "albumName" : "Gripin",
+    "artistName" : "gripin",
+    "duration" : 262,
+    "found" : true,
+    "key" : "tr|Gripin|Böyle Kahpedir Dünya",
+    "trackName" : "Böyle Kahpedir Dünya"
+  },
+  {
+    "albumName" : "Düm Tek Tek - EP",
+    "artistName" : "Hadise",
+    "duration" : 183,
+    "found" : true,
+    "key" : "tr|Hadise|Düm Tek Tek",
+    "trackName" : "Düm Tek Tek"
+  },
+  {
+    "albumName" : "Kalben",
+    "artistName" : "Kalben",
+    "duration" : 166,
+    "found" : true,
+    "key" : "tr|Kalben|Haydi Söyle",
+    "trackName" : "Haydi Söyle"
+  },
+  {
+    "albumName" : "Ex Aşkım",
+    "artistName" : "Kenan Doğulu",
+    "duration" : 238,
+    "found" : true,
+    "key" : "tr|Kenan Doğulu|Tutamıyorum Zamanı",
+    "trackName" : "Tutamıyorum Zamanı"
+  },
+  {
+    "albumName" : "MFÖ En İyiler Akustik, Vol. 2",
+    "artistName" : "MFÖ",
+    "duration" : 239,
+    "found" : true,
+    "key" : "tr|MFÖ|Ele Güne Karşı Yapayalnız",
+    "trackName" : "Ele Güne Karşı (Akustik)"
+  },
+  {
+    "albumName" : "Maya",
+    "artistName" : "Mabel Matiz",
+    "duration" : 280,
+    "found" : true,
+    "key" : "tr|Mabel Matiz|Öyle Kolaysa",
+    "trackName" : "Öyle Kolaysa"
+  },
+  {
+    "albumName" : "AKKOR",
+    "artistName" : "Melike Şahin",
+    "duration" : 271,
+    "found" : true,
+    "key" : "tr|Melike Şahin|Nefesime",
+    "trackName" : "Ne Ettim Sana?"
+  },
+  {
+    "albumName" : "Diğer Masallar",
+    "artistName" : "Model",
+    "duration" : 268,
+    "found" : true,
+    "key" : "tr|Model|Değmesin Ellerimiz",
+    "trackName" : "Değmesin Ellerimiz"
+  },
+  {
+    "albumName" : "Dünya Yalan Söylüyor",
+    "artistName" : "mor ve ötesi",
+    "duration" : 204,
+    "found" : true,
+    "key" : "tr|Mor ve Ötesi|Bir Derdim Var",
+    "trackName" : "Bir Derdim Var"
+  },
+  {
+    "albumName" : "Janti",
+    "artistName" : "Murat Boz",
+    "duration" : 203,
+    "found" : true,
+    "key" : "tr|Murat Boz|Janti",
+    "trackName" : "Janti"
+  },
+  {
+    "albumName" : "Aşk Tesadüfleri Sever (Mucize ve Buluşma)",
+    "artistName" : "Müslüm Gürses",
+    "duration" : 258,
+    "found" : true,
+    "key" : "tr|Müslüm Gürses|Nilüfer",
+    "trackName" : "Nilüfer"
+  },
+  {
+    "albumName" : "Tek Taşımı Kendim Aldım",
+    "artistName" : "Nil Karaibrahimgil",
+    "duration" : 208,
+    "found" : true,
+    "key" : "tr|Nil Karaibrahimgil|Peri",
+    "trackName" : "Peri"
+  },
+  {
+    "albumName" : "İnandığın Masallar",
+    "artistName" : "Pinhani",
+    "duration" : 394,
+    "found" : true,
+    "key" : "tr|Pinhani|Dön Bak Dünyaya",
+    "trackName" : "Dön Bak Dünyaya"
+  },
+  {
+    "albumName" : "Saydam Odalar",
+    "artistName" : "Sagopa Kajmer",
+    "duration" : 314,
+    "found" : true,
+    "key" : "tr|Sagopa Kajmer|Galiba",
+    "trackName" : "Galiba (Banjo  Mix)"
+  },
+  {
+    "albumName" : "Every Way That I Can - Single",
+    "artistName" : "Sertab Erener",
+    "duration" : 157,
+    "found" : true,
+    "key" : "tr|Sertab Erener|Every Way That I Can",
+    "trackName" : "Every Way That I Can"
+  },
+  {
+    "albumName" : "Kırık Kalpler Albümü",
+    "artistName" : "Sertab Erener",
+    "duration" : 288,
+    "found" : true,
+    "key" : "tr|Sertab Erener|Olsun",
+    "trackName" : "Olsun"
+  },
+  {
+    "albumName" : "Firuze",
+    "artistName" : "Sezen Aksu",
+    "duration" : 304,
+    "found" : true,
+    "key" : "tr|Sezen Aksu|Firuze",
+    "trackName" : "Firuze"
+  },
+  {
+    "albumName" : "Sezen Aksu Söylüyor",
+    "artistName" : "Sezen Aksu",
+    "duration" : 290,
+    "found" : true,
+    "key" : "tr|Sezen Aksu|Gidiyorum",
+    "trackName" : "Gidiyorum"
+  },
+  {
+    "albumName" : "Bir Zamanlar 1-2-3-4-5",
+    "artistName" : "Sezen Aksu",
+    "duration" : 184,
+    "found" : true,
+    "key" : "tr|Sezen Aksu|Kaybolan Yıllar",
+    "trackName" : "Kaybolan Yıllar"
+  },
+  {
+    "albumName" : "Ben Bazen",
+    "artistName" : "Simge",
+    "duration" : 252,
+    "found" : true,
+    "key" : "tr|Simge|Aşkın Olayım",
+    "trackName" : "Aşkın Olayım"
+  },
+  {
+    "albumName" : "Mürekkep",
+    "artistName" : "Sıla",
+    "duration" : 283,
+    "found" : true,
+    "key" : "tr|Sıla|Yan Benimle",
+    "trackName" : "Yan Benimle"
+  },
+  {
+    "albumName" : "Karma",
+    "artistName" : "Tarkan",
+    "duration" : 234,
+    "found" : true,
+    "key" : "tr|Tarkan|Kuzu Kuzu",
+    "trackName" : "Kuzu Kuzu"
+  },
+  {
+    "albumName" : "Ölürüm Sana",
+    "artistName" : "Tarkan",
+    "duration" : 235,
+    "found" : true,
+    "key" : "tr|Tarkan|Şımarık",
+    "trackName" : "Şımarık"
+  },
+  {
+    "albumName" : "Koyu Antoloji",
+    "artistName" : "Teoman",
+    "duration" : 250,
+    "found" : true,
+    "key" : "tr|Teoman|İstanbul'da Sonbahar",
+    "trackName" : "İstanbul'da Sonbahar"
+  },
+  {
+    "albumName" : "Yüksek Sadakat",
+    "artistName" : "Yüksek Sadakat",
+    "duration" : 270,
+    "found" : true,
+    "key" : "tr|Yüksek Sadakat|Belki Üstümüzden Bir Kuş Geçer",
+    "trackName" : "Belki Üstümüzden Bir Kuş Geçer"
+  },
+  {
+    "albumName" : "Eskimeyen Dost",
+    "artistName" : "Zeki Müren",
+    "duration" : 268,
+    "found" : true,
+    "key" : "tr|Zeki Müren|Gitme Sana Muhtacım",
+    "trackName" : "Gitme Sana Muhtacim"
+  },
+  {
+    "albumName" : "Şehr-i Hüzün",
+    "artistName" : "maNga",
+    "duration" : 272,
+    "found" : true,
+    "key" : "tr|maNga|Cevapsız Sorular",
+    "trackName" : "Cevapsız Sorular"
+  }
+]

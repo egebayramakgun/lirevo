@@ -15,6 +15,7 @@ let package = Package(
         .target(name: "SpikeSupport"),
         .executableTarget(name: "S1AudioTap", dependencies: ["SpikeSupport", "SpikeAtomics"]),
         .executableTarget(name: "S2NowPlaying", dependencies: ["SpikeSupport"]),
+        .executableTarget(name: "S3LRCLIB", dependencies: ["SpikeSupport"]),
     ],
     swiftLanguageModes: [.v6]
 )

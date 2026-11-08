@@ -352,12 +352,28 @@ Beklenen yanıt alanları (kullandıklarımız):
   "duration": 233,
   "instrumental": false,
   "plainLyrics": "…",
-  "syncedLyrics": "[00:17.12] …"
+  "syncedLyrics": "[00:17.12] …",
+  "hasWordSync": true,
+  "lyricsfile": "version: '1.0'\n…"
 }
 ```
+`lyricsfile` (2026-11 itibarıyla, LRCLIB dokümantasyonunda yok; `docs/spikes/S3.md`): YAML.
+```yaml
+version: '1.0'
+metadata: { title, artist, album, duration_ms, instrumental, language }
+lines:
+- text: There's a fire starting in my heart
+  start_ms: 5180
+  end_ms: 9412
+  words:            # hasWordSync false ise boş liste
+  - text: 'There''s '
+    start_ms: 5180
+```
+- Kelime metinleri sondaki boşluğu içerir; kelimelerin `end_ms`'i yoktur (bir sonraki kelimenin başlangıcı veya satır sonu kullanılır).
+- `syncedLyrics` Enhanced LRC kelime etiketi içermiyor (S3'te 0/189); kelime zamanı yalnız `lyricsfile`'dan.
 - 404 → bulunamadı.
 - Zaman aşımı 4 sn, en fazla 1 yeniden deneme.
-- Rate limit veya 5xx → sağlayıcı 10 dk `degraded`.
+- Rate limit (`429`, S3'te ~4 istek/sn hızda görüldü) veya 5xx → sağlayıcı 10 dk `degraded`.
 - Not: Uç noktaların ve alanların güncel hâli geliştirme başında LRCLIB dokümantasyonundan doğrulanmalı.
 
 ### 7.2 iTunes Search API (kapak yedeği)

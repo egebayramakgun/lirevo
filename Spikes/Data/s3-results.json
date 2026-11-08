@@ -1,0 +1,5104 @@
+{
+  "belowThresholdScores" : [
+
+  ],
+  "byLanguage" : {
+    "en" : {
+      "errors" : 0,
+      "instrumental" : 0,
+      "notFound" : 0,
+      "plainOnly" : 0,
+      "resolved" : 40,
+      "steps" : {
+        "getNormalized" : 1,
+        "getRaw" : 37,
+        "search" : 2
+      },
+      "synced" : 40,
+      "syncedRateOfResolved" : 1,
+      "total" : 40,
+      "wordSync" : 9,
+      "wordTags" : 0
+    },
+    "es" : {
+      "errors" : 0,
+      "instrumental" : 0,
+      "notFound" : 0,
+      "plainOnly" : 0,
+      "resolved" : 40,
+      "steps" : {
+        "getNormalized" : 1,
+        "getRaw" : 33,
+        "search" : 6
+      },
+      "synced" : 40,
+      "syncedRateOfResolved" : 1,
+      "total" : 40,
+      "wordSync" : 5,
+      "wordTags" : 0
+    },
+    "ja" : {
+      "errors" : 0,
+      "instrumental" : 0,
+      "notFound" : 3,
+      "plainOnly" : 3,
+      "resolved" : 40,
+      "steps" : {
+        "getRaw" : 29,
+        "search" : 5
+      },
+      "synced" : 34,
+      "syncedRateOfResolved" : 0.85,
+      "total" : 40,
+      "wordSync" : 2,
+      "wordTags" : 0
+    },
+    "ko" : {
+      "errors" : 0,
+      "instrumental" : 0,
+      "notFound" : 2,
+      "plainOnly" : 1,
+      "resolved" : 40,
+      "steps" : {
+        "getRaw" : 33,
+        "search" : 4
+      },
+      "synced" : 37,
+      "syncedRateOfResolved" : 0.925,
+      "total" : 40,
+      "wordSync" : 3,
+      "wordTags" : 0
+    },
+    "tr" : {
+      "errors" : 0,
+      "instrumental" : 1,
+      "notFound" : 0,
+      "plainOnly" : 1,
+      "resolved" : 40,
+      "steps" : {
+        "getRaw" : 34,
+        "search" : 4
+      },
+      "synced" : 38,
+      "syncedRateOfResolved" : 0.95,
+      "total" : 40,
+      "wordSync" : 0,
+      "wordTags" : 0
+    }
+  },
+  "byTier" : {
+    "niche" : {
+      "errors" : 0,
+      "instrumental" : 0,
+      "notFound" : 3,
+      "plainOnly" : 2,
+      "resolved" : 61,
+      "steps" : {
+        "getRaw" : 50,
+        "search" : 6
+      },
+      "synced" : 56,
+      "syncedRateOfResolved" : 0.9180327868852459,
+      "total" : 61,
+      "wordSync" : 7,
+      "wordTags" : 0
+    },
+    "popular" : {
+      "errors" : 0,
+      "instrumental" : 1,
+      "notFound" : 2,
+      "plainOnly" : 3,
+      "resolved" : 139,
+      "steps" : {
+        "getNormalized" : 2,
+        "getRaw" : 116,
+        "search" : 15
+      },
+      "synced" : 133,
+      "syncedRateOfResolved" : 0.9568345323741008,
+      "total" : 139,
+      "wordSync" : 12,
+      "wordTags" : 0
+    }
+  },
+  "environment" : {
+    "date" : "2026-11-08T01:20:36Z",
+    "macOS" : "Version 27.2 (Build 26B123)",
+    "model" : "MacBookPro18,1",
+    "osBuild" : "26B123"
+  },
+  "extraQSearchRecovers" : 1,
+  "koNativeSynced" : 29,
+  "latency" : {
+    "get" : {
+      "count" : 251,
+      "max" : 0.15574179199757054,
+      "mean" : 0.08432355049493875,
+      "median" : 0.0825834579882212,
+      "min" : 0.07548720799968578,
+      "p95" : 0.10342274999129586
+    },
+    "itunes" : {
+      "count" : 80,
+      "max" : 0.5046984580112621,
+      "mean" : 0.1793926323272899,
+      "median" : 0.20890641698497348,
+      "min" : 0.008224000019254163,
+      "p95" : 0.4209297079942189
+    },
+    "search" : {
+      "count" : 57,
+      "max" : 0.19392520800465718,
+      "mean" : 0.0961280547709433,
+      "median" : 0.0857212920091115,
+      "min" : 0.0752645839820616,
+      "p95" : 0.15446016599889845
+    }
+  },
+  "overall" : {
+    "errors" : 0,
+    "instrumental" : 1,
+    "notFound" : 5,
+    "plainOnly" : 5,
+    "resolved" : 200,
+    "steps" : {
+      "getNormalized" : 2,
+      "getRaw" : 166,
+      "search" : 21
+    },
+    "synced" : 189,
+    "syncedRateOfResolved" : 0.945,
+    "total" : 200,
+    "wordSync" : 19,
+    "wordTags" : 0
+  },
+  "rows" : [
+    {
+      "artist" : "Sezen Aksu",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Firuze",
+        "artistName" : "Sezen Aksu",
+        "duration" : 304,
+        "found" : true,
+        "key" : "tr|Sezen Aksu|Firuze",
+        "trackName" : "Firuze"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Firuze"
+    },
+    {
+      "artist" : "Tarkan",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 0.8571428571428572,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Ölürüm Sana",
+        "artistName" : "Tarkan",
+        "duration" : 235,
+        "found" : true,
+        "key" : "tr|Tarkan|Şımarık",
+        "trackName" : "Şımarık"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Şımarık"
+    },
+    {
+      "artist" : "Tarkan",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Karma",
+        "artistName" : "Tarkan",
+        "duration" : 234,
+        "found" : true,
+        "key" : "tr|Tarkan|Kuzu Kuzu",
+        "trackName" : "Kuzu Kuzu"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Kuzu Kuzu"
+    },
+    {
+      "artist" : "Barış Manço",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Hal Hal",
+        "artistName" : "Barış Manço",
+        "duration" : 285,
+        "found" : true,
+        "key" : "tr|Barış Manço|Gülpembe",
+        "trackName" : "Gülpembe"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Gülpembe"
+    },
+    {
+      "artist" : "Sertab Erener",
+      "durationDelta" : 1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Every Way That I Can - Single",
+        "artistName" : "Sertab Erener",
+        "duration" : 157,
+        "found" : true,
+        "key" : "tr|Sertab Erener|Every Way That I Can",
+        "trackName" : "Every Way That I Can"
+      },
+      "searchCandidates" : 20,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "Every Way That I Can"
+    },
+    {
+      "artist" : "MFÖ",
+      "errors" : [
+
+      ],
+      "extraQSearchSynced" : true,
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "normalizedTitleChanged" : false,
+      "outcome" : "plainOnly",
+      "query" : {
+        "albumName" : "MFÖ En İyiler Akustik, Vol. 2",
+        "artistName" : "MFÖ",
+        "duration" : 239,
+        "found" : true,
+        "key" : "tr|MFÖ|Ele Güne Karşı Yapayalnız",
+        "trackName" : "Ele Güne Karşı (Akustik)"
+      },
+      "searchCandidates" : 3,
+      "step" : "none",
+      "tier" : "popular",
+      "title" : "Ele Güne Karşı Yapayalnız"
+    },
+    {
+      "artist" : "Duman",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Belki Alışman Lazım",
+        "artistName" : "Duman",
+        "duration" : 176,
+        "found" : true,
+        "key" : "tr|Duman|Bu Akşam",
+        "trackName" : "Bu Akşam"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Bu Akşam"
+    },
+    {
+      "artist" : "Mor ve Ötesi",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Dünya Yalan Söylüyor",
+        "artistName" : "mor ve ötesi",
+        "duration" : 204,
+        "found" : true,
+        "key" : "tr|Mor ve Ötesi|Bir Derdim Var",
+        "trackName" : "Bir Derdim Var"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Bir Derdim Var"
+    },
+    {
+      "artist" : "Teoman",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Koyu Antoloji",
+        "artistName" : "Teoman",
+        "duration" : 250,
+        "found" : true,
+        "key" : "tr|Teoman|İstanbul'da Sonbahar",
+        "trackName" : "İstanbul'da Sonbahar"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "İstanbul'da Sonbahar"
+    },
+    {
+      "artist" : "Sezen Aksu",
+      "durationDelta" : 1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Sezen Aksu Söylüyor",
+        "artistName" : "Sezen Aksu",
+        "duration" : 290,
+        "found" : true,
+        "key" : "tr|Sezen Aksu|Gidiyorum",
+        "trackName" : "Gidiyorum"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Gidiyorum"
+    },
+    {
+      "artist" : "Ajda Pekkan",
+      "durationDelta" : 0.21795900000000756,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Süper Star, Vol. 2",
+        "artistName" : "Ajda Pekkan",
+        "duration" : 301,
+        "found" : true,
+        "key" : "tr|Ajda Pekkan|Bambaşka Biri",
+        "trackName" : "Bambaşka Biri"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Bambaşka Biri"
+    },
+    {
+      "artist" : "Müslüm Gürses",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Aşk Tesadüfleri Sever (Mucize ve Buluşma)",
+        "artistName" : "Müslüm Gürses",
+        "duration" : 258,
+        "found" : true,
+        "key" : "tr|Müslüm Gürses|Nilüfer",
+        "trackName" : "Nilüfer"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Nilüfer"
+    },
+    {
+      "artist" : "Zeki Müren",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Eskimeyen Dost",
+        "artistName" : "Zeki Müren",
+        "duration" : 268,
+        "found" : true,
+        "key" : "tr|Zeki Müren|Gitme Sana Muhtacım",
+        "trackName" : "Gitme Sana Muhtacim"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Gitme Sana Muhtacım"
+    },
+    {
+      "artist" : "Cem Karaca",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Nerde Kalmıştık",
+        "artistName" : "Cem Karaca",
+        "duration" : 291,
+        "found" : true,
+        "key" : "tr|Cem Karaca|Islak Islak",
+        "trackName" : "Islak Islak"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Islak Islak"
+    },
+    {
+      "artist" : "Erkin Koray",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Tamam Artık (Remastered)",
+        "artistName" : "Erkin Koray",
+        "duration" : 319,
+        "found" : true,
+        "key" : "tr|Erkin Koray|Öyle Bir Geçer Zaman Ki",
+        "trackName" : "Öyle Bir Geçer Zaman ki"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Öyle Bir Geçer Zaman Ki"
+    },
+    {
+      "artist" : "Mabel Matiz",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Maya",
+        "artistName" : "Mabel Matiz",
+        "duration" : 280,
+        "found" : true,
+        "key" : "tr|Mabel Matiz|Öyle Kolaysa",
+        "trackName" : "Öyle Kolaysa"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Öyle Kolaysa"
+    },
+    {
+      "artist" : "Sezen Aksu",
+      "durationDelta" : -0.09333300000000122,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Bir Zamanlar 1-2-3-4-5",
+        "artistName" : "Sezen Aksu",
+        "duration" : 184,
+        "found" : true,
+        "key" : "tr|Sezen Aksu|Kaybolan Yıllar",
+        "trackName" : "Kaybolan Yıllar"
+      },
+      "searchCandidates" : 20,
+      "step" : "search",
+      "tier" : "niche",
+      "title" : "Kaybolan Yıllar"
+    },
+    {
+      "artist" : "maNga",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Şehr-i Hüzün",
+        "artistName" : "maNga",
+        "duration" : 272,
+        "found" : true,
+        "key" : "tr|maNga|Cevapsız Sorular",
+        "trackName" : "Cevapsız Sorular"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Cevapsız Sorular"
+    },
+    {
+      "artist" : "Athena",
+      "durationDelta" : -0.4168709999999862,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Holigan",
+        "artistName" : "Athena",
+        "duration" : 180,
+        "found" : true,
+        "key" : "tr|Athena|Holigan",
+        "trackName" : "Holigan"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Holigan"
+    },
+    {
+      "artist" : "Kenan Doğulu",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Ex Aşkım",
+        "artistName" : "Kenan Doğulu",
+        "duration" : 238,
+        "found" : true,
+        "key" : "tr|Kenan Doğulu|Tutamıyorum Zamanı",
+        "trackName" : "Tutamıyorum Zamanı"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Tutamıyorum Zamanı"
+    },
+    {
+      "artist" : "Sertab Erener",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Kırık Kalpler Albümü",
+        "artistName" : "Sertab Erener",
+        "duration" : 288,
+        "found" : true,
+        "key" : "tr|Sertab Erener|Olsun",
+        "trackName" : "Olsun"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Olsun"
+    },
+    {
+      "artist" : "Gripin",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Gripin",
+        "artistName" : "gripin",
+        "duration" : 262,
+        "found" : true,
+        "key" : "tr|Gripin|Böyle Kahpedir Dünya",
+        "trackName" : "Böyle Kahpedir Dünya"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Böyle Kahpedir Dünya"
+    },
+    {
+      "artist" : "Hadise",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Düm Tek Tek - EP",
+        "artistName" : "Hadise",
+        "duration" : 183,
+        "found" : true,
+        "key" : "tr|Hadise|Düm Tek Tek",
+        "trackName" : "Düm Tek Tek"
+      },
+      "searchCandidates" : 20,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "Düm Tek Tek"
+    },
+    {
+      "artist" : "Edis",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Çok Çok - Single",
+        "artistName" : "EDIS",
+        "duration" : 201,
+        "found" : true,
+        "key" : "tr|Edis|Çok Çok",
+        "trackName" : "Çok Çok"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Çok Çok"
+    },
+    {
+      "artist" : "Simge",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Ben Bazen",
+        "artistName" : "Simge",
+        "duration" : 252,
+        "found" : true,
+        "key" : "tr|Simge|Aşkın Olayım",
+        "trackName" : "Aşkın Olayım"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Aşkın Olayım"
+    },
+    {
+      "artist" : "Ezhel",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Felaket - Single",
+        "artistName" : "Ezhel",
+        "duration" : 195,
+        "found" : true,
+        "key" : "tr|Ezhel|Felaket",
+        "trackName" : "Felaket"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Felaket"
+    },
+    {
+      "artist" : "Ceza",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Rapstar",
+        "artistName" : "Ceza",
+        "duration" : 208,
+        "found" : true,
+        "key" : "tr|Ceza|Holocaust",
+        "trackName" : "Holocaust"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Holocaust"
+    },
+    {
+      "artist" : "Sagopa Kajmer",
+      "errors" : [
+
+      ],
+      "extraQSearchSynced" : false,
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "normalizedTitleChanged" : false,
+      "outcome" : "instrumental",
+      "query" : {
+        "albumName" : "Saydam Odalar",
+        "artistName" : "Sagopa Kajmer",
+        "duration" : 314,
+        "found" : true,
+        "key" : "tr|Sagopa Kajmer|Galiba",
+        "trackName" : "Galiba (Banjo  Mix)"
+      },
+      "searchCandidates" : 1,
+      "step" : "none",
+      "tier" : "popular",
+      "title" : "Galiba"
+    },
+    {
+      "artist" : "Murat Boz",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Janti",
+        "artistName" : "Murat Boz",
+        "duration" : 203,
+        "found" : true,
+        "key" : "tr|Murat Boz|Janti",
+        "trackName" : "Janti"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Janti"
+    },
+    {
+      "artist" : "Aleyna Tilki",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Cevapsız Çınlama (feat. Aleyna Tilki) - Single",
+        "artistName" : "Emrah Karaduman",
+        "duration" : 213,
+        "found" : true,
+        "key" : "tr|Aleyna Tilki|Cevapsız Çınlama",
+        "trackName" : "Cevapsız Çınlama (feat. Aleyna Tilki)"
+      },
+      "searchCandidates" : 15,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "Cevapsız Çınlama"
+    },
+    {
+      "artist" : "Melike Şahin",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "AKKOR",
+        "artistName" : "Melike Şahin",
+        "duration" : 271,
+        "found" : true,
+        "key" : "tr|Melike Şahin|Nefesime",
+        "trackName" : "Ne Ettim Sana?"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Nefesime"
+    },
+    {
+      "artist" : "Dolu Kadehi Ters Tut",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Gitme - Single",
+        "artistName" : "Dolu Kadehi Ters Tut & Sedef Sebüktekin",
+        "duration" : 208,
+        "found" : true,
+        "key" : "tr|Dolu Kadehi Ters Tut|Gitme",
+        "trackName" : "Gitme"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Gitme"
+    },
+    {
+      "artist" : "Adamlar",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Eski Dostum Tankla Gelmiş",
+        "artistName" : "Adamlar",
+        "duration" : 234,
+        "found" : true,
+        "key" : "tr|Adamlar|Koca Yaşlı Şişko Dünya",
+        "trackName" : "Koca Yaşlı Şişko Dünya"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Koca Yaşlı Şişko Dünya"
+    },
+    {
+      "artist" : "Kalben",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Kalben",
+        "artistName" : "Kalben",
+        "duration" : 166,
+        "found" : true,
+        "key" : "tr|Kalben|Haydi Söyle",
+        "trackName" : "Haydi Söyle"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Haydi Söyle"
+    },
+    {
+      "artist" : "Can Bonomo",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Love Me Back - Single",
+        "artistName" : "Can Bonomo",
+        "duration" : 182,
+        "found" : true,
+        "key" : "tr|Can Bonomo|Love Me Back",
+        "trackName" : "Love Me Back"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Love Me Back"
+    },
+    {
+      "artist" : "Sıla",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 0.925,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Mürekkep",
+        "artistName" : "Sıla",
+        "duration" : 283,
+        "found" : true,
+        "key" : "tr|Sıla|Yan Benimle",
+        "trackName" : "Yan Benimle"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Yan Benimle"
+    },
+    {
+      "artist" : "Pinhani",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "İnandığın Masallar",
+        "artistName" : "Pinhani",
+        "duration" : 394,
+        "found" : true,
+        "key" : "tr|Pinhani|Dön Bak Dünyaya",
+        "trackName" : "Dön Bak Dünyaya"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Dön Bak Dünyaya"
+    },
+    {
+      "artist" : "Model",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Diğer Masallar",
+        "artistName" : "Model",
+        "duration" : 268,
+        "found" : true,
+        "key" : "tr|Model|Değmesin Ellerimiz",
+        "trackName" : "Değmesin Ellerimiz"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Değmesin Ellerimiz"
+    },
+    {
+      "artist" : "Yüksek Sadakat",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Yüksek Sadakat",
+        "artistName" : "Yüksek Sadakat",
+        "duration" : 270,
+        "found" : true,
+        "key" : "tr|Yüksek Sadakat|Belki Üstümüzden Bir Kuş Geçer",
+        "trackName" : "Belki Üstümüzden Bir Kuş Geçer"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Belki Üstümüzden Bir Kuş Geçer"
+    },
+    {
+      "artist" : "Nil Karaibrahimgil",
+      "durationDelta" : 1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "tr",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Tek Taşımı Kendim Aldım",
+        "artistName" : "Nil Karaibrahimgil",
+        "duration" : 208,
+        "found" : true,
+        "key" : "tr|Nil Karaibrahimgil|Peri",
+        "trackName" : "Peri"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Peri"
+    },
+    {
+      "artist" : "Queen",
+      "durationDelta" : 1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "A Night At The Opera (Deluxe Edition)",
+        "artistName" : "Queen",
+        "duration" : 354,
+        "found" : true,
+        "key" : "en|Queen|Bohemian Rhapsody",
+        "trackName" : "Bohemian Rhapsody"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Bohemian Rhapsody"
+    },
+    {
+      "artist" : "The Beatles",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Let It Be",
+        "artistName" : "The Beatles",
+        "duration" : 243,
+        "found" : true,
+        "key" : "en|The Beatles|Let It Be",
+        "trackName" : "Let It Be"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Let It Be"
+    },
+    {
+      "artist" : "Fleetwood Mac",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Greatest Hits",
+        "artistName" : "Fleetwood Mac",
+        "duration" : 254,
+        "found" : true,
+        "key" : "en|Fleetwood Mac|Dreams",
+        "trackName" : "Dreams"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Dreams"
+    },
+    {
+      "artist" : "Adele",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "21",
+        "artistName" : "Adele",
+        "duration" : 228,
+        "found" : true,
+        "key" : "en|Adele|Rolling in the Deep",
+        "trackName" : "Rolling in the Deep"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Rolling in the Deep"
+    },
+    {
+      "artist" : "Billie Eilish",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "WHEN WE ALL FALL ASLEEP, WHERE DO WE GO?",
+        "artistName" : "Billie Eilish",
+        "duration" : 194,
+        "found" : true,
+        "key" : "en|Billie Eilish|bad guy",
+        "trackName" : "bad guy"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "bad guy"
+    },
+    {
+      "artist" : "The Weeknd",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Live At SoFi Stadium",
+        "artistName" : "The Weeknd",
+        "duration" : 253,
+        "found" : true,
+        "key" : "en|The Weeknd|Blinding Lights",
+        "trackName" : "Blinding Lights (Live)"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Blinding Lights"
+    },
+    {
+      "artist" : "Taylor Swift",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Midnights",
+        "artistName" : "Taylor Swift",
+        "duration" : 201,
+        "found" : true,
+        "key" : "en|Taylor Swift|Anti-Hero",
+        "trackName" : "Anti-Hero"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Anti-Hero"
+    },
+    {
+      "artist" : "Radiohead",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Emoji Antique",
+        "artistName" : "Scott Bradlee's Postmodern Jukebox & Postmodern Jukebox",
+        "duration" : 283,
+        "found" : true,
+        "key" : "en|Radiohead|Creep",
+        "trackName" : "Creep (feat. Haley Reinhart)"
+      },
+      "step" : "getNormalized",
+      "tier" : "popular",
+      "title" : "Creep"
+    },
+    {
+      "artist" : "Nirvana",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Nevermind",
+        "artistName" : "Nirvana",
+        "duration" : 301,
+        "found" : true,
+        "key" : "en|Nirvana|Smells Like Teen Spirit",
+        "trackName" : "Smells Like Teen Spirit"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Smells Like Teen Spirit"
+    },
+    {
+      "artist" : "Daft Punk",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Random Access Memories",
+        "artistName" : "Daft Punk, Pharrell Williams & Nile Rodgers",
+        "duration" : 370,
+        "found" : true,
+        "key" : "en|Daft Punk|Get Lucky",
+        "trackName" : "Get Lucky"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Get Lucky"
+    },
+    {
+      "artist" : "Kendrick Lamar",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "DAMN.",
+        "artistName" : "Kendrick Lamar",
+        "duration" : 177,
+        "found" : true,
+        "key" : "en|Kendrick Lamar|HUMBLE.",
+        "trackName" : "HUMBLE."
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "HUMBLE."
+    },
+    {
+      "artist" : "Eminem",
+      "durationDelta" : -2,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "8 Mile (Music from and Inspired By the Motion Picture)",
+        "artistName" : "Eminem",
+        "duration" : 322,
+        "found" : true,
+        "key" : "en|Eminem|Lose Yourself",
+        "trackName" : "Lose Yourself"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Lose Yourself"
+    },
+    {
+      "artist" : "Arctic Monkeys",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "AM",
+        "artistName" : "Arctic Monkeys",
+        "duration" : 272,
+        "found" : true,
+        "key" : "en|Arctic Monkeys|Do I Wanna Know?",
+        "trackName" : "Do I Wanna Know?"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Do I Wanna Know?"
+    },
+    {
+      "artist" : "Coldplay",
+      "durationDelta" : 2,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Parachutes",
+        "artistName" : "Coldplay",
+        "duration" : 269,
+        "found" : true,
+        "key" : "en|Coldplay|Yellow",
+        "trackName" : "Yellow"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Yellow"
+    },
+    {
+      "artist" : "Oasis",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "(What's the Story) Morning Glory?",
+        "artistName" : "Oasis",
+        "duration" : 259,
+        "found" : true,
+        "key" : "en|Oasis|Wonderwall",
+        "trackName" : "Wonderwall"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Wonderwall"
+    },
+    {
+      "artist" : "Ed Sheeran",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "÷ (Deluxe)",
+        "artistName" : "Ed Sheeran",
+        "duration" : 234,
+        "found" : true,
+        "key" : "en|Ed Sheeran|Shape of You",
+        "trackName" : "Shape of You"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Shape of You"
+    },
+    {
+      "artist" : "Dua Lipa",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Future Nostalgia",
+        "artistName" : "Dua Lipa",
+        "duration" : 204,
+        "found" : true,
+        "key" : "en|Dua Lipa|Levitating",
+        "trackName" : "Levitating"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Levitating"
+    },
+    {
+      "artist" : "Harry Styles",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Harry's House",
+        "artistName" : "Harry Styles",
+        "duration" : 167,
+        "found" : true,
+        "key" : "en|Harry Styles|As It Was",
+        "trackName" : "As It Was"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "As It Was"
+    },
+    {
+      "artist" : "Michael Jackson",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Thriller",
+        "artistName" : "Michael Jackson",
+        "duration" : 294,
+        "found" : true,
+        "key" : "en|Michael Jackson|Billie Jean",
+        "trackName" : "Billie Jean"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Billie Jean"
+    },
+    {
+      "artist" : "Prince",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Purple Rain (Deluxe Expanded Edition) [2015 Paisley Park Remaster]",
+        "artistName" : "Prince & The Revolution",
+        "duration" : 525,
+        "found" : true,
+        "key" : "en|Prince|Purple Rain",
+        "trackName" : "Purple Rain"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Purple Rain"
+    },
+    {
+      "artist" : "David Bowie",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "\"Heroes\" (2017 Remaster)",
+        "artistName" : "David Bowie",
+        "duration" : 371,
+        "found" : true,
+        "key" : "en|David Bowie|\"Heroes\"",
+        "trackName" : "\"Heroes\" (2017 Remaster)"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "\"Heroes\""
+    },
+    {
+      "artist" : "Led Zeppelin",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Led Zeppelin IV (Remastered)",
+        "artistName" : "Led Zeppelin",
+        "duration" : 483,
+        "found" : true,
+        "key" : "en|Led Zeppelin|Stairway to Heaven",
+        "trackName" : "Stairway to Heaven"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Stairway to Heaven"
+    },
+    {
+      "artist" : "Pink Floyd",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "The Wall",
+        "artistName" : "Pink Floyd",
+        "duration" : 382,
+        "found" : true,
+        "key" : "en|Pink Floyd|Comfortably Numb",
+        "trackName" : "Comfortably Numb"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Comfortably Numb"
+    },
+    {
+      "artist" : "Bruce Springsteen",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "The Essential Bruce Springsteen",
+        "artistName" : "Bruce Springsteen",
+        "duration" : 271,
+        "found" : true,
+        "key" : "en|Bruce Springsteen|Born to Run",
+        "trackName" : "Born to Run"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Born to Run"
+    },
+    {
+      "artist" : "Beyoncé",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "I AM...SASHA FIERCE",
+        "artistName" : "Beyoncé",
+        "duration" : 262,
+        "found" : true,
+        "key" : "en|Beyoncé|Halo",
+        "trackName" : "Halo"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Halo"
+    },
+    {
+      "artist" : "Bon Iver",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "For Emma, Forever Ago",
+        "artistName" : "Bon Iver",
+        "duration" : 239,
+        "found" : true,
+        "key" : "en|Bon Iver|Skinny Love",
+        "trackName" : "Skinny Love"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Skinny Love"
+    },
+    {
+      "artist" : "Phoebe Bridgers",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Stranger in the Alps",
+        "artistName" : "Phoebe Bridgers",
+        "duration" : 230,
+        "found" : true,
+        "key" : "en|Phoebe Bridgers|Motion Sickness",
+        "trackName" : "Motion Sickness"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Motion Sickness"
+    },
+    {
+      "artist" : "Mitski",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Be the Cowboy",
+        "artistName" : "Mitski",
+        "duration" : 193,
+        "found" : true,
+        "key" : "en|Mitski|Nobody",
+        "trackName" : "Nobody"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Nobody"
+    },
+    {
+      "artist" : "Frank Ocean",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Blonde",
+        "artistName" : "Frank Ocean",
+        "duration" : 185,
+        "found" : true,
+        "key" : "en|Frank Ocean|Pink + White",
+        "trackName" : "Pink + White"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Pink + White"
+    },
+    {
+      "artist" : "Tame Impala",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "The Less I Know The Better - Single",
+        "artistName" : "Mau P",
+        "duration" : 176,
+        "found" : true,
+        "key" : "en|Tame Impala|The Less I Know the Better",
+        "trackName" : "The Less I Know The Better"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "The Less I Know the Better"
+    },
+    {
+      "artist" : "Lorde",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "The Love Club EP",
+        "artistName" : "Lorde",
+        "duration" : 190,
+        "found" : true,
+        "key" : "en|Lorde|Royals",
+        "trackName" : "Royals"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Royals"
+    },
+    {
+      "artist" : "Sufjan Stevens",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Illinois",
+        "artistName" : "Sufjan Stevens",
+        "duration" : 365,
+        "found" : true,
+        "key" : "en|Sufjan Stevens|Chicago",
+        "trackName" : "Chicago"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Chicago"
+    },
+    {
+      "artist" : "The National",
+      "durationDelta" : -0.00761899999997695,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "High Violet (Bonus Track Version)",
+        "artistName" : "The National",
+        "duration" : 276,
+        "found" : true,
+        "key" : "en|The National|Bloodbuzz Ohio",
+        "trackName" : "Bloodbuzz Ohio"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Bloodbuzz Ohio"
+    },
+    {
+      "artist" : "Big Thief",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Two Hands",
+        "artistName" : "Big Thief",
+        "duration" : 367,
+        "found" : true,
+        "key" : "en|Big Thief|Not",
+        "trackName" : "Not"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Not"
+    },
+    {
+      "artist" : "Japanese Breakfast",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Jubilee",
+        "artistName" : "Japanese Breakfast",
+        "duration" : 195,
+        "found" : true,
+        "key" : "en|Japanese Breakfast|Be Sweet",
+        "trackName" : "Be Sweet"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Be Sweet"
+    },
+    {
+      "artist" : "Fontaines D.C.",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Romance",
+        "artistName" : "Fontaines D.C.",
+        "duration" : 256,
+        "found" : true,
+        "key" : "en|Fontaines D.C.|Starburster",
+        "trackName" : "Favourite"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Starburster"
+    },
+    {
+      "artist" : "Wet Leg",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Chaise Longue - Single",
+        "artistName" : "Wet Leg",
+        "duration" : 197,
+        "found" : true,
+        "key" : "en|Wet Leg|Chaise Longue",
+        "trackName" : "Chaise Longue"
+      },
+      "searchCandidates" : 20,
+      "step" : "search",
+      "tier" : "niche",
+      "title" : "Chaise Longue"
+    },
+    {
+      "artist" : "Black Country, New Road",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Ants From Up There",
+        "artistName" : "Black Country, New Road",
+        "duration" : 364,
+        "found" : true,
+        "key" : "en|Black Country, New Road|Concorde",
+        "trackName" : "Concorde"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Concorde"
+    },
+    {
+      "artist" : "Car Seat Headrest",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Drunk Drivers\/Killer Whales (Single Version) - Single",
+        "artistName" : "Car Seat Headrest",
+        "duration" : 220,
+        "found" : true,
+        "key" : "en|Car Seat Headrest|Drunk Drivers\/Killer Whales",
+        "trackName" : "Drunk Drivers\/Killer Whales (Single Version)"
+      },
+      "searchCandidates" : 20,
+      "step" : "search",
+      "tier" : "niche",
+      "title" : "Drunk Drivers\/Killer Whales"
+    },
+    {
+      "artist" : "Alvvays",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "en",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Alvvays",
+        "artistName" : "Alvvays",
+        "duration" : 197,
+        "found" : true,
+        "key" : "en|Alvvays|Archie, Marry Me",
+        "trackName" : "Archie, Marry Me"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Archie, Marry Me"
+    },
+    {
+      "artist" : "Shakira",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Dónde Están Los Ladrones",
+        "artistName" : "Shakira",
+        "duration" : 236,
+        "found" : true,
+        "key" : "es|Shakira|Ojos Así",
+        "trackName" : "Ojos Así"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Ojos Así"
+    },
+    {
+      "artist" : "Luis Fonsi",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "VIDA",
+        "artistName" : "Luis Fonsi & Daddy Yankee",
+        "duration" : 229,
+        "found" : true,
+        "key" : "es|Luis Fonsi|Despacito",
+        "trackName" : "Despacito"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Despacito"
+    },
+    {
+      "artist" : "Bad Bunny",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Tití me preguntó - Single",
+        "artistName" : "Karavana",
+        "duration" : 180,
+        "found" : true,
+        "key" : "es|Bad Bunny|Tití Me Preguntó",
+        "trackName" : "Tití me preguntó"
+      },
+      "searchCandidates" : 1,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "Tití Me Preguntó"
+    },
+    {
+      "artist" : "ROSALÍA",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Literal - EP",
+        "artistName" : "Yuridia",
+        "duration" : 176,
+        "found" : true,
+        "key" : "es|ROSALÍA|Malamente",
+        "trackName" : "Malamente"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Malamente"
+    },
+    {
+      "artist" : "Juanes",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Mi Sangre (2005 Tour Edition)",
+        "artistName" : "Juanes",
+        "duration" : 230,
+        "found" : true,
+        "key" : "es|Juanes|La Camisa Negra",
+        "trackName" : "La Camisa Negra (Live)"
+      },
+      "step" : "getNormalized",
+      "tier" : "popular",
+      "title" : "La Camisa Negra"
+    },
+    {
+      "artist" : "Maná",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Falta Amor",
+        "artistName" : "Maná",
+        "duration" : 250,
+        "found" : true,
+        "key" : "es|Maná|Rayando el Sol",
+        "trackName" : "Rayando el Sol"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Rayando el Sol"
+    },
+    {
+      "artist" : "Soda Stereo",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Canción Animal",
+        "artistName" : "Soda Stereo",
+        "duration" : 213,
+        "found" : true,
+        "key" : "es|Soda Stereo|De Música Ligera",
+        "trackName" : "De Música Ligera"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "De Música Ligera"
+    },
+    {
+      "artist" : "Héroes del Silencio",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Héroes del Silencio - Canciones 84-96",
+        "artistName" : "Héroes del Silencio",
+        "duration" : 368,
+        "found" : true,
+        "key" : "es|Héroes del Silencio|Entre Dos Tierras",
+        "trackName" : "Entre Dos Tierras"
+      },
+      "searchCandidates" : 20,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "Entre Dos Tierras"
+    },
+    {
+      "artist" : "Enrique Iglesias",
+      "durationDelta" : 1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "SEX AND LOVE (Deluxe Edition)",
+        "artistName" : "Enrique Iglesias",
+        "duration" : 243,
+        "found" : true,
+        "key" : "es|Enrique Iglesias|Bailando",
+        "trackName" : "Bailando (feat. Descemer Bueno & Gente de Zona)"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Bailando"
+    },
+    {
+      "artist" : "J Balvin",
+      "durationDelta" : 2,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Mi Gente - Single",
+        "artistName" : "J Balvin & Willy William",
+        "duration" : 187,
+        "found" : true,
+        "key" : "es|J Balvin|Mi Gente",
+        "trackName" : "Mi Gente"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Mi Gente"
+    },
+    {
+      "artist" : "KAROL G",
+      "durationDelta" : 1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 0.8636363636363635,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "MAÑANA SERÁ BONITO",
+        "artistName" : "KAROL G & Maldy",
+        "duration" : 208,
+        "found" : true,
+        "key" : "es|KAROL G|TUSA",
+        "trackName" : "GATÚBELA"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "TUSA"
+    },
+    {
+      "artist" : "Daddy Yankee",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Barrio Fino (Deluxe Version)",
+        "artistName" : "Daddy Yankee",
+        "duration" : 193,
+        "found" : true,
+        "key" : "es|Daddy Yankee|Gasolina",
+        "trackName" : "Gasolina"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Gasolina"
+    },
+    {
+      "artist" : "Gloria Trevi",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Tu Ángel de la Guarda",
+        "artistName" : "Gloria Trevi",
+        "duration" : 207,
+        "found" : true,
+        "key" : "es|Gloria Trevi|Pelo Suelto",
+        "trackName" : "Pelo Suelto"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Pelo Suelto"
+    },
+    {
+      "artist" : "Natalia Lafourcade",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Hasta la Raíz (Edición Especial)",
+        "artistName" : "Natalia Lafourcade",
+        "duration" : 222,
+        "found" : true,
+        "key" : "es|Natalia Lafourcade|Hasta la Raíz",
+        "trackName" : "Hasta la Raíz"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Hasta la Raíz"
+    },
+    {
+      "artist" : "Café Tacvba",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Cuatro Caminos",
+        "artistName" : "Café Tacvba",
+        "duration" : 268,
+        "found" : true,
+        "key" : "es|Café Tacvba|Eres",
+        "trackName" : "Eres"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Eres"
+    },
+    {
+      "artist" : "Jesse & Joy",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "¿Con quién se queda el perro?",
+        "artistName" : "Jesse & Joy",
+        "duration" : 289,
+        "found" : true,
+        "key" : "es|Jesse & Joy|¡Corre!",
+        "trackName" : "¡Corre!"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "¡Corre!"
+    },
+    {
+      "artist" : "Alejandro Sanz",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Colección definitiva (Super Deluxe iTunes exclusive)",
+        "artistName" : "Alejandro Sanz",
+        "duration" : 343,
+        "found" : true,
+        "key" : "es|Alejandro Sanz|Corazón Partío",
+        "trackName" : "Corazón partío"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Corazón Partío"
+    },
+    {
+      "artist" : "Mecano",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Entre el Cielo y el Suelo (Bonus Tracks Edition)",
+        "artistName" : "Mecano",
+        "duration" : 259,
+        "found" : true,
+        "key" : "es|Mecano|Hijo de la Luna",
+        "trackName" : "Hijo de la Luna"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Hijo de la Luna"
+    },
+    {
+      "artist" : "La Oreja de Van Gogh",
+      "durationDelta" : 3,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 0.9750000000000001,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Nuestra Casa a la Izquierda del Tiempo",
+        "artistName" : "La Oreja de Van Gogh",
+        "duration" : 262,
+        "found" : true,
+        "key" : "es|La Oreja de Van Gogh|Rosas",
+        "trackName" : "Rosas"
+      },
+      "searchCandidates" : 20,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "Rosas"
+    },
+    {
+      "artist" : "Julieta Venegas",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Me Voy",
+        "artistName" : "Julieta Venegas",
+        "duration" : 189,
+        "found" : true,
+        "key" : "es|Julieta Venegas|Me Voy",
+        "trackName" : "Me Voy"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Me Voy"
+    },
+    {
+      "artist" : "Camilo",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Mis Manos",
+        "artistName" : "Camilo",
+        "duration" : 185,
+        "found" : true,
+        "key" : "es|Camilo|Vida de Rico",
+        "trackName" : "Vida de Rico"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Vida de Rico"
+    },
+    {
+      "artist" : "Rauw Alejandro",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Los Nº 1 de 40 (2021)",
+        "artistName" : "Rauw Alejandro",
+        "duration" : 204,
+        "found" : true,
+        "key" : "es|Rauw Alejandro|Todo de Ti",
+        "trackName" : "Todo De Ti"
+      },
+      "searchCandidates" : 20,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "Todo de Ti"
+    },
+    {
+      "artist" : "Eslabon Armado",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "DESVELADO",
+        "artistName" : "Eslabon Armado & Peso Pluma",
+        "duration" : 166,
+        "found" : true,
+        "key" : "es|Eslabon Armado|Ella Baila Sola",
+        "trackName" : "Ella Baila Sola"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Ella Baila Sola"
+    },
+    {
+      "artist" : "Feid",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "FERXXO (VOL 1: M.O.R)",
+        "artistName" : "Feid & Justin Quiles",
+        "duration" : 233,
+        "found" : true,
+        "key" : "es|Feid|Normal",
+        "trackName" : "PORFA"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Normal"
+    },
+    {
+      "artist" : "Quevedo",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Columbia - Single",
+        "artistName" : "Quevedo",
+        "duration" : 186,
+        "found" : true,
+        "key" : "es|Quevedo|Columbia",
+        "trackName" : "Columbia"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Columbia"
+    },
+    {
+      "artist" : "Los Fabulosos Cadillacs",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Vasos Vacíos (Remastered)",
+        "artistName" : "Los Fabulosos Cadillacs",
+        "duration" : 276,
+        "found" : true,
+        "key" : "es|Los Fabulosos Cadillacs|Matador",
+        "trackName" : "Matador"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Matador"
+    },
+    {
+      "artist" : "Manu Chao",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Próxima Estación: Esperanza",
+        "artistName" : "Manu Chao",
+        "duration" : 240,
+        "found" : true,
+        "key" : "es|Manu Chao|Me Gustas Tu",
+        "trackName" : "Me Gustas Tú"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Me Gustas Tu"
+    },
+    {
+      "artist" : "Selena",
+      "durationDelta" : 0.22700000000000387,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Entre A Mi Mundo (Remastered 2025)",
+        "artistName" : "Selena",
+        "duration" : 184,
+        "found" : true,
+        "key" : "es|Selena|Como la Flor",
+        "trackName" : "Como La Flor (Remastered 2025)"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Como la Flor"
+    },
+    {
+      "artist" : "Juan Gabriel",
+      "durationDelta" : 1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Recuerdos II",
+        "artistName" : "Juan Gabriel",
+        "duration" : 328,
+        "found" : true,
+        "key" : "es|Juan Gabriel|Querida",
+        "trackName" : "Querida"
+      },
+      "searchCandidates" : 20,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "Querida"
+    },
+    {
+      "artist" : "Vicente Fernández",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Arriba Huentitán",
+        "artistName" : "Vicente Fernández",
+        "duration" : 181,
+        "found" : true,
+        "key" : "es|Vicente Fernández|Volver Volver",
+        "trackName" : "Volver Volver"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Volver Volver"
+    },
+    {
+      "artist" : "Luis Miguel",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Busca una Mujer",
+        "artistName" : "Luis Miguel",
+        "duration" : 257,
+        "found" : true,
+        "key" : "es|Luis Miguel|La Incondicional",
+        "trackName" : "La Incondicional"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "La Incondicional"
+    },
+    {
+      "artist" : "Mon Laferte",
+      "durationDelta" : 1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Mon Laferte, Vol. 1 (Edición Especial)",
+        "artistName" : "Mon Laferte",
+        "duration" : 278,
+        "found" : true,
+        "key" : "es|Mon Laferte|Tu Falta de Querer",
+        "trackName" : "Tu Falta De Querer"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Tu Falta de Querer"
+    },
+    {
+      "artist" : "Silvio Rodríguez",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Al Final de Este Viaje...",
+        "artistName" : "Silvio Rodríguez",
+        "duration" : 212,
+        "found" : true,
+        "key" : "es|Silvio Rodríguez|Ojalá",
+        "trackName" : "Ojalá"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Ojalá"
+    },
+    {
+      "artist" : "Mercedes Sosa",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Homenaje A Violeta Parra",
+        "artistName" : "Mercedes Sosa",
+        "duration" : 265,
+        "found" : true,
+        "key" : "es|Mercedes Sosa|Gracias a la Vida",
+        "trackName" : "Gracias A La Vida"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Gracias a la Vida"
+    },
+    {
+      "artist" : "Bomba Estéreo",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Amanecer",
+        "artistName" : "Bomba Estéreo",
+        "duration" : 240,
+        "found" : true,
+        "key" : "es|Bomba Estéreo|To My Love",
+        "trackName" : "To My Love"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "To My Love"
+    },
+    {
+      "artist" : "Zoé",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "MTV Unplugged: Música de Fondo",
+        "artistName" : "Zoé",
+        "duration" : 243,
+        "found" : true,
+        "key" : "es|Zoé|Labios Rotos",
+        "trackName" : "Labios Rotos"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Labios Rotos"
+    },
+    {
+      "artist" : "Vetusta Morla",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Un Día en el Mundo (Deluxe Edition)",
+        "artistName" : "Vetusta Morla",
+        "duration" : 304,
+        "found" : true,
+        "key" : "es|Vetusta Morla|Copenhague",
+        "trackName" : "Copenhague"
+      },
+      "searchCandidates" : 20,
+      "step" : "search",
+      "tier" : "niche",
+      "title" : "Copenhague"
+    },
+    {
+      "artist" : "Love of Lesbian",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "1999",
+        "artistName" : "Love of Lesbian",
+        "duration" : 231,
+        "found" : true,
+        "key" : "es|Love of Lesbian|Club de Fans de John Boy",
+        "trackName" : "Club de Fans de John Boy"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Club de Fans de John Boy"
+    },
+    {
+      "artist" : "C. Tangana",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Tú Me Dejaste De Querer - Single",
+        "artistName" : "C. Tangana, Niño de Elche & La Húngara",
+        "duration" : 199,
+        "found" : true,
+        "key" : "es|C. Tangana|Tú Me Dejaste De Querer",
+        "trackName" : "Tú Me Dejaste De Querer"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Tú Me Dejaste De Querer"
+    },
+    {
+      "artist" : "Carla Morrison",
+      "durationDelta" : 2,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "es",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Déjenme Llorar (Deluxe Edition)",
+        "artistName" : "Carla Morrison",
+        "duration" : 245,
+        "found" : true,
+        "key" : "es|Carla Morrison|Disfruto",
+        "trackName" : "Disfruto"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Disfruto"
+    },
+    {
+      "artist" : "宇多田ヒカル",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "First Love - EP",
+        "artistName" : "宇多田ヒカル",
+        "duration" : 259,
+        "found" : true,
+        "key" : "ja|宇多田ヒカル|First Love",
+        "trackName" : "First Love"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "First Love"
+    },
+    {
+      "artist" : "YOASOBI",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "THE BOOK",
+        "artistName" : "YOASOBI",
+        "duration" : 259,
+        "found" : true,
+        "key" : "ja|YOASOBI|夜に駆ける",
+        "trackName" : "夜に駆ける"
+      },
+      "searchCandidates" : 20,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "夜に駆ける"
+    },
+    {
+      "artist" : "米津玄師",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Lemon - Single",
+        "artistName" : "米津玄師",
+        "duration" : 256,
+        "found" : true,
+        "key" : "ja|米津玄師|Lemon",
+        "trackName" : "Lemon"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Lemon"
+    },
+    {
+      "artist" : "King Gnu",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "白日 - Single",
+        "artistName" : "King Gnu",
+        "duration" : 275,
+        "found" : true,
+        "key" : "ja|King Gnu|白日",
+        "trackName" : "白日"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "白日"
+    },
+    {
+      "artist" : "Official髭男dism",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Traveler",
+        "artistName" : "Official髭男dism",
+        "duration" : 327,
+        "found" : true,
+        "key" : "ja|Official髭男dism|Pretender",
+        "trackName" : "Pretender"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Pretender"
+    },
+    {
+      "artist" : "あいみょん",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "マリーゴールド - Single",
+        "artistName" : "あいみょん",
+        "duration" : 308,
+        "found" : true,
+        "key" : "ja|あいみょん|マリーゴールド",
+        "trackName" : "マリーゴールド"
+      },
+      "searchCandidates" : 1,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "マリーゴールド"
+    },
+    {
+      "artist" : "Ado",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "うっせぇわ - Single",
+        "artistName" : "Ado",
+        "duration" : 205,
+        "found" : true,
+        "key" : "ja|Ado|うっせぇわ",
+        "trackName" : "うっせぇわ"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "うっせぇわ"
+    },
+    {
+      "artist" : "back number",
+      "durationDelta" : -87,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 0.8,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "back number \"Grateful Yesterdays Tour 2026\" Live at NISSAN STADIUM",
+        "artistName" : "back number",
+        "duration" : 382,
+        "found" : true,
+        "key" : "ja|back number|高嶺の花子さん",
+        "trackName" : "高嶺の花子さん (Live at NISSAN STADIUM, 2026)"
+      },
+      "searchCandidates" : 20,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "高嶺の花子さん"
+    },
+    {
+      "artist" : "Mr.Children",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Atomic Heart",
+        "artistName" : "Mr.Children",
+        "duration" : 345,
+        "found" : true,
+        "key" : "ja|Mr.Children|innocent world",
+        "trackName" : "innocent world"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "innocent world"
+    },
+    {
+      "artist" : "スピッツ",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "CYCLE HIT 1991-1997 Spitz Complete Single Collection",
+        "artistName" : "スピッツ",
+        "duration" : 261,
+        "found" : true,
+        "key" : "ja|スピッツ|ロビンソン",
+        "trackName" : "ロビンソン"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "ロビンソン"
+    },
+    {
+      "artist" : "サザンオールスターズ",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "真夏の果実 - Single",
+        "artistName" : "サザンオールスターズ",
+        "duration" : 279,
+        "found" : true,
+        "key" : "ja|サザンオールスターズ|真夏の果実",
+        "trackName" : "真夏の果実"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "真夏の果実"
+    },
+    {
+      "artist" : "椎名林檎",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "無罪モラトリアム",
+        "artistName" : "椎名林檎",
+        "duration" : 236,
+        "found" : true,
+        "key" : "ja|椎名林檎|丸の内サディスティック",
+        "trackName" : "丸ノ内サディスティック"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "丸の内サディスティック"
+    },
+    {
+      "artist" : "RADWIMPS",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Dear Jubilee -RADWIMPS TRIBUTE-",
+        "artistName" : "Vaundy",
+        "duration" : 263,
+        "found" : true,
+        "key" : "ja|RADWIMPS|前前前世",
+        "trackName" : "前前前世"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "前前前世"
+    },
+    {
+      "artist" : "LiSA",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "紅蓮華 - EP",
+        "artistName" : "LiSA",
+        "duration" : 239,
+        "found" : true,
+        "key" : "ja|LiSA|紅蓮華",
+        "trackName" : "紅蓮華"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "紅蓮華"
+    },
+    {
+      "artist" : "Aimer",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "残響散歌 \/ 朝が来る - EP",
+        "artistName" : "Aimer",
+        "duration" : 185,
+        "found" : true,
+        "key" : "ja|Aimer|残響散歌",
+        "trackName" : "残響散歌"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "残響散歌"
+    },
+    {
+      "artist" : "Vaundy",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "strobo",
+        "artistName" : "Vaundy",
+        "duration" : 225,
+        "found" : true,
+        "key" : "ja|Vaundy|怪獣の花唄",
+        "trackName" : "怪獣の花唄"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "怪獣の花唄"
+    },
+    {
+      "artist" : "藤井 風",
+      "errors" : [
+
+      ],
+      "extraQSearchSynced" : false,
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "normalizedTitleChanged" : false,
+      "outcome" : "notFound",
+      "query" : {
+        "albumName" : "HELP EVER HURT NEVER",
+        "artistName" : "藤井 風",
+        "duration" : 186,
+        "found" : true,
+        "key" : "ja|藤井 風|死ぬのがいいわ",
+        "trackName" : "死ぬのがいいわ"
+      },
+      "searchCandidates" : 0,
+      "step" : "none",
+      "tier" : "popular",
+      "title" : "死ぬのがいいわ"
+    },
+    {
+      "artist" : "優里",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "ドライフラワー - Single",
+        "artistName" : "優里",
+        "duration" : 286,
+        "found" : true,
+        "key" : "ja|優里|ドライフラワー",
+        "trackName" : "ドライフラワー"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "ドライフラワー"
+    },
+    {
+      "artist" : "Creepy Nuts",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Bling-Bang-Bang-Born - Single",
+        "artistName" : "Creepy Nuts",
+        "duration" : 168,
+        "found" : true,
+        "key" : "ja|Creepy Nuts|Bling-Bang-Bang-Born",
+        "trackName" : "Bling-Bang-Bang-Born"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Bling-Bang-Bang-Born"
+    },
+    {
+      "artist" : "Mrs. GREEN APPLE",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "ライラック - Single",
+        "artistName" : "Mrs. GREEN APPLE",
+        "duration" : 288,
+        "found" : true,
+        "key" : "ja|Mrs. GREEN APPLE|ライラック",
+        "trackName" : "ライラック"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "ライラック"
+    },
+    {
+      "artist" : "竹内まりや",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Expressions (MOON Version)",
+        "artistName" : "竹内まりや",
+        "duration" : 294,
+        "found" : true,
+        "key" : "ja|竹内まりや|プラスティック・ラブ",
+        "trackName" : "プラスティック・ラブ"
+      },
+      "searchCandidates" : 20,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "プラスティック・ラブ"
+    },
+    {
+      "artist" : "松原みき",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "松原みき ベスト・コレクション",
+        "artistName" : "松原みき",
+        "duration" : 312,
+        "found" : true,
+        "key" : "ja|松原みき|真夜中のドア〜stay with me",
+        "trackName" : "真夜中のドア〜stay with me"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "真夜中のドア〜stay with me"
+    },
+    {
+      "artist" : "山下達郎",
+      "errors" : [
+
+      ],
+      "extraQSearchSynced" : false,
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "normalizedTitleChanged" : false,
+      "outcome" : "plainOnly",
+      "query" : {
+        "albumName" : "クリスマス・イブ (30th Anniversary Edition) - EP",
+        "artistName" : "山下達郎",
+        "duration" : 254,
+        "found" : true,
+        "key" : "ja|山下達郎|クリスマス・イブ",
+        "trackName" : "クリスマス・イブ"
+      },
+      "searchCandidates" : 11,
+      "step" : "none",
+      "tier" : "popular",
+      "title" : "クリスマス・イブ"
+    },
+    {
+      "artist" : "中島みゆき",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "命の別名 - Single",
+        "artistName" : "中島みゆき",
+        "duration" : 307,
+        "found" : true,
+        "key" : "ja|中島みゆき|糸",
+        "trackName" : "糸"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "糸"
+    },
+    {
+      "artist" : "X JAPAN",
+      "errors" : [
+
+      ],
+      "extraQSearchSynced" : false,
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "normalizedTitleChanged" : true,
+      "outcome" : "plainOnly",
+      "query" : {
+        "albumName" : "X Singles(2014 Remaster)",
+        "artistName" : "X JAPAN",
+        "duration" : 414,
+        "found" : true,
+        "key" : "ja|X JAPAN|紅",
+        "trackName" : "紅 - KURENAI (シングル・ロングバージョン - Single Long Version)"
+      },
+      "searchCandidates" : 20,
+      "step" : "none",
+      "tier" : "popular",
+      "title" : "紅"
+    },
+    {
+      "artist" : "L'Arc~en~Ciel",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "HONEY - Single",
+        "artistName" : "L'Arc-en-Ciel",
+        "duration" : 227,
+        "found" : true,
+        "key" : "ja|L'Arc~en~Ciel|HONEY",
+        "trackName" : "HONEY"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "HONEY"
+    },
+    {
+      "artist" : "Perfume",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "GAME",
+        "artistName" : "Perfume",
+        "duration" : 250,
+        "found" : true,
+        "key" : "ja|Perfume|ポリリズム",
+        "trackName" : "ポリリズム"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "ポリリズム"
+    },
+    {
+      "artist" : "きゃりーぱみゅぱみゅ",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "もしもし原宿",
+        "artistName" : "きゃりーぱみゅぱみゅ",
+        "duration" : 243,
+        "found" : true,
+        "key" : "ja|きゃりーぱみゅぱみゅ|PONPONPON",
+        "trackName" : "PONPONPON"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "PONPONPON"
+    },
+    {
+      "artist" : "ずっと真夜中でいいのに。",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "潜潜話",
+        "artistName" : "ずっと真夜中でいいのに。",
+        "duration" : 261,
+        "found" : true,
+        "key" : "ja|ずっと真夜中でいいのに。|秒針を噛む",
+        "trackName" : "秒針を噛む"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "秒針を噛む"
+    },
+    {
+      "artist" : "ヨルシカ",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "負け犬にアンコールはいらない",
+        "artistName" : "ヨルシカ",
+        "duration" : 199,
+        "found" : true,
+        "key" : "ja|ヨルシカ|ただ君に晴れ",
+        "trackName" : "ただ君に晴れ"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "ただ君に晴れ"
+    },
+    {
+      "artist" : "tuki.",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : true,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "15 - Live Edition(NIPPON BUDOKAN ～承認欲求爆発～)",
+        "artistName" : "tuki.",
+        "duration" : 225,
+        "found" : true,
+        "key" : "ja|tuki.|晩餐歌",
+        "trackName" : "晩餐歌 - Live"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "晩餐歌"
+    },
+    {
+      "artist" : "Eve",
+      "durationDelta" : 2,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "廻廻奇譚 - Single",
+        "artistName" : "Eve",
+        "duration" : 219,
+        "found" : true,
+        "key" : "ja|Eve|廻廻奇譚",
+        "trackName" : "廻廻奇譚"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "廻廻奇譚"
+    },
+    {
+      "artist" : "くるり",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "さよならストレンジャー",
+        "artistName" : "くるり",
+        "duration" : 327,
+        "found" : true,
+        "key" : "ja|くるり|東京",
+        "trackName" : "東京"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "東京"
+    },
+    {
+      "artist" : "ASIAN KUNG-FU GENERATION",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "リライト - Single",
+        "artistName" : "ASIAN KUNG-FU GENERATION",
+        "duration" : 233,
+        "found" : true,
+        "key" : "ja|ASIAN KUNG-FU GENERATION|リライト",
+        "trackName" : "リライト"
+      },
+      "searchCandidates" : 20,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "リライト"
+    },
+    {
+      "artist" : "羊文学",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "more than words - EP",
+        "artistName" : "羊文学",
+        "duration" : 290,
+        "found" : true,
+        "key" : "ja|羊文学|more than words",
+        "trackName" : "more than words"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "more than words"
+    },
+    {
+      "artist" : "坂本慎太郎",
+      "errors" : [
+
+      ],
+      "extraQSearchSynced" : false,
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "normalizedTitleChanged" : false,
+      "outcome" : "notFound",
+      "query" : {
+        "albumName" : "幻とのつきあい方",
+        "artistName" : "坂本慎太郎",
+        "duration" : 307,
+        "found" : true,
+        "key" : "ja|坂本慎太郎|君はそう決めた",
+        "trackName" : "君はそう決めた"
+      },
+      "searchCandidates" : 0,
+      "step" : "none",
+      "tier" : "niche",
+      "title" : "君はそう決めた"
+    },
+    {
+      "artist" : "cero",
+      "errors" : [
+
+      ],
+      "extraQSearchSynced" : false,
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "normalizedTitleChanged" : false,
+      "outcome" : "plainOnly",
+      "query" : {
+        "albumName" : "Obscure Ride",
+        "artistName" : "cero",
+        "duration" : 295,
+        "found" : true,
+        "key" : "ja|cero|Orphans",
+        "trackName" : "Orphans"
+      },
+      "searchCandidates" : 3,
+      "step" : "none",
+      "tier" : "niche",
+      "title" : "Orphans"
+    },
+    {
+      "artist" : "Suchmos",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "LOVE&VICE - EP",
+        "artistName" : "Suchmos",
+        "duration" : 299,
+        "found" : true,
+        "key" : "ja|Suchmos|STAY TUNE",
+        "trackName" : "STAY TUNE"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "STAY TUNE"
+    },
+    {
+      "artist" : "星野源",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "matchScore" : 1,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "恋 - EP",
+        "artistName" : "星野源",
+        "duration" : 253,
+        "found" : true,
+        "key" : "ja|星野源|恋",
+        "trackName" : "恋"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "恋"
+    },
+    {
+      "artist" : "中村佳穂",
+      "errors" : [
+
+      ],
+      "extraQSearchSynced" : false,
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ja",
+      "normalizedTitleChanged" : false,
+      "outcome" : "notFound",
+      "query" : {
+        "albumName" : "NIA",
+        "artistName" : "中村佳穂",
+        "duration" : 230,
+        "found" : true,
+        "key" : "ja|中村佳穂|さよならクレール",
+        "trackName" : "さよならクレール"
+      },
+      "searchCandidates" : 0,
+      "step" : "none",
+      "tier" : "niche",
+      "title" : "さよならクレール"
+    },
+    {
+      "artist" : "BTS",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Proof",
+        "artistName" : "BTS",
+        "duration" : 275,
+        "found" : true,
+        "key" : "ko|BTS|봄날",
+        "storefrontFallback" : true,
+        "trackName" : "Spring Day"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "봄날"
+    },
+    {
+      "artist" : "BLACKPINK",
+      "errors" : [
+
+      ],
+      "extraQSearchSynced" : false,
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "notFound",
+      "query" : {
+        "albumName" : "모두의 MR반주 101",
+        "artistName" : "모두의MR",
+        "duration" : 208,
+        "found" : true,
+        "key" : "ko|BLACKPINK|뚜두뚜두 (DDU-DU DDU-DU)",
+        "storefrontFallback" : true,
+        "trackName" : "Ddu-Du Ddu-Du (MR)"
+      },
+      "searchCandidates" : 0,
+      "step" : "none",
+      "tier" : "popular",
+      "title" : "뚜두뚜두 (DDU-DU DDU-DU)"
+    },
+    {
+      "artist" : "아이유",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : false,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Real",
+        "artistName" : "IU",
+        "duration" : 234,
+        "found" : true,
+        "key" : "ko|아이유|좋은 날",
+        "storefrontFallback" : true,
+        "trackName" : "Good Day"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "좋은 날"
+    },
+    {
+      "artist" : "NewJeans",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "NewJeans 1st EP 'New Jeans'",
+        "artistName" : "NewJeans",
+        "duration" : 179,
+        "found" : true,
+        "key" : "ko|NewJeans|Hype Boy",
+        "storefrontFallback" : true,
+        "trackName" : "Hype Boy"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Hype Boy"
+    },
+    {
+      "artist" : "aespa",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Armageddon - The 1st Album",
+        "artistName" : "aespa",
+        "duration" : 179,
+        "found" : true,
+        "key" : "ko|aespa|Supernova",
+        "storefrontFallback" : true,
+        "trackName" : "Supernova"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Supernova"
+    },
+    {
+      "artist" : "IVE",
+      "durationDelta" : 0.2379139999999893,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "LOVE DIVE - Single",
+        "artistName" : "IVE",
+        "duration" : 177,
+        "found" : true,
+        "key" : "ko|IVE|LOVE DIVE",
+        "storefrontFallback" : true,
+        "trackName" : "LOVE DIVE"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "LOVE DIVE"
+    },
+    {
+      "artist" : "LE SSERAFIM",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "ANTIFRAGILE - EP",
+        "artistName" : "LE SSERAFIM",
+        "duration" : 184,
+        "found" : true,
+        "key" : "ko|LE SSERAFIM|ANTIFRAGILE",
+        "storefrontFallback" : true,
+        "trackName" : "ANTIFRAGILE"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "ANTIFRAGILE"
+    },
+    {
+      "artist" : "Stray Kids",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "5-STAR",
+        "artistName" : "Stray Kids",
+        "duration" : 196,
+        "found" : true,
+        "key" : "ko|Stray Kids|특 (S-Class)",
+        "storefrontFallback" : true,
+        "trackName" : "S-Class"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "특 (S-Class)"
+    },
+    {
+      "artist" : "TWICE",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Twicecoaster: Lane 1",
+        "artistName" : "TWICE",
+        "duration" : 213,
+        "found" : true,
+        "key" : "ko|TWICE|TT",
+        "storefrontFallback" : true,
+        "trackName" : "TT"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "TT"
+    },
+    {
+      "artist" : "BIGBANG",
+      "durationDelta" : 1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Always - EP",
+        "artistName" : "BIGBANG",
+        "duration" : 229,
+        "found" : true,
+        "key" : "ko|BIGBANG|거짓말",
+        "storefrontFallback" : true,
+        "trackName" : "Lies"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "거짓말"
+    },
+    {
+      "artist" : "싸이",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Gangnam Style - Single",
+        "artistName" : "PSY",
+        "duration" : 219,
+        "found" : true,
+        "key" : "ko|싸이|강남스타일",
+        "storefrontFallback" : true,
+        "trackName" : "Gangnam Style"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "강남스타일"
+    },
+    {
+      "artist" : "아이유",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : false,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Through the Night - Single",
+        "artistName" : "IU",
+        "duration" : 253,
+        "found" : true,
+        "key" : "ko|아이유|밤편지",
+        "storefrontFallback" : true,
+        "trackName" : "Through the Night"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "밤편지"
+    },
+    {
+      "artist" : "볼빨간사춘기",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Full Album RED PLANET",
+        "artistName" : "BOL4",
+        "duration" : 214,
+        "found" : true,
+        "key" : "ko|볼빨간사춘기|우주를 줄게",
+        "storefrontFallback" : true,
+        "trackName" : "Galaxy"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "우주를 줄게"
+    },
+    {
+      "artist" : "AKMU",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "SAILING",
+        "artistName" : "AKMU",
+        "duration" : 290,
+        "found" : true,
+        "key" : "ko|AKMU|어떻게 이별까지 사랑하겠어, 널 사랑하는 거지",
+        "storefrontFallback" : true,
+        "trackName" : "How can I love the heartbreak, you're the one I love"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "어떻게 이별까지 사랑하겠어, 널 사랑하는 거지"
+    },
+    {
+      "artist" : "10CM",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : false,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "3.2 - Single",
+        "artistName" : "10CM",
+        "duration" : 206,
+        "found" : true,
+        "key" : "ko|10CM|봄이 좋냐??",
+        "storefrontFallback" : true,
+        "trackName" : "What The Spring??"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "봄이 좋냐??"
+    },
+    {
+      "artist" : "잔나비",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Legend",
+        "artistName" : "JANNABI",
+        "duration" : 265,
+        "found" : true,
+        "key" : "ko|잔나비|주저하는 연인들을 위해",
+        "storefrontFallback" : true,
+        "trackName" : "For Lovers Who Hesitate"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "주저하는 연인들을 위해"
+    },
+    {
+      "artist" : "혁오",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "23",
+        "artistName" : "HYUKOH",
+        "duration" : 242,
+        "found" : true,
+        "key" : "ko|혁오|TOMBOY",
+        "storefrontFallback" : true,
+        "trackName" : "TOMBOY"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "TOMBOY"
+    },
+    {
+      "artist" : "검정치마",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "TEAM BABY",
+        "artistName" : "The Black Skirts",
+        "duration" : 293,
+        "found" : true,
+        "key" : "ko|검정치마|EVERYTHING",
+        "storefrontFallback" : true,
+        "trackName" : "EVERYTHING"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "EVERYTHING"
+    },
+    {
+      "artist" : "장범준",
+      "durationDelta" : 1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Be Melodramatic, Pt. 3 (Original Television Soundtrack) - Single",
+        "artistName" : "Jang Beom June",
+        "duration" : 168,
+        "found" : true,
+        "key" : "ko|장범준|흔들리는 꽃들 속에서 네 샴푸향이 느껴진거야",
+        "storefrontFallback" : true,
+        "trackName" : "Your Shampoo Scent in the Flowers"
+      },
+      "searchCandidates" : 6,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "흔들리는 꽃들 속에서 네 샴푸향이 느껴진거야"
+    },
+    {
+      "artist" : "성시경",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "The Ballads",
+        "artistName" : "Sung Si Kyung",
+        "duration" : 279,
+        "found" : true,
+        "key" : "ko|성시경|거리에서",
+        "storefrontFallback" : true,
+        "trackName" : "거리에서"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "거리에서"
+    },
+    {
+      "artist" : "임재범",
+      "durationDelta" : -1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Memories",
+        "artistName" : "Lim Jae Beum",
+        "duration" : 247,
+        "found" : true,
+        "key" : "ko|임재범|너를 위해",
+        "storefrontFallback" : true,
+        "trackName" : "너를 위해"
+      },
+      "searchCandidates" : 2,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "너를 위해"
+    },
+    {
+      "artist" : "이문세",
+      "durationDelta" : 1,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "5집",
+        "artistName" : "Lee Moon Sae",
+        "duration" : 223,
+        "found" : true,
+        "key" : "ko|이문세|광화문 연가",
+        "storefrontFallback" : true,
+        "trackName" : "광화문 연가"
+      },
+      "searchCandidates" : 3,
+      "step" : "search",
+      "tier" : "niche",
+      "title" : "광화문 연가"
+    },
+    {
+      "artist" : "김광석",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "김광석 네번째",
+        "artistName" : "Kim Kwang Seok",
+        "duration" : 284,
+        "found" : true,
+        "key" : "ko|김광석|서른 즈음에",
+        "storefrontFallback" : true,
+        "trackName" : "서른 즈음에"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "서른 즈음에"
+    },
+    {
+      "artist" : "서태지와 아이들",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : false,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Seotaiji and Boys",
+        "artistName" : "Seotaiji and Boys",
+        "duration" : 204,
+        "found" : true,
+        "key" : "ko|서태지와 아이들|난 알아요",
+        "storefrontFallback" : true,
+        "trackName" : "I Know (′92 TV Edit)"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "난 알아요"
+    },
+    {
+      "artist" : "신승훈",
+      "errors" : [
+
+      ],
+      "extraQSearchSynced" : false,
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "nativeSynced" : false,
+      "normalizedTitleChanged" : false,
+      "outcome" : "plainOnly",
+      "query" : {
+        "albumName" : "Invisible Love",
+        "artistName" : "Shin Seung Hun",
+        "duration" : 250,
+        "found" : true,
+        "key" : "ko|신승훈|보이지 않는 사랑",
+        "storefrontFallback" : true,
+        "trackName" : "Invisible Love"
+      },
+      "searchCandidates" : 1,
+      "step" : "none",
+      "tier" : "niche",
+      "title" : "보이지 않는 사랑"
+    },
+    {
+      "artist" : "SEVENTEEN",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : false,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "FML",
+        "artistName" : "SEVENTEEN",
+        "duration" : 200,
+        "found" : true,
+        "key" : "ko|SEVENTEEN|손오공",
+        "storefrontFallback" : true,
+        "trackName" : "Super"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "손오공"
+    },
+    {
+      "artist" : "EXO",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : false,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "The 1st Album 'XOXO' (Repackage)",
+        "artistName" : "EXO",
+        "duration" : 207,
+        "found" : true,
+        "key" : "ko|EXO|으르렁",
+        "storefrontFallback" : true,
+        "trackName" : "Growl"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "으르렁"
+    },
+    {
+      "artist" : "Red Velvet",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : false,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "The Red Summer - Summer Mini Album - EP",
+        "artistName" : "Red Velvet",
+        "duration" : 191,
+        "found" : true,
+        "key" : "ko|Red Velvet|빨간 맛",
+        "storefrontFallback" : true,
+        "trackName" : "Red Flavor"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "빨간 맛"
+    },
+    {
+      "artist" : "(여자)아이들",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "I feel - EP",
+        "artistName" : "i-dle",
+        "duration" : 161,
+        "found" : true,
+        "key" : "ko|(여자)아이들|퀸카 (Queencard)",
+        "storefrontFallback" : true,
+        "trackName" : "Queencard"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "퀸카 (Queencard)"
+    },
+    {
+      "artist" : "ZICO",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : true,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Any Song - Single",
+        "artistName" : "ZICO",
+        "duration" : 227,
+        "found" : true,
+        "key" : "ko|ZICO|아무노래",
+        "storefrontFallback" : true,
+        "trackName" : "Any Song"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "아무노래"
+    },
+    {
+      "artist" : "DEAN",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Instagram - Single",
+        "artistName" : "DEAN",
+        "duration" : 256,
+        "found" : true,
+        "key" : "ko|DEAN|instagram",
+        "storefrontFallback" : true,
+        "trackName" : "Instagram"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "instagram"
+    },
+    {
+      "artist" : "Crush",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Sometimes - Single",
+        "artistName" : "Crush",
+        "duration" : 264,
+        "found" : true,
+        "key" : "ko|Crush|가끔",
+        "storefrontFallback" : true,
+        "trackName" : "Sometimes"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "가끔"
+    },
+    {
+      "artist" : "태연",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Four Seasons - Single",
+        "artistName" : "TAEYEON",
+        "duration" : 188,
+        "found" : true,
+        "key" : "ko|태연|사계 (Four Seasons)",
+        "storefrontFallback" : true,
+        "trackName" : "Four Seasons"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "사계 (Four Seasons)"
+    },
+    {
+      "artist" : "백예린",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Every letter I sent you.",
+        "artistName" : "Yerin Baek",
+        "duration" : 262,
+        "found" : true,
+        "key" : "ko|백예린|Square (2017)",
+        "storefrontFallback" : true,
+        "trackName" : "Square (2017)"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Square (2017)"
+    },
+    {
+      "artist" : "너드커넥션",
+      "errors" : [
+
+      ],
+      "extraQSearchSynced" : false,
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "nativeSynced" : false,
+      "normalizedTitleChanged" : true,
+      "outcome" : "notFound",
+      "query" : {
+        "albumName" : "꿈을 파는 가게, Vol. 2: 여친 꿈을 샀다 (feat. 낸시랭 & Kim Hyun Min) - Single",
+        "artistName" : "Fatdoo",
+        "duration" : 209,
+        "found" : true,
+        "key" : "ko|너드커넥션|좋은 밤 좋은 꿈",
+        "storefrontFallback" : true,
+        "trackName" : "꿈을 파는 가게, Vol. 2: 여친 꿈을 샀다 (feat. 낸시랭 & Kim Hyun Min)"
+      },
+      "searchCandidates" : 0,
+      "step" : "none",
+      "tier" : "niche",
+      "title" : "좋은 밤 좋은 꿈"
+    },
+    {
+      "artist" : "실리카겔",
+      "durationDelta" : -2,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "POWER ANDRE 99",
+        "artistName" : "Silica Gel",
+        "duration" : 221,
+        "found" : true,
+        "key" : "ko|실리카겔|NO PAIN",
+        "storefrontFallback" : true,
+        "trackName" : "NO PAIN"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "NO PAIN"
+    },
+    {
+      "artist" : "새소년",
+      "durationDelta" : 0.492999999999995,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Nan Chun - Single",
+        "artistName" : "SE SO NEON",
+        "duration" : 229,
+        "found" : true,
+        "key" : "ko|새소년|난춘",
+        "storefrontFallback" : true,
+        "trackName" : "Nan Chun"
+      },
+      "searchCandidates" : 6,
+      "step" : "search",
+      "tier" : "niche",
+      "title" : "난춘"
+    },
+    {
+      "artist" : "이랑",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : false,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "신의 놀이",
+        "artistName" : "Lang Lee",
+        "duration" : 413,
+        "found" : true,
+        "key" : "ko|이랑|신의 놀이",
+        "storefrontFallback" : true,
+        "trackName" : "세상 모든 사람들이 나를 미워하기 시작했다"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "신의 놀이"
+    },
+    {
+      "artist" : "BIBI",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : false,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Bam Yang Gang - Single",
+        "artistName" : "BIBI",
+        "duration" : 146,
+        "found" : true,
+        "key" : "ko|BIBI|밤양갱",
+        "storefrontFallback" : true,
+        "trackName" : "Bam Yang Gang"
+      },
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "밤양갱"
+    },
+    {
+      "artist" : "자우림",
+      "durationDelta" : 0,
+      "errors" : [
+
+      ],
+      "hasWordSync" : false,
+      "hasWordTags" : false,
+      "lang" : "ko",
+      "matchScore" : 1,
+      "nativeSynced" : true,
+      "normalizedTitleChanged" : false,
+      "outcome" : "synced",
+      "query" : {
+        "albumName" : "Goodbye, grief.",
+        "artistName" : "Jaurim",
+        "duration" : 285,
+        "found" : true,
+        "key" : "ko|자우림|스물다섯, 스물하나",
+        "storefrontFallback" : true,
+        "trackName" : "스물다섯, 스물하나"
+      },
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "스물다섯, 스물하나"
+    }
+  ],
+  "spike" : "M0-S3",
+  "statusCounts" : {
+    "get:200" : 202,
+    "get:404" : 45,
+    "get:429" : 4,
+    "itunes:200" : 80,
+    "search:200" : 57
+  },
+  "storefrontFallbacks" : 40,
+  "syncedDurationDeltaAbs" : {
+    "count" : 189,
+    "max" : 87,
+    "mean" : 0.7497020952380951,
+    "median" : 0,
+    "min" : 0,
+    "p95" : 1
+  },
+  "syncedMatchScore" : {
+    "count" : 189,
+    "max" : 1,
+    "mean" : 0.9969353397924825,
+    "median" : 1,
+    "min" : 0.8,
+    "p95" : 1
+  },
+  "userAgent" : "lirevo-spikes\/0.1 (+https:\/\/github.com\/egebayramakgun\/lirevo)"
+}

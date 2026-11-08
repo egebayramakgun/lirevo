@@ -1,0 +1,1202 @@
+[
+ {
+  "lang": "tr",
+  "artist": "Sezen Aksu",
+  "title": "Firuze",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Tarkan",
+  "title": "Şımarık",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Tarkan",
+  "title": "Kuzu Kuzu",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Barış Manço",
+  "title": "Gülpembe",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Sertab Erener",
+  "title": "Every Way That I Can",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "MFÖ",
+  "title": "Ele Güne Karşı Yapayalnız",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Duman",
+  "title": "Bu Akşam",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Mor ve Ötesi",
+  "title": "Bir Derdim Var",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Teoman",
+  "title": "İstanbul'da Sonbahar",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Sezen Aksu",
+  "title": "Gidiyorum",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Ajda Pekkan",
+  "title": "Bambaşka Biri",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Müslüm Gürses",
+  "title": "Nilüfer",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Zeki Müren",
+  "title": "Gitme Sana Muhtacım",
+  "tier": "niche"
+ },
+ {
+  "lang": "tr",
+  "artist": "Cem Karaca",
+  "title": "Islak Islak",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Erkin Koray",
+  "title": "Öyle Bir Geçer Zaman Ki",
+  "tier": "niche"
+ },
+ {
+  "lang": "tr",
+  "artist": "Mabel Matiz",
+  "title": "Öyle Kolaysa",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Sezen Aksu",
+  "title": "Kaybolan Yıllar",
+  "tier": "niche"
+ },
+ {
+  "lang": "tr",
+  "artist": "maNga",
+  "title": "Cevapsız Sorular",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Athena",
+  "title": "Holigan",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Kenan Doğulu",
+  "title": "Tutamıyorum Zamanı",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Sertab Erener",
+  "title": "Olsun",
+  "tier": "niche"
+ },
+ {
+  "lang": "tr",
+  "artist": "Gripin",
+  "title": "Böyle Kahpedir Dünya",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Hadise",
+  "title": "Düm Tek Tek",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Edis",
+  "title": "Çok Çok",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Simge",
+  "title": "Aşkın Olayım",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Ezhel",
+  "title": "Felaket",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Ceza",
+  "title": "Holocaust",
+  "tier": "niche"
+ },
+ {
+  "lang": "tr",
+  "artist": "Sagopa Kajmer",
+  "title": "Galiba",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Murat Boz",
+  "title": "Janti",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Aleyna Tilki",
+  "title": "Cevapsız Çınlama",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Melike Şahin",
+  "title": "Nefesime",
+  "tier": "niche"
+ },
+ {
+  "lang": "tr",
+  "artist": "Dolu Kadehi Ters Tut",
+  "title": "Gitme",
+  "tier": "niche"
+ },
+ {
+  "lang": "tr",
+  "artist": "Adamlar",
+  "title": "Koca Yaşlı Şişko Dünya",
+  "tier": "niche"
+ },
+ {
+  "lang": "tr",
+  "artist": "Kalben",
+  "title": "Haydi Söyle",
+  "tier": "niche"
+ },
+ {
+  "lang": "tr",
+  "artist": "Can Bonomo",
+  "title": "Love Me Back",
+  "tier": "niche"
+ },
+ {
+  "lang": "tr",
+  "artist": "Sıla",
+  "title": "Yan Benimle",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Pinhani",
+  "title": "Dön Bak Dünyaya",
+  "tier": "niche"
+ },
+ {
+  "lang": "tr",
+  "artist": "Model",
+  "title": "Değmesin Ellerimiz",
+  "tier": "popular"
+ },
+ {
+  "lang": "tr",
+  "artist": "Yüksek Sadakat",
+  "title": "Belki Üstümüzden Bir Kuş Geçer",
+  "tier": "niche"
+ },
+ {
+  "lang": "tr",
+  "artist": "Nil Karaibrahimgil",
+  "title": "Peri",
+  "tier": "niche"
+ },
+ {
+  "lang": "en",
+  "artist": "Queen",
+  "title": "Bohemian Rhapsody",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "The Beatles",
+  "title": "Let It Be",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Fleetwood Mac",
+  "title": "Dreams",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Adele",
+  "title": "Rolling in the Deep",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Billie Eilish",
+  "title": "bad guy",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "The Weeknd",
+  "title": "Blinding Lights",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Taylor Swift",
+  "title": "Anti-Hero",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Radiohead",
+  "title": "Creep",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Nirvana",
+  "title": "Smells Like Teen Spirit",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Daft Punk",
+  "title": "Get Lucky",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Kendrick Lamar",
+  "title": "HUMBLE.",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Eminem",
+  "title": "Lose Yourself",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Arctic Monkeys",
+  "title": "Do I Wanna Know?",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Coldplay",
+  "title": "Yellow",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Oasis",
+  "title": "Wonderwall",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Ed Sheeran",
+  "title": "Shape of You",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Dua Lipa",
+  "title": "Levitating",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Harry Styles",
+  "title": "As It Was",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Michael Jackson",
+  "title": "Billie Jean",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Prince",
+  "title": "Purple Rain",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "David Bowie",
+  "title": "\"Heroes\"",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Led Zeppelin",
+  "title": "Stairway to Heaven",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Pink Floyd",
+  "title": "Comfortably Numb",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Bruce Springsteen",
+  "title": "Born to Run",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Beyoncé",
+  "title": "Halo",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Bon Iver",
+  "title": "Skinny Love",
+  "tier": "niche"
+ },
+ {
+  "lang": "en",
+  "artist": "Phoebe Bridgers",
+  "title": "Motion Sickness",
+  "tier": "niche"
+ },
+ {
+  "lang": "en",
+  "artist": "Mitski",
+  "title": "Nobody",
+  "tier": "niche"
+ },
+ {
+  "lang": "en",
+  "artist": "Frank Ocean",
+  "title": "Pink + White",
+  "tier": "niche"
+ },
+ {
+  "lang": "en",
+  "artist": "Tame Impala",
+  "title": "The Less I Know the Better",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Lorde",
+  "title": "Royals",
+  "tier": "popular"
+ },
+ {
+  "lang": "en",
+  "artist": "Sufjan Stevens",
+  "title": "Chicago",
+  "tier": "niche"
+ },
+ {
+  "lang": "en",
+  "artist": "The National",
+  "title": "Bloodbuzz Ohio",
+  "tier": "niche"
+ },
+ {
+  "lang": "en",
+  "artist": "Big Thief",
+  "title": "Not",
+  "tier": "niche"
+ },
+ {
+  "lang": "en",
+  "artist": "Japanese Breakfast",
+  "title": "Be Sweet",
+  "tier": "niche"
+ },
+ {
+  "lang": "en",
+  "artist": "Fontaines D.C.",
+  "title": "Starburster",
+  "tier": "niche"
+ },
+ {
+  "lang": "en",
+  "artist": "Wet Leg",
+  "title": "Chaise Longue",
+  "tier": "niche"
+ },
+ {
+  "lang": "en",
+  "artist": "Black Country, New Road",
+  "title": "Concorde",
+  "tier": "niche"
+ },
+ {
+  "lang": "en",
+  "artist": "Car Seat Headrest",
+  "title": "Drunk Drivers/Killer Whales",
+  "tier": "niche"
+ },
+ {
+  "lang": "en",
+  "artist": "Alvvays",
+  "title": "Archie, Marry Me",
+  "tier": "niche"
+ },
+ {
+  "lang": "es",
+  "artist": "Shakira",
+  "title": "Ojos Así",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Luis Fonsi",
+  "title": "Despacito",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Bad Bunny",
+  "title": "Tití Me Preguntó",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "ROSALÍA",
+  "title": "Malamente",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Juanes",
+  "title": "La Camisa Negra",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Maná",
+  "title": "Rayando el Sol",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Soda Stereo",
+  "title": "De Música Ligera",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Héroes del Silencio",
+  "title": "Entre Dos Tierras",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Enrique Iglesias",
+  "title": "Bailando",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "J Balvin",
+  "title": "Mi Gente",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "KAROL G",
+  "title": "TUSA",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Daddy Yankee",
+  "title": "Gasolina",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Gloria Trevi",
+  "title": "Pelo Suelto",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Natalia Lafourcade",
+  "title": "Hasta la Raíz",
+  "tier": "niche"
+ },
+ {
+  "lang": "es",
+  "artist": "Café Tacvba",
+  "title": "Eres",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Jesse & Joy",
+  "title": "¡Corre!",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Alejandro Sanz",
+  "title": "Corazón Partío",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Mecano",
+  "title": "Hijo de la Luna",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "La Oreja de Van Gogh",
+  "title": "Rosas",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Julieta Venegas",
+  "title": "Me Voy",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Camilo",
+  "title": "Vida de Rico",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Rauw Alejandro",
+  "title": "Todo de Ti",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Eslabon Armado",
+  "title": "Ella Baila Sola",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Feid",
+  "title": "Normal",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Quevedo",
+  "title": "Columbia",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Los Fabulosos Cadillacs",
+  "title": "Matador",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Manu Chao",
+  "title": "Me Gustas Tu",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Selena",
+  "title": "Como la Flor",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Juan Gabriel",
+  "title": "Querida",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Vicente Fernández",
+  "title": "Volver Volver",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Luis Miguel",
+  "title": "La Incondicional",
+  "tier": "popular"
+ },
+ {
+  "lang": "es",
+  "artist": "Mon Laferte",
+  "title": "Tu Falta de Querer",
+  "tier": "niche"
+ },
+ {
+  "lang": "es",
+  "artist": "Silvio Rodríguez",
+  "title": "Ojalá",
+  "tier": "niche"
+ },
+ {
+  "lang": "es",
+  "artist": "Mercedes Sosa",
+  "title": "Gracias a la Vida",
+  "tier": "niche"
+ },
+ {
+  "lang": "es",
+  "artist": "Bomba Estéreo",
+  "title": "To My Love",
+  "tier": "niche"
+ },
+ {
+  "lang": "es",
+  "artist": "Zoé",
+  "title": "Labios Rotos",
+  "tier": "niche"
+ },
+ {
+  "lang": "es",
+  "artist": "Vetusta Morla",
+  "title": "Copenhague",
+  "tier": "niche"
+ },
+ {
+  "lang": "es",
+  "artist": "Love of Lesbian",
+  "title": "Club de Fans de John Boy",
+  "tier": "niche"
+ },
+ {
+  "lang": "es",
+  "artist": "C. Tangana",
+  "title": "Tú Me Dejaste De Querer",
+  "tier": "niche"
+ },
+ {
+  "lang": "es",
+  "artist": "Carla Morrison",
+  "title": "Disfruto",
+  "tier": "niche"
+ },
+ {
+  "lang": "ja",
+  "artist": "宇多田ヒカル",
+  "title": "First Love",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "YOASOBI",
+  "title": "夜に駆ける",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "米津玄師",
+  "title": "Lemon",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "King Gnu",
+  "title": "白日",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "Official髭男dism",
+  "title": "Pretender",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "あいみょん",
+  "title": "マリーゴールド",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "Ado",
+  "title": "うっせぇわ",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "back number",
+  "title": "高嶺の花子さん",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "Mr.Children",
+  "title": "innocent world",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "スピッツ",
+  "title": "ロビンソン",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "サザンオールスターズ",
+  "title": "真夏の果実",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "椎名林檎",
+  "title": "丸の内サディスティック",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "RADWIMPS",
+  "title": "前前前世",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "LiSA",
+  "title": "紅蓮華",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "Aimer",
+  "title": "残響散歌",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "Vaundy",
+  "title": "怪獣の花唄",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "藤井 風",
+  "title": "死ぬのがいいわ",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "優里",
+  "title": "ドライフラワー",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "Creepy Nuts",
+  "title": "Bling-Bang-Bang-Born",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "Mrs. GREEN APPLE",
+  "title": "ライラック",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "竹内まりや",
+  "title": "プラスティック・ラブ",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "松原みき",
+  "title": "真夜中のドア〜stay with me",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "山下達郎",
+  "title": "クリスマス・イブ",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "中島みゆき",
+  "title": "糸",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "X JAPAN",
+  "title": "紅",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "L'Arc~en~Ciel",
+  "title": "HONEY",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "Perfume",
+  "title": "ポリリズム",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "きゃりーぱみゅぱみゅ",
+  "title": "PONPONPON",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "ずっと真夜中でいいのに。",
+  "title": "秒針を噛む",
+  "tier": "niche"
+ },
+ {
+  "lang": "ja",
+  "artist": "ヨルシカ",
+  "title": "ただ君に晴れ",
+  "tier": "niche"
+ },
+ {
+  "lang": "ja",
+  "artist": "tuki.",
+  "title": "晩餐歌",
+  "tier": "niche"
+ },
+ {
+  "lang": "ja",
+  "artist": "Eve",
+  "title": "廻廻奇譚",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "くるり",
+  "title": "東京",
+  "tier": "niche"
+ },
+ {
+  "lang": "ja",
+  "artist": "ASIAN KUNG-FU GENERATION",
+  "title": "リライト",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "羊文学",
+  "title": "more than words",
+  "tier": "niche"
+ },
+ {
+  "lang": "ja",
+  "artist": "坂本慎太郎",
+  "title": "君はそう決めた",
+  "tier": "niche"
+ },
+ {
+  "lang": "ja",
+  "artist": "cero",
+  "title": "Orphans",
+  "tier": "niche"
+ },
+ {
+  "lang": "ja",
+  "artist": "Suchmos",
+  "title": "STAY TUNE",
+  "tier": "niche"
+ },
+ {
+  "lang": "ja",
+  "artist": "星野源",
+  "title": "恋",
+  "tier": "popular"
+ },
+ {
+  "lang": "ja",
+  "artist": "中村佳穂",
+  "title": "さよならクレール",
+  "tier": "niche"
+ },
+ {
+  "lang": "ko",
+  "artist": "BTS",
+  "title": "봄날",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "BLACKPINK",
+  "title": "뚜두뚜두 (DDU-DU DDU-DU)",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "아이유",
+  "title": "좋은 날",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "NewJeans",
+  "title": "Hype Boy",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "aespa",
+  "title": "Supernova",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "IVE",
+  "title": "LOVE DIVE",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "LE SSERAFIM",
+  "title": "ANTIFRAGILE",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "Stray Kids",
+  "title": "특 (S-Class)",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "TWICE",
+  "title": "TT",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "BIGBANG",
+  "title": "거짓말",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "싸이",
+  "title": "강남스타일",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "아이유",
+  "title": "밤편지",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "볼빨간사춘기",
+  "title": "우주를 줄게",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "AKMU",
+  "title": "어떻게 이별까지 사랑하겠어, 널 사랑하는 거지",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "10CM",
+  "title": "봄이 좋냐??",
+  "tier": "niche"
+ },
+ {
+  "lang": "ko",
+  "artist": "잔나비",
+  "title": "주저하는 연인들을 위해",
+  "tier": "niche"
+ },
+ {
+  "lang": "ko",
+  "artist": "혁오",
+  "title": "TOMBOY",
+  "tier": "niche"
+ },
+ {
+  "lang": "ko",
+  "artist": "검정치마",
+  "title": "EVERYTHING",
+  "tier": "niche"
+ },
+ {
+  "lang": "ko",
+  "artist": "장범준",
+  "title": "흔들리는 꽃들 속에서 네 샴푸향이 느껴진거야",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "성시경",
+  "title": "거리에서",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "임재범",
+  "title": "너를 위해",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "이문세",
+  "title": "광화문 연가",
+  "tier": "niche"
+ },
+ {
+  "lang": "ko",
+  "artist": "김광석",
+  "title": "서른 즈음에",
+  "tier": "niche"
+ },
+ {
+  "lang": "ko",
+  "artist": "서태지와 아이들",
+  "title": "난 알아요",
+  "tier": "niche"
+ },
+ {
+  "lang": "ko",
+  "artist": "신승훈",
+  "title": "보이지 않는 사랑",
+  "tier": "niche"
+ },
+ {
+  "lang": "ko",
+  "artist": "SEVENTEEN",
+  "title": "손오공",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "EXO",
+  "title": "으르렁",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "Red Velvet",
+  "title": "빨간 맛",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "(여자)아이들",
+  "title": "퀸카 (Queencard)",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "ZICO",
+  "title": "아무노래",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "DEAN",
+  "title": "instagram",
+  "tier": "niche"
+ },
+ {
+  "lang": "ko",
+  "artist": "Crush",
+  "title": "가끔",
+  "tier": "niche"
+ },
+ {
+  "lang": "ko",
+  "artist": "태연",
+  "title": "사계 (Four Seasons)",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "백예린",
+  "title": "Square (2017)",
+  "tier": "niche"
+ },
+ {
+  "lang": "ko",
+  "artist": "너드커넥션",
+  "title": "좋은 밤 좋은 꿈",
+  "tier": "niche"
+ },
+ {
+  "lang": "ko",
+  "artist": "실리카겔",
+  "title": "NO PAIN",
+  "tier": "niche"
+ },
+ {
+  "lang": "ko",
+  "artist": "새소년",
+  "title": "난춘",
+  "tier": "niche"
+ },
+ {
+  "lang": "ko",
+  "artist": "이랑",
+  "title": "신의 놀이",
+  "tier": "niche"
+ },
+ {
+  "lang": "ko",
+  "artist": "BIBI",
+  "title": "밤양갱",
+  "tier": "popular"
+ },
+ {
+  "lang": "ko",
+  "artist": "자우림",
+  "title": "스물다섯, 스물하나",
+  "tier": "niche"
+ }
+]
