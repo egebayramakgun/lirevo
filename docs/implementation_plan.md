@@ -150,7 +150,7 @@ Bu aşama sonunda uygulama tek başına anlamlıdır (Lumn-eşdeğeri). **İç d
 | M5-T7 | `OnsetAligner` (vokal bandı flux, monoton DP eşleme, satır satır önbelleğe yazma) | M0-S4 korpusunda medyan ≤ 120 ms |
 | M5-T8 | `LyricsTimeline`: zamana göre aktif satır/kelime/ilerleme (ikili arama) | ≤ 20 µs/sorgu |
 | M5-T9 | Stil: Visual (en basit, ilk) | Snapshot testleri |
-| M5-T10 | Stil: Fisheye (`Lens.metal` + `distortionEffect`) | 60 fps |
+| M5-T10 | Stil: Fisheye (`Lens.metal` + `distortionEffect`) | 60 fps; Sahne Modu'nda süreç CPU'su < %15 (M1 Pro, 60 fps; S6 başlangıç değeri %42) |
 | M5-T11 | Stil: Ship (3D duvar, sürüklenme) | — |
 | M5-T12 | Stil: Fisheye Visual | — |
 | M5-T13 | `SymbolMapper`: tohum sözlük (~300 kelime TR+EN, kendi hazırladığımız), `NLEmbedding` genişletme, SF Symbol doğrulama, önbellek | Eşleme kapsamı raporu |
