@@ -73,7 +73,7 @@ Toplam v1.0 (M0–M9): ~7–9 hafta.
 | M0-S3 | LRCLIB isabet oranı: 200 parçalık korpusla (TR/EN/ES/JP/KR) | ≥ %80 senkron söz | Yerel dosya desteğini (M5-T4) öne çek, söz bulunamayan durum deneyimini güçlendir |
 | M0-S4 | Onset hizalama prototipi: 20 parça üzerinde elle işaretlenmiş kelime zamanlarına karşı | Medyan hata ≤ 120 ms | `estimated` + dolgu animasyonuyla yetin |
 | M0-S5 | Kilit ekranı üstü pencere (private SkyLight) | macOS 26 güncel build'de kilitliyken görünür, kilit açılınca temiz kapanır, çökme yok | Özellik v1'den çıkar, Sahne Modu birincil |
-| M0-S6 | SwiftUI `distortionEffect` ile Fisheye performansı (5K ekran) | 60 fps, GPU < 2 ms | Metal'de offscreen doku + lens pass |
+| M0-S6 | SwiftUI `distortionEffect` ile Fisheye performansı (5K ekran; elde yok, dahili 7,7 MP / 120 Hz'de ölçüldü, 5K açık risk — `docs/spikes/S6.md`) | 60 fps, GPU < 2 ms | Metal'de offscreen doku + lens pass |
 
 Çıktı: `docs/spikes/S1…S6.md` (ne denendi, ölçümler, karar). **M0-S5 başarısız olsa bile plan değişmez**; çekirdek zaten Sahne Modu ve masaüstü hedefi üzerine kurulu.
 
