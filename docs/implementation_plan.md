@@ -99,7 +99,7 @@ Toplam v1.0 (M0–M9): ~7–9 hafta.
 |---|---|---|
 | M2-T1 | `NowPlayingSource` protokolü + `MockSource` | Sahte zaman çizgisiyle olay üretiyor |
 | M2-T2 | `SpotifySource` (bildirim + AppleScript, 750 ms zaman aşımı, ayrı kuyruk, çalışmıyorsa script yok) | Parça değişimi ≤ 300 ms |
-| M2-T3 | `MusicSource` (+ iTunes Search kapak yedeği) | Aynı |
+| M2-T3 | `MusicSource` (+ iTunes Search kapak yedeği) | Aynı (oynatıcının bildiriminden sonra ölçülür; Müzik'in kendi geçişi ~260 ms) |
 | M2-T4 | `PlaybackClock` (interpolasyon, seek algılama, yumuşak düzeltme, offset) | Birim test: sentetik örneklerle sapma ≤ 50 ms |
 | M2-T5 | `SourceArbiter` + "kaynağı sabitle" | İki oynatıcı senaryosu testi |
 | M2-T6 | Otomasyon izni durum tespiti + Sistem Ayarları derin bağlantısı | İzin reddinde çökme yok, uyarı görünüyor |

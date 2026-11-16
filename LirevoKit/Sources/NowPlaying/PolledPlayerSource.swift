@@ -17,6 +17,9 @@ public actor PolledPlayerSource: NowPlayingSource {
     public struct Timing: Sendable, Equatable {
         public var playing: TimeInterval = 1
         public var idle: TimeInterval = 5
+        /// Parça değişiminden sonraki ilk teyit okuması. Oynatıcılar geçiş anında kısa süre eski konumu
+        /// bildirebiliyor (docs/manual_tests/M2.md); yanlış konum en fazla bu kadar yaşar.
+        public var confirmAfterTrackChange: TimeInterval = 0.25
         public var retryAfterFailure: TimeInterval = 1
         public var backoffBase: TimeInterval = 10
         public var backoffMax: TimeInterval = 160
@@ -144,10 +147,12 @@ public actor PolledPlayerSource: NowPlayingSource {
 
         do {
             let playback = try await driver.readPlayback()
+            var trackChanged = false
             if playback.sourceTrackID == nil || playback.state == .stopped {
                 setCachedTrack(nil)
             } else if cachedTrack?.sourceTrackID != playback.sourceTrackID {
                 setCachedTrack(try await driver.readTrack())
+                trackChanged = true
             }
             hasAccess = true
             resetFailures()
@@ -156,6 +161,7 @@ public actor PolledPlayerSource: NowPlayingSource {
             emit(.snapshot(PlayerSnapshot(
                 track: cachedTrack,
                 sample: PlaybackSample(position: cachedTrack == nil ? 0 : playback.position, machTime: playback.machTime, state: state))))
+            if trackChanged, state == .playing { return min(timing.confirmAfterTrackChange, timing.playing) }
             return state == .playing ? timing.playing : timing.idle
         } catch NowPlayingError.permissionDenied {
             denyAccess()

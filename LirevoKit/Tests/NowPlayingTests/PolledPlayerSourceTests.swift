@@ -98,6 +98,8 @@ private func next(_ stream: AsyncStream<SourceUpdate>, _ count: Int) async -> [S
         let source = makeSource(driver)
         let stream = await source.updates()
 
+        // Parça yeni görüldü: önce hızlı teyit okuması, sonra normal aralık.
+        #expect(await source.poll() == 0.25)
         #expect(await source.poll() == 1)
         let updates = await next(stream, 1)
         #expect(updates == [.snapshot(PlayerSnapshot(track: song, sample: PlaybackSample(position: 12.5, machTime: 100, state: .playing)))])
@@ -182,7 +184,7 @@ private func next(_ stream: AsyncStream<SourceUpdate>, _ count: Int) async -> [S
         driver.state.withLock { $0.playback = [.failure(.permissionDenied), playing(3)]; $0.track = .success(song) }
         let source = makeSource(driver)
         _ = await source.poll()
-        #expect(await source.poll() == 1)
+        #expect(await source.poll() == 0.25)   // izin geldi, parça ilk kez okundu
         #expect(await source.health == .ok)
     }
 
@@ -227,7 +229,7 @@ private func next(_ stream: AsyncStream<SourceUpdate>, _ count: Int) async -> [S
         // Başarılı okuma her şeyi sıfırlar.
         now.advance(21)
         driver.state.withLock { $0.playback = [playing(9)]; $0.track = .success(song) }
-        #expect(await source.poll() == 1)
+        #expect(await source.poll() == 0.25)
         #expect(await source.health == .ok)
         driver.state.withLock { $0.playback = [.failure(.timedOut)] }
         _ = await source.poll(); _ = await source.poll()

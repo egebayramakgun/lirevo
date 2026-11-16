@@ -1,0 +1,60 @@
+{
+  "artworkArrivals" : [
+    "ham veri 661 KB",
+    "ham veri 941 KB",
+    "ham veri 744 KB",
+    "ham veri 332 KB"
+  ],
+  "corrections" : {
+    "count" : 38,
+    "max" : 0.17224243163045205,
+    "mean" : 0.009948689290130252,
+    "median" : 0.0009503138961788338,
+    "min" : 0,
+    "p95" : 0.03587597152709954
+  },
+  "environment" : {
+    "date" : "2026-11-16T23:38:27Z",
+    "macOS" : "Version 27.2.1 (Build 26B131)",
+    "model" : "MacBookPro18,1",
+    "osBuild" : "26B131"
+  },
+  "finalHealth" : "ok",
+  "healthChanges" : [
+
+  ],
+  "notificationToNewTrack" : {
+    "count" : 3,
+    "max" : 0.2774450833333333,
+    "mean" : 0.15406643055555555,
+    "median" : 0.09851008333333332,
+    "min" : 0.08624412499999999,
+    "p95" : 0.2774450833333333
+  },
+  "player" : "music",
+  "probe" : "M2-NowPlaying",
+  "seeks" : 4,
+  "skipCommandErrors" : [
+
+  ],
+  "skipToNewTrack" : {
+    "count" : 3,
+    "max" : 0.5215160833333333,
+    "mean" : 0.4142120277777777,
+    "median" : 0.36283791666666665,
+    "min" : 0.3582820833333333,
+    "p95" : 0.5215160833333333
+  },
+  "skipToNotification" : {
+    "count" : 3,
+    "max" : 0.27203974999999997,
+    "mean" : 0.26014679166666665,
+    "median" : 0.26432825,
+    "min" : 0.24407237499999998,
+    "p95" : 0.27203974999999997
+  },
+  "snapshots" : 46,
+  "trackChanges" : 4,
+  "unavailable" : 0,
+  "updates" : 46
+}
