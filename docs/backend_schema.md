@@ -251,6 +251,9 @@ enum ArtworkRef: Hashable, Sendable { case url(URL), data(Data) }
 
 enum PlaybackState: Sendable { case playing, paused, stopped }
 
+// Bir kaynağın tam durumu; kaynaklar bunu `SourceUpdate.snapshot` ile bildirir (NowPlaying/NowPlayingSource.swift).
+struct PlayerSnapshot: Sendable { let track: Track?; let sample: PlaybackSample }
+
 struct PlaybackSample: Sendable {
     let position: TimeInterval
     let machTime: UInt64
@@ -308,7 +311,7 @@ struct AnalysisFrame: Sendable {
 
 ## 6. Olay kataloğu (EventBus)
 
-Her olay ayrı bir `BusEvent` tipidir ve yayınlayan servisin modülünde tanımlanır (`trd.md` §3.1). Aşağıdaki adlar o tiplerin adlarıdır (`trackChanged` → `TrackChanged`). Şu an tanımlı olan: `Core.HealthChanged`.
+Her olay ayrı bir `BusEvent` tipidir ve yayınlayan servisin modülünde tanımlanır (`trd.md` §3.1). Aşağıdaki adlar o tiplerin adlarıdır (`trackChanged` → `TrackChanged`). Şu an tanımlı olanlar: `Core.HealthChanged`, `NowPlaying.PlaybackChanged`, `NowPlaying.TrackChanged`.
 
 | Olay | Yayınlayan | Yük | Tüketenler |
 |---|---|---|---|

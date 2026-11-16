@@ -105,6 +105,12 @@ Sistem Durumu paneli bunları listeler. `unavailable` bir alt sistem, sahne moto
 - Apple Event yoklaması ana iş parçacığını asla bekletmez ve ana iş parçacığı da script kuyruğunu `sync` ile beklemez (S4'te kilitlenme). Menü çubuğu uygulaması penceresizken App Nap zamanlayıcıları kısar; çalma sırasında `ProcessInfo.beginActivity(.userInitiated)` tutulur (`docs/spikes/S4.md`).
 - İzin durumu `AEDeterminePermissionToAutomateTarget` ile: arka plan kontrolleri `askUserIfNeeded: false` (istem açmaz). İstem yalnız kullanıcı eylemiyle (onboarding / Sistem Durumu "İzin ver") `true` ile açılır; bu çağrı istem açık kaldığı sürece bloklar (ölçülen 19,7 sn), bu yüzden zaman aşımı sayacının dışındadır.
 
+**Kaynak protokolü** (`NowPlaying/NowPlayingSource.swift`)
+- `NowPlayingSource: HealthReporting`: `start()`, `stop()`, `updates() -> AsyncStream<SourceUpdate>` (`.snapshot(PlayerSnapshot)` / `.unavailable`; yeni abone son durumu hemen alır), `refresh()`, `send(PlaybackCommand)`.
+- Kaynaklar EventBus'a doğrudan yayın yapmaz; `PlaybackChanged` / `TrackChanged` olaylarını `SourceArbiter` aktif kaynaktan üretir.
+- `Track.id` = `Core.TrackIdentity.trackID` (normalizasyon kuralları §4.2). "Aynı kayıt" karşılaştırması: aynı oynatıcıda oynatıcı kimliği, aksi halde kimlik + süre ±2 sn.
+- `MockSource`: sanal zamanlı senaryo (`MockTimeline`); testlerde `advance(to:)` ile deterministik, demoda `run()` ile gerçek zamanlı. Zaman tabanı `Core.HostTime` (mach).
+
 **PlaybackClock**
 - Pozisyon örneği: `(position, machTime)`. Tahmin: `pos = sample.pos + (now - sample.machTime) * rate`.
 - Çalarken 1 sn'de bir, olay geldiğinde anında yeniden örnekle.
