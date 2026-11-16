@@ -1,0 +1,34 @@
+{
+  "corrections" : {
+    "count" : 19,
+    "max" : 0.00842265608724091,
+    "mean" : 0.0023606557938424693,
+    "median" : 0.001466794637043023,
+    "min" : 0.00012142301432049862,
+    "p95" : 0.006431842773437779
+  },
+  "environment" : {
+    "date" : "2026-11-16T23:09:29Z",
+    "macOS" : "Version 27.2.1 (Build 26B131)",
+    "model" : "MacBookPro18,1",
+    "osBuild" : "26B131"
+  },
+  "finalHealth" : "ok",
+  "healthChanges" : [
+    "unavailable (automationDenied)",
+    "ok"
+  ],
+  "player" : "spotify",
+  "probe" : "M2-NowPlaying",
+  "seeks" : 0,
+  "skipCommandErrors" : [
+
+  ],
+  "skipToNewTrack" : {
+    "count" : 0
+  },
+  "snapshots" : 21,
+  "trackChanges" : 1,
+  "unavailable" : 1,
+  "updates" : 22
+}
