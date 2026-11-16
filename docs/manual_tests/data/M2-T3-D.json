@@ -1,0 +1,37 @@
+{
+  "artworkArrivals" : [
+    "ham veri 661 KB"
+  ],
+  "corrections" : {
+    "count" : 16,
+    "max" : 0.08917995947265922,
+    "mean" : 0.007103614674885961,
+    "median" : 0.0015502903645767674,
+    "min" : 0,
+    "p95" : 0.004581384440101033
+  },
+  "environment" : {
+    "date" : "2026-11-16T23:33:01Z",
+    "macOS" : "Version 27.2.1 (Build 26B131)",
+    "model" : "MacBookPro18,1",
+    "osBuild" : "26B131"
+  },
+  "finalHealth" : "ok",
+  "healthChanges" : [
+    "unavailable (automationDenied)",
+    "ok"
+  ],
+  "player" : "music",
+  "probe" : "M2-NowPlaying",
+  "seeks" : 1,
+  "skipCommandErrors" : [
+
+  ],
+  "skipToNewTrack" : {
+    "count" : 0
+  },
+  "snapshots" : 18,
+  "trackChanges" : 1,
+  "unavailable" : 1,
+  "updates" : 19
+}

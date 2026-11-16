@@ -7,7 +7,8 @@ import Foundation
 /// Apple Müzik uygulamasına AppleScript ve dağıtık bildirimle erişim (docs/trd.md §4.1).
 ///
 /// Ölçülen davranış (docs/spikes/S2.md): `com.apple.Music.playerInfo` bildirimi konum ve kalıcı kimlik
-/// taşımaz ve ms arayla yinelenir → yalnız "şimdi oku" tetikleyicisidir, 150 ms'de birleştirilir.
+/// taşımaz ve ms arayla yinelenir → yalnız "şimdi oku" tetikleyicisidir; ilki hemen, kopyalar 150 ms'lik
+/// pencere sonunda tek olay olarak iletilir.
 /// Süre saniye cinsindendir; kapak ham veridir, kapaksız parçada script hata verir.
 public struct MusicDriver: PlayerDriver {
     public static let bundleIdentifier = "com.apple.Music"

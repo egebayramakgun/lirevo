@@ -55,14 +55,24 @@ import Testing
         }
     }
 
-    @Test func coalescerMergesBurstsIntoOneAction() async throws {
+    @Test func coalescerFiresImmediatelyThenOnceForTheBurst() async throws {
         let count = OSAllocatedUnfairLock(initialState: 0)
         let coalescer = Coalescer(interval: 0.05) { count.withLock { $0 += 1 } }
+        coalescer.signal()
+        #expect(count.withLock { $0 } == 1)          // ilk sinyal gecikmesiz
         for _ in 0..<5 { coalescer.signal() }
+        #expect(count.withLock { $0 } == 1)          // kopyalar pencere içinde yutulur
         try await Task.sleep(for: .milliseconds(150))
-        #expect(count.withLock { $0 } == 1)
+        #expect(count.withLock { $0 } == 2)          // pencere sonunda bir kez daha
+    }
+
+    @Test func coalescerSingleSignalFiresOnce() async throws {
+        let count = OSAllocatedUnfairLock(initialState: 0)
+        let coalescer = Coalescer(interval: 0.05) { count.withLock { $0 += 1 } }
         coalescer.signal()
         try await Task.sleep(for: .milliseconds(150))
+        #expect(count.withLock { $0 } == 1)
+        coalescer.signal()                             // pencere kapandı: yine hemen
         #expect(count.withLock { $0 } == 2)
     }
 }

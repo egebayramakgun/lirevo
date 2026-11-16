@@ -164,11 +164,17 @@ struct ScriptValue: Sendable, Equatable {
     }
 }
 
-/// Art arda gelen sinyalleri tek eyleme indirir: ilk sinyalden `interval` sonra bir kez çalışır.
+/// Art arda gelen sinyalleri seyreltir: ilk sinyalde **hemen** çalışır (gecikme eklemez), ardından `interval`
+/// boyunca gelenleri yutar; o sırada sinyal geldiyse pencere sonunda bir kez daha çalışır (son durum kaçmaz).
 final class Coalescer: Sendable {
+    private struct State {
+        var windowOpen = false
+        var dirty = false
+    }
+
     private let interval: TimeInterval
     private let action: @Sendable () -> Void
-    private let pending = OSAllocatedUnfairLock(initialState: false)
+    private let state = OSAllocatedUnfairLock(initialState: State())
     private let queue = DispatchQueue(label: "nowplaying.coalescer")
 
     init(interval: TimeInterval, action: @escaping @Sendable () -> Void) {
@@ -177,15 +183,23 @@ final class Coalescer: Sendable {
     }
 
     func signal() {
-        let schedule = pending.withLock { isPending -> Bool in
-            if isPending { return false }
-            isPending = true
+        let fireNow = state.withLock { s -> Bool in
+            if s.windowOpen {
+                s.dirty = true
+                return false
+            }
+            s.windowOpen = true
             return true
         }
-        guard schedule else { return }
-        queue.asyncAfter(deadline: .now() + interval) { [pending, action] in
-            pending.withLock { $0 = false }
-            action()
+        guard fireNow else { return }
+        action()
+        queue.asyncAfter(deadline: .now() + interval) { [state, action] in
+            let trailing = state.withLock { s -> Bool in
+                let dirty = s.dirty
+                s = State()
+                return dirty
+            }
+            if trailing { action() }
         }
     }
 }
@@ -197,8 +211,8 @@ enum PlayerEventObserver {
         var workspace: [any NSObjectProtocol] = []
     }
 
-    /// - Parameter coalesce: Verilirse art arda gelen bildirimler bu süre içinde tek `.changed(nil)` olayına
-    ///   birleştirilir (Müzik aynı bildirimi ms arayla yineler, docs/spikes/S2.md); içerik kullanılmaz.
+    /// - Parameter coalesce: Verilirse bildirimler `.changed(nil)` olarak seyreltilir: ilki hemen, bu süre içinde
+    ///   gelen kopyalar pencere sonunda tek olay (Müzik aynı bildirimi ms arayla yineler, docs/spikes/S2.md).
     static func stream(
         bundleIdentifier: String, notification: Notification.Name, coalesce: TimeInterval? = nil,
         parse: @escaping @Sendable ([AnyHashable: Any]) -> PlayerSnapshot?

@@ -21,6 +21,8 @@ struct ProbeResult: Codable {
     var seeks: Int
     var corrections: Stats          // |sapma|, saniye
     var skipToNewTrack: Stats       // send(.next) → yeni parçalı ilk snapshot, saniye
+    var skipToNotification: Stats   // send(.next) → oynatıcının ilk bildirimi (oynatıcının kendi geçiş süresi)
+    var notificationToNewTrack: Stats   // oynatıcı bildirimi → yeni parçalı ilk snapshot (bizim algılama süremiz)
     var skipCommandErrors: [String]
     var artworkArrivals: [String]
     var finalHealth: String
@@ -47,6 +49,9 @@ actor Recorder {
     var updates = 0, snapshots = 0, unavailable = 0, trackChanges = 0, seeks = 0
     var corrections: [Double] = []
     var skipLatencies: [Double] = []
+    var skipToNotification: [Double] = []
+    var notificationToTrack: [Double] = []
+    var firstNotificationAfterSkip: UInt64?
     var skipErrors: [String] = []
     var artwork: [String] = []
     var lastArtworkWasNil = true
@@ -79,8 +84,16 @@ actor Recorder {
             if let pending = pendingSkip, id != nil, id != pending.fromTrack {
                 let latency = HostTime.seconds(from: pending.sentAt, to: HostTime.now())
                 skipLatencies.append(latency)
+                var detail = ""
+                if let notified = firstNotificationAfterSkip {
+                    let player = HostTime.seconds(from: pending.sentAt, to: notified)
+                    let ours = HostTime.seconds(from: notified, to: HostTime.now())
+                    skipToNotification.append(player)
+                    notificationToTrack.append(ours)
+                    detail = String(format: " (oynatıcı %.0f ms + algılama %.0f ms)", player * 1000, ours * 1000)
+                }
                 pendingSkip = nil
-                log(String(format: "  atlama → yeni parça: %.0f ms", latency * 1000))
+                log(String(format: "  atlama → yeni parça: %.0f ms%@", latency * 1000, detail))
             }
             switch result {
             case .trackChanged:
@@ -102,12 +115,22 @@ actor Recorder {
         }
     }
 
-    func beginSkip() { pendingSkip = (HostTime.now(), currentTrackID) }
+    func beginSkip() { pendingSkip = (HostTime.now(), currentTrackID); firstNotificationAfterSkip = nil }
+    func playerNotified(at time: UInt64) {
+        if pendingSkip != nil, firstNotificationAfterSkip == nil { firstNotificationAfterSkip = time }
+    }
     func skipFailed(_ error: any Error) { skipErrors.append("\(error)"); pendingSkip = nil }
     func healthChanged(_ text: String) { health.append(text); log("sağlık: \(text)") }
 }
 
 let recorder = Recorder()
+
+// Oynatıcının kendi bildirimi: geçiş süresini bizim algılama süremizden ayırmak için.
+let notificationName = Notification.Name(playerName == "music" ? "com.apple.Music.playerInfo" : "com.spotify.client.PlaybackStateChanged")
+let notificationToken = DistributedNotificationCenter.default().addObserver(forName: notificationName, object: nil, queue: nil) { _ in
+    let time = HostTime.now()
+    Task { await recorder.playerNotified(at: time) }
+}
 
 Task {
     let healthEvents = bus.subscribe(to: HealthChanged.self)
@@ -133,12 +156,16 @@ Task {
     let result = await ProbeResult(
         player: playerName, updates: recorder.updates, snapshots: recorder.snapshots, unavailable: recorder.unavailable,
         trackChanges: recorder.trackChanges, seeks: recorder.seeks, corrections: Stats(recorder.corrections),
-        skipToNewTrack: Stats(recorder.skipLatencies), skipCommandErrors: recorder.skipErrors, artworkArrivals: recorder.artwork,
+        skipToNewTrack: Stats(recorder.skipLatencies), skipToNotification: Stats(recorder.skipToNotification),
+        notificationToNewTrack: Stats(recorder.notificationToTrack), skipCommandErrors: recorder.skipErrors, artworkArrivals: recorder.artwork,
         finalHealth: "\(health.label)\(health.reason.map { " (\($0))" } ?? "")", healthChanges: recorder.health)
     await source.stop()
     Report.write(result, to: arguments.string("--out"))
     log("düzeltmeler: \(result.corrections.describeMilliseconds())")
     log("atlama → yeni parça: \(result.skipToNewTrack.describeMilliseconds())")
+    log("  oynatıcının bildirimi: \(result.skipToNotification.describeMilliseconds())")
+    log("  bildirim → yeni parça (algılama): \(result.notificationToNewTrack.describeMilliseconds())")
+    _ = notificationToken
     exit(0)
 }
 
