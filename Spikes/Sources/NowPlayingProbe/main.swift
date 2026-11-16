@@ -3,7 +3,7 @@
 // M2 elle doğrulama sondası: uygulamanın kendi NowPlaying kaynaklarını (LirevoKit) gerçek oynatıcıyla
 // çalıştırır, güncellemeleri yazdırır ve parça değişim süresini ölçer (M2-T2/T3 kabul ölçütü ≤ 300 ms).
 //
-// Kullanım: NowPlayingProbe.app --args [--player spotify] [--duration 60] [--skip-test 3] [--out dosya.json]
+// Kullanım: NowPlayingProbe.app --args [--player spotify|music] [--duration 60] [--skip-test 3] [--no-network] [--out dosya.json]
 
 import AppKit
 import Core
@@ -22,6 +22,7 @@ struct ProbeResult: Codable {
     var corrections: Stats          // |sapma|, saniye
     var skipToNewTrack: Stats       // send(.next) → yeni parçalı ilk snapshot, saniye
     var skipCommandErrors: [String]
+    var artworkArrivals: [String]
     var finalHealth: String
     var healthChanges: [String]
 }
@@ -32,11 +33,14 @@ let skips = arguments.int("--skip-test", default: 0)
 let playerName = arguments.string("--player") ?? "spotify"
 
 let bus = EventBus()
-guard playerName == "spotify" else {
-    log("!! Şimdilik yalnız --player spotify destekleniyor")
+let source: PolledPlayerSource
+switch playerName {
+case "spotify": source = .spotify(eventBus: bus)
+case "music": source = .music(eventBus: bus, userAgent: arguments.flag("--no-network") ? nil : "lirevo-spikes/0.1 (+https://github.com/egebayramakgun/lirevo)")
+default:
+    log("!! --player spotify | music")
     exit(2)
 }
-let source = PolledPlayerSource.spotify(eventBus: bus)
 let clock = PlaybackClock(eventBus: bus)
 
 actor Recorder {
@@ -44,6 +48,8 @@ actor Recorder {
     var corrections: [Double] = []
     var skipLatencies: [Double] = []
     var skipErrors: [String] = []
+    var artwork: [String] = []
+    var lastArtworkWasNil = true
     var health: [String] = []
     var currentTrackID: String?
     var pendingSkip: (sentAt: UInt64, fromTrack: String?)?
@@ -60,6 +66,16 @@ actor Recorder {
             snapshots += 1
             let result = clock.ingest(snapshot)
             let id = snapshot.track?.sourceTrackID
+            // Kapak: parça değişiminde ya da sonradan (arka planda çözülünce) gelebilir.
+            if let art = snapshot.track?.artwork, lastArtworkWasNil || id != currentTrackID {
+                let text = switch art {
+                case let .data(data): "ham veri \(data.count / 1024) KB"
+                case let .url(url): "URL \(url.host ?? "?")"
+                }
+                artwork.append(text)
+                log("  kapak: \(text)")
+            }
+            lastArtworkWasNil = snapshot.track?.artwork == nil
             if let pending = pendingSkip, id != nil, id != pending.fromTrack {
                 let latency = HostTime.seconds(from: pending.sentAt, to: HostTime.now())
                 skipLatencies.append(latency)
@@ -117,7 +133,7 @@ Task {
     let result = await ProbeResult(
         player: playerName, updates: recorder.updates, snapshots: recorder.snapshots, unavailable: recorder.unavailable,
         trackChanges: recorder.trackChanges, seeks: recorder.seeks, corrections: Stats(recorder.corrections),
-        skipToNewTrack: Stats(recorder.skipLatencies), skipCommandErrors: recorder.skipErrors,
+        skipToNewTrack: Stats(recorder.skipLatencies), skipCommandErrors: recorder.skipErrors, artworkArrivals: recorder.artwork,
         finalHealth: "\(health.label)\(health.reason.map { " (\($0))" } ?? "")", healthChanges: recorder.health)
     await source.stop()
     Report.write(result, to: arguments.string("--out"))

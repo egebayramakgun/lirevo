@@ -383,6 +383,8 @@ lines:
 GET https://itunes.apple.com/search?term={artist}+{title}&entity=song&limit=5
 ```
 Kullanılan alan: `artworkUrl100` (URL'deki `100x100` → `600x600` ile büyütülür). Yalnızca Müzik kapak verisi boş geldiğinde.
+- `term` = ilk sanatçı + eklerinden arındırılmış başlık; isteğe bağlı `country` = kullanıcının bölge kodu (sonuç yoksa `country`'siz yeniden denenir; bazı mağazalar boş döner, `docs/spikes/S3.md`).
+- Eşleşme: `trackName`/`artistName` normalize eşit ve `trackTimeMillis` ±3 sn. Eşleşme yoksa kapak gösterilmez. Zaman aşımı 4 sn; `User-Agent` = `AppInfo.userAgent`.
 
 ### 7.3 Ek söz sağlayıcıları
 Depoda ticari veya anahtarlı söz sağlayıcı yoktur. `LyricsProvider` protokolü genişletmeye açıktır; eklenecek bir sağlayıcı yalnız bu protokolü uygular ve ToS'a aykırı uç nokta kullanmaz.

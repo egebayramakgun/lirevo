@@ -49,6 +49,7 @@ public actor PolledPlayerSource: NowPlayingSource {
     private var backoffLevel = 0
     private var backoffUntil: UInt64 = 0
 
+    private var artworkTask: Task<Void, Never>?
     private var loopTask: Task<Void, Never>?
     private var eventTask: Task<Void, Never>?
     private var wakeContinuation: CheckedContinuation<Void, Never>?
@@ -92,6 +93,7 @@ public actor PolledPlayerSource: NowPlayingSource {
     public func stop() async {
         loopTask?.cancel()
         eventTask?.cancel()
+        artworkTask?.cancel()
         loopTask = nil
         eventTask = nil
         wake()
@@ -131,7 +133,7 @@ public actor PolledPlayerSource: NowPlayingSource {
         guard driver.isRunning() else {
             // Oynatıcı kapalı: hata değil, script yok.
             hasAccess = false
-            cachedTrack = nil
+            setCachedTrack(nil)
             resetFailures()
             if case .unavailable = currentHealth {} else { setHealth(.ok) }
             emit(.unavailable)
@@ -143,9 +145,9 @@ public actor PolledPlayerSource: NowPlayingSource {
         do {
             let playback = try await driver.readPlayback()
             if playback.sourceTrackID == nil || playback.state == .stopped {
-                cachedTrack = nil
+                setCachedTrack(nil)
             } else if cachedTrack?.sourceTrackID != playback.sourceTrackID {
-                cachedTrack = try await driver.readTrack()
+                setCachedTrack(try await driver.readTrack())
             }
             hasAccess = true
             resetFailures()
@@ -160,7 +162,7 @@ public actor PolledPlayerSource: NowPlayingSource {
             return nil
         } catch NowPlayingError.playerNotRunning {
             hasAccess = false
-            cachedTrack = nil
+            setCachedTrack(nil)
             emit(.unavailable)
             return nil
         } catch {
@@ -188,10 +190,35 @@ public actor PolledPlayerSource: NowPlayingSource {
 
     private func denyAccess() {
         hasAccess = false
-        cachedTrack = nil
+        setCachedTrack(nil)
         resetFailures()
         setHealth(.unavailable(reason: HealthReason.automationDenied))
         emit(.unavailable)
+    }
+
+    // MARK: Kapak
+
+    /// Önbellekteki parçayı değiştirir; kapaksızsa arka planda kapak çözümü başlatır.
+    private func setCachedTrack(_ track: Track?) {
+        artworkTask?.cancel()
+        artworkTask = nil
+        cachedTrack = track
+        guard let track, track.artwork == nil else { return }
+        artworkTask = Task { [weak self, driver] in
+            let artwork = await driver.resolveArtwork(for: track)
+            guard !Task.isCancelled, let artwork else { return }
+            await self?.artworkResolved(artwork, for: track)
+        }
+    }
+
+    private func artworkResolved(_ artwork: ArtworkRef, for track: Track) {
+        guard let cached = cachedTrack, cached.artwork == nil, cached.isSameRecording(as: track) else { return }
+        let updated = cached.withArtwork(artwork)
+        cachedTrack = updated
+        // Aynı örnekle, kapaklı parçayı yeniden yayınla (saat için değişiklik yok).
+        if case let .snapshot(snapshot) = last, snapshot.track != nil {
+            emit(.snapshot(PlayerSnapshot(track: updated, sample: snapshot.sample)))
+        }
     }
 
     // MARK: Olaylar
@@ -207,7 +234,7 @@ public actor PolledPlayerSource: NowPlayingSource {
                     // Bildirimde kapak yok; önbellekteki parçayı (kapaklı) koru.
                     merged = PlayerSnapshot(track: cached, sample: snapshot.sample)
                 } else if snapshot.track != nil {
-                    cachedTrack = nil   // yeni parça: tam bilgi teyit okumasında alınır
+                    setCachedTrack(nil)   // yeni parça: tam bilgi teyit okumasında alınır
                 }
                 emit(.snapshot(merged))
             }
@@ -216,7 +243,7 @@ public actor PolledPlayerSource: NowPlayingSource {
             wake()
         case .terminated:
             hasAccess = false
-            cachedTrack = nil
+            setCachedTrack(nil)
             resetFailures()
             if case .unavailable = currentHealth {} else { setHealth(.ok) }
             emit(.unavailable)

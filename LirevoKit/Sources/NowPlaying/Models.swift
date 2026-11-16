@@ -48,6 +48,11 @@ public struct Track: Hashable, Sendable {
         self.artwork = artwork
     }
 
+    /// Aynı parçanın kapağı değiştirilmiş kopyası (kimlik korunur).
+    public func withArtwork(_ artwork: ArtworkRef?) -> Track {
+        Track(source: source, sourceTrackID: sourceTrackID, title: title, artist: artist, album: album, duration: duration, artwork: artwork)
+    }
+
     /// Aynı kayıt mı? Oynatıcının kendi kimliği varsa ona, yoksa normalize kimlik + süreye (±2 sn) bakılır.
     public func isSameRecording(as other: Track) -> Bool {
         if source == other.source, let a = sourceTrackID, let b = other.sourceTrackID { return a == b }

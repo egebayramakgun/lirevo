@@ -3,6 +3,7 @@
 import AppKit
 import Core
 import Foundation
+import os
 
 /// Spotify masaüstü uygulamasına AppleScript ve dağıtık bildirimle erişim (docs/trd.md §4.1).
 ///
@@ -163,6 +164,32 @@ struct ScriptValue: Sendable, Equatable {
     }
 }
 
+/// Art arda gelen sinyalleri tek eyleme indirir: ilk sinyalden `interval` sonra bir kez çalışır.
+final class Coalescer: Sendable {
+    private let interval: TimeInterval
+    private let action: @Sendable () -> Void
+    private let pending = OSAllocatedUnfairLock(initialState: false)
+    private let queue = DispatchQueue(label: "nowplaying.coalescer")
+
+    init(interval: TimeInterval, action: @escaping @Sendable () -> Void) {
+        self.interval = interval
+        self.action = action
+    }
+
+    func signal() {
+        let schedule = pending.withLock { isPending -> Bool in
+            if isPending { return false }
+            isPending = true
+            return true
+        }
+        guard schedule else { return }
+        queue.asyncAfter(deadline: .now() + interval) { [pending, action] in
+            pending.withLock { $0 = false }
+            action()
+        }
+    }
+}
+
 /// Oynatıcının dağıtık bildirimini ve açılma/kapanma olaylarını tek akışta toplar.
 enum PlayerEventObserver {
     private final class Tokens: @unchecked Sendable {
@@ -170,16 +197,23 @@ enum PlayerEventObserver {
         var workspace: [any NSObjectProtocol] = []
     }
 
+    /// - Parameter coalesce: Verilirse art arda gelen bildirimler bu süre içinde tek `.changed(nil)` olayına
+    ///   birleştirilir (Müzik aynı bildirimi ms arayla yineler, docs/spikes/S2.md); içerik kullanılmaz.
     static func stream(
-        bundleIdentifier: String, notification: Notification.Name,
+        bundleIdentifier: String, notification: Notification.Name, coalesce: TimeInterval? = nil,
         parse: @escaping @Sendable ([AnyHashable: Any]) -> PlayerSnapshot?
     ) -> AsyncStream<DriverEvent> {
         let (stream, continuation) = AsyncStream.makeStream(of: DriverEvent.self, bufferingPolicy: .bufferingNewest(16))
         let tokens = Tokens()
+        let coalescer = coalesce.map { Coalescer(interval: $0) { continuation.yield(.changed(nil)) } }
         tokens.distributed = DistributedNotificationCenter.default().addObserver(
             forName: notification, object: nil, queue: nil
         ) { note in
-            continuation.yield(.changed(parse(note.userInfo ?? [:])))
+            if let coalescer {
+                coalescer.signal()
+            } else {
+                continuation.yield(.changed(parse(note.userInfo ?? [:])))
+            }
         }
         let workspace = NSWorkspace.shared.notificationCenter
         func observe(_ name: Notification.Name, _ event: DriverEvent) {

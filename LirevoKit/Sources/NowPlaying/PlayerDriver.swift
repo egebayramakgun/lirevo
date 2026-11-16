@@ -36,9 +36,16 @@ public protocol PlayerDriver: Sendable {
     func isRunning() -> Bool
     /// Durum, konum ve parça kimliği. `NowPlayingError` fırlatır.
     func readPlayback() async throws -> DriverPlayback
-    /// Çalan parçanın tam bilgisi (kapak dahil); parça yoksa `nil`.
+    /// Çalan parçanın bilgisi; parça yoksa `nil`. Hızlı olmalıdır: kapak ucuzsa (ör. URL) burada,
+    /// pahalıysa `resolveArtwork` ile verilir.
     func readTrack() async throws -> Track?
+    /// `readTrack` kapaksız döndüyse arka planda çağrılır (ham veri okuma, ağ araması). Bulunamazsa `nil`.
+    func resolveArtwork(for track: Track) async -> ArtworkRef?
     func perform(_ command: PlaybackCommand) async throws
     /// Oynatıcı bildirimleri ve açılma/kapanma olayları. Akış sonlandığında gözlemciler kaldırılır.
     func events() -> AsyncStream<DriverEvent>
+}
+
+extension PlayerDriver {
+    public func resolveArtwork(for track: Track) async -> ArtworkRef? { nil }
 }

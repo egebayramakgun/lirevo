@@ -16,6 +16,8 @@ private final class FakeDriver: PlayerDriver, @unchecked Sendable {
         var playbackReads = 0
         var trackReads = 0
         var commands: [PlaybackCommand] = []
+        var artwork: ArtworkRef?
+        var artworkRequests = 0
         var continuation: AsyncStream<DriverEvent>.Continuation?
     }
 
@@ -43,6 +45,13 @@ private final class FakeDriver: PlayerDriver, @unchecked Sendable {
         try state.withLock { s in
             s.commands.append(command)
             if let error = s.commandError { throw error }
+        }
+    }
+
+    func resolveArtwork(for track: Track) async -> ArtworkRef? {
+        state.withLock { s in
+            s.artworkRequests += 1
+            return s.artwork
         }
     }
 
@@ -250,6 +259,34 @@ private func next(_ stream: AsyncStream<SourceUpdate>, _ count: Int) async -> [S
         driver.state.withLock { $0.commandError = .permissionDenied }
         await #expect(throws: NowPlayingError.permissionDenied) { try await source.send(.pause) }
         #expect(await source.health == .unavailable(reason: "automationDenied"))
+    }
+
+    @Test func artworkIsResolvedInBackgroundAndReemitted() async {
+        let driver = FakeDriver()
+        let bare = Track(source: .music, sourceTrackID: "ID1", title: "A", artist: "X", duration: 200)
+        let cover = ArtworkRef.data(Data([0xFF, 0xD8, 0xFF, 0xE0]))
+        driver.state.withLock { $0.playback = [playing(4, id: "ID1")]; $0.track = .success(bare); $0.artwork = cover }
+        let source = makeSource(driver)
+        let stream = await source.updates()
+        _ = await source.poll()
+
+        let updates = await next(stream, 2)
+        // Önce kapaksız parça hemen yayınlanır, kapak gelince aynı örnekle yeniden yayınlanır.
+        #expect(updates[0] == .snapshot(PlayerSnapshot(track: bare, sample: PlaybackSample(position: 4, machTime: 100, state: .playing))))
+        #expect(updates[1] == .snapshot(PlayerSnapshot(track: bare.withArtwork(cover), sample: PlaybackSample(position: 4, machTime: 100, state: .playing))))
+
+        // Sonraki okumalar kapaklı parçayı korur ve yeniden kapak istemez.
+        _ = await source.poll()
+        #expect(driver.state.withLock { $0.artworkRequests } == 1)
+    }
+
+    @Test func artworkIsNotRequestedWhenTrackAlreadyHasOne() async {
+        let driver = FakeDriver()
+        driver.state.withLock { $0.playback = [playing(1)]; $0.track = .success(song) }
+        let source = makeSource(driver)
+        _ = await source.poll()
+        try? await Task.sleep(for: .milliseconds(30))
+        #expect(driver.state.withLock { $0.artworkRequests } == 0)
     }
 
     @Test func runningLoopPollsAndReactsToNotifications() async {
