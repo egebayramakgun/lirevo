@@ -102,6 +102,7 @@ Sistem Durumu paneli bunları listeler. `unavailable` bir alt sistem, sahne moto
 - `SpotifySource`: `DistributedNotificationCenter` → `com.spotify.client.PlaybackStateChanged`. Bildirim `Playback Position`, `Track ID`, `Duration` (ms) taşır; doğrudan konum örneği olarak kullanılır, ardından teyit snapshot'ı alınır. Seek bildirim üretmez, yoklamayla yakalanır. Kapak `artwork url of current track` (`i.scdn.co` HTTPS URL'si).
 - `MusicSource`: `com.apple.Music.playerInfo` bildirimi konum ve kalıcı kimlik taşımaz; yalnız tetikleyicidir → anında snapshot. Kopya bildirimler (ms arayla) 150 ms'lik birleştirmeyle tek olaya indirilir. Kapak `raw data of artwork 1 of current track`; kapaksız parçada script hata verir → iTunes Search API yedeği.
 - Okuma yolu **NSAppleScript**: derlenmiş script nesneleri yeniden kullanılır, tek çağrıda `{player position, player state, kimlik}` okunur (ölçülen ~30 ms). ScriptingBridge kullanılmaz: izin reddinde hata vermeden boş değer döndürüyor. Çağrılar **ayrı bir seri kuyrukta**, 750 ms zaman aşımıyla. Uygulama kapalıysa asla script gönderilmez (önce `NSRunningApplication` kontrolü; aksi halde script oynatıcıyı açar).
+- Apple Event yoklaması ana iş parçacığını asla bekletmez ve ana iş parçacığı da script kuyruğunu `sync` ile beklemez (S4'te kilitlenme). Menü çubuğu uygulaması penceresizken App Nap zamanlayıcıları kısar; çalma sırasında `ProcessInfo.beginActivity(.userInitiated)` tutulur (`docs/spikes/S4.md`).
 - İzin durumu `AEDeterminePermissionToAutomateTarget` ile: arka plan kontrolleri `askUserIfNeeded: false` (istem açmaz). İstem yalnız kullanıcı eylemiyle (onboarding / Sistem Durumu "İzin ver") `true` ile açılır; bu çağrı istem açık kaldığı sürece bloklar (ölçülen 19,7 sn), bu yüzden zaman aşımı sayacının dışındadır.
 
 **PlaybackClock**
@@ -166,6 +167,7 @@ Ticari sağlayıcı uygulanmaz. `LyricsProvider` protokolü, ileride eklenecek s
 
 ### 4.4 Analysis (ses)
 - `AudioTap` (ölçümler: `docs/spikes/S1.md`): `CATapDescription(stereoGlobalTapButExcludeProcesses: [])` + özel aggregate device (tap + varsayılan çıkış ana alt aygıt) + `AudioDeviceCreateIOProcIDWithBlock` (kuyruk `nil`). Format 48 kHz stereo float interleaved, 512 kare/geri çağırma; stereo → mono. Açma ~30 ms. Yalnızca bir sunum hedefi görünürken ve müzik çalarken açık; aksi halde tap yok edilir.
+- Hiçbir süreç ses çıkarmıyorken tap geri çağırma üretmez (0 örnek); bu "izin yok" sessizliğinden (sıfır değerli örnekler) farklıdır ve hata sayılmaz.
 - Varsayılan çıkış aygıtı değişiminde (`kAudioHardwarePropertyDefaultOutputDevice` dinleyicisi) aggregate yeniden kurulur.
 - İzin reddi hata kodu üretmez; tap tam sıfır örnek verir. Oynatıcı `playing` iken 3 sn dijital sessizlik → `systemAudio` `degraded` ("ses alınamıyor, izin kapalı olabilir") ve SyntheticPulse; ses gelince otomatik `ok`.
 - `FFTAnalyzer`: 2048 örnek, hop 512, Hann pencere, vDSP. Çıktı: 32 log-ölçekli bant, RMS, spektral akı.

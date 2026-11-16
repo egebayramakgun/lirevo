@@ -232,12 +232,13 @@ final class Poller: @unchecked Sendable {
     var tracks: [String: TrackInfo] = [:]
     var errors: [Int: Int] = [:]
 
-    func poll() {
+    func poll(lock: NSLock) {
         guard !NSRunningApplication.runningApplications(withBundleIdentifier: "com.spotify.client").isEmpty else { return }
         var error: NSDictionary?
         let before = now()
         let result = script.executeAndReturnError(&error)
         let after = now()
+        lock.lock(); defer { lock.unlock() }
         if let error { errors[(error[NSAppleScript.errorNumber] as? Int) ?? 0, default: 0] += 1; return }
         guard result.numberOfItems == 7 else { return }
         let id = result.atIndex(3)?.stringValue ?? ""
@@ -270,58 +271,91 @@ struct Capture: Codable {
     var positions: [PositionSample]
 }
 
+/// Kayıt döngüsü. Hiçbir şey ana aktöre bağlı değildir: özellik çıkarımı ve AppleScript kendi seri
+/// kuyruklarında çalışır, paylaşılan veriler kilitle korunur, kaydetme kuyrukları beklemez
+/// (AppleScript çağrısı izin istemi açıkken dakikalarca bloklayabilir).
+final class Recorder: @unchecked Sendable {
+    let extractor = Extractor()
+    let poller = Poller()
+    let featureLock = NSLock()
+    let scriptLock = NSLock()
+    let audioQueue = DispatchQueue(label: "s4.features", qos: .userInteractive)
+    let scriptQueue = DispatchQueue(label: "s4.script")
+    let saveQueue = DispatchQueue(label: "s4.save", qos: .utility)
+    let outDir: URL
+    let duration: Double
+    let start = now()
+    var timers: [DispatchSourceTimer] = []
+
+    init(outDir: URL, duration: Double) {
+        self.outDir = outDir
+        self.duration = duration
+    }
+
+    func run() {
+        let feature = DispatchSource.makeTimerSource(queue: audioQueue)
+        feature.schedule(deadline: .now(), repeating: .milliseconds(20))
+        feature.setEventHandler { [self] in featureLock.withLock { extractor.poll() } }
+
+        // AppleScript kilit dışında çalışır; yalnız sonucun eklenmesi kilitlidir (Poller.poll içinde değil, burada).
+        let script = DispatchSource.makeTimerSource(queue: scriptQueue)
+        script.schedule(deadline: .now(), repeating: .milliseconds(200))
+        script.setEventHandler { [self] in poller.poll(lock: scriptLock) }
+
+        let save = DispatchSource.makeTimerSource(queue: saveQueue)
+        save.schedule(deadline: .now() + 15, repeating: 15)
+        save.setEventHandler { [self] in
+            self.save()
+            if now() - start >= duration {
+                log("Bitti.")
+                exit(0)
+            }
+        }
+        timers = [feature, script, save]
+        timers.forEach { $0.resume() }
+    }
+
+    func save() {
+        let (frames, lost) = featureLock.withLock { (extractor.frames, extractor.lost) }
+        let (samples, tracks, errors) = scriptLock.withLock { (poller.samples, poller.tracks, poller.errors) }
+        var data = Data(capacity: frames.count * 52)
+        for f in frames {
+            withUnsafeBytes(of: f.time) { data.append(contentsOf: $0) }
+            for v in [f.fluxVocal, f.fluxFull, f.rms] + f.bands { withUnsafeBytes(of: v) { data.append(contentsOf: $0) } }
+        }
+        try? data.write(to: outDir.appending(path: "features.bin"))
+        let capture = Capture(
+            frames: frames.count, lostBlocks: lost,
+            scriptErrors: Dictionary(uniqueKeysWithValues: errors.map { ("\($0.key)", $0.value) }),
+            tracks: Array(tracks.values), positions: samples)
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        try? encoder.encode(capture).write(to: outDir.appending(path: "capture.json"))
+
+        // Teşhis: akış sürüyor mu, ses var mı, konum geliyor mu?
+        let recent = frames.suffix(1400)
+        let peak = recent.map(\.rms).max() ?? 0
+        let last = samples.last
+        log(String(format: "%4.0f sn: %d kare (tap %d örnek), son 15 sn en yüksek RMS %.4f%@, %d konum örneği, %d parça, durum: %@",
+                   now() - start, frames.count, Int(spike_u64_load(shared.written)), peak, peak == 0 ? " (SESSİZ: izin veya ses yok)" : "",
+                   samples.count, tracks.count,
+                   last.map { String(format: "%@ %.1f sn", $0.playing ? "çalıyor" : "duraklatıldı", $0.position) } ?? "konum yok"))
+    }
+}
+
 let arguments = Arguments()
 let duration = arguments.double("--duration", default: 2700)
 let outDir = URL(filePath: ((arguments.string("--out-dir") ?? "~/Desktop/S4") as NSString).expandingTildeInPath)
 try? FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
 
-let extractor = Extractor()
-let poller = Poller()
-let audioQueue = DispatchQueue(label: "s4.features", qos: .userInteractive)
-let scriptQueue = DispatchQueue(label: "s4.script")
-
-func save() {
-    let frames = audioQueue.sync { extractor.frames }
-    let lost = audioQueue.sync { extractor.lost }
-    let (samples, tracks, errors) = scriptQueue.sync { (poller.samples, poller.tracks, poller.errors) }
-    var data = Data(capacity: frames.count * 52)
-    for f in frames {
-        withUnsafeBytes(of: f.time) { data.append(contentsOf: $0) }
-        for v in [f.fluxVocal, f.fluxFull, f.rms] + f.bands { withUnsafeBytes(of: v) { data.append(contentsOf: $0) } }
-    }
-    try? data.write(to: outDir.appending(path: "features.bin"))
-    let capture = Capture(
-        frames: frames.count, lostBlocks: lost, scriptErrors: Dictionary(uniqueKeysWithValues: errors.map { ("\($0.key)", $0.value) }),
-        tracks: Array(tracks.values), positions: samples)
-    let encoder = JSONEncoder()
-    encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-    try? encoder.encode(capture).write(to: outDir.appending(path: "capture.json"))
-}
-
 guard startTap() else { exit(1) }
-log("Kayıt başladı: \(outDir.path(percentEncoded: false)), en fazla \(Int(duration)) sn. Spotify'da parçaları sırayla çal.")
-
-let featureTimer = DispatchSource.makeTimerSource(queue: audioQueue)
-featureTimer.schedule(deadline: .now(), repeating: .milliseconds(20))
-featureTimer.setEventHandler { extractor.poll() }
-featureTimer.resume()
-
-let scriptTimer = DispatchSource.makeTimerSource(queue: scriptQueue)
-scriptTimer.schedule(deadline: .now(), repeating: .milliseconds(200))
-scriptTimer.setEventHandler { poller.poll() }
-scriptTimer.resume()
-
-let start = now()
-var lastSave = start
-while now() - start < duration {
-    RunLoop.main.run(until: Date(timeIntervalSinceNow: 1))
-    if now() - lastSave > 15 {
-        save()
-        lastSave = now()
-        let n = audioQueue.sync { extractor.frames.count }
-        let t = scriptQueue.sync { poller.tracks.count }
-        log(String(format: "%.0f sn: %d özellik karesi, %d parça", now() - start, n, t))
-    }
-}
-save()
-log("Bitti.")
+log("Kayıt başladı: \(outDir.path(percentEncoded: false)), \(Int(duration)) sn sürecek. Spotify'da parçaları sırayla çal.")
+// App Nap'i engelle: penceresiz arka plan uygulamasında zamanlayıcılar ve Apple Event'ler birkaç saniye sonra kısılır.
+let activity = ProcessInfo.processInfo.beginActivity(
+    options: [.userInitiated, .latencyCritical, .idleSystemSleepDisabled], reason: "S4 ölçüm kaydı")
+let recorder = Recorder(outDir: outDir, duration: duration)
+recorder.run()
+let app = NSApplication.shared
+app.setActivationPolicy(.accessory)
+app.run()
+_ = activity

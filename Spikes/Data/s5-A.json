@@ -1,0 +1,97 @@
+{
+  "connection" : 1184087,
+  "environment" : {
+    "date" : "2026-11-16T22:01:02Z",
+    "macOS" : "Version 27.2.1 (Build 26B131)",
+    "model" : "MacBookPro18,1",
+    "osBuild" : "26B131"
+  },
+  "events" : [
+    {
+      "detail" : "bağlantı 1184087, alan 129",
+      "kind" : "alan oluşturuldu",
+      "t" : 0.04979266699956497
+    },
+    {
+      "detail" : "pencere 1557",
+      "kind" : "pencere alana taşındı",
+      "t" : 0.04993283400108339
+    },
+    {
+      "detail" : "pencerenin alanları [], sonuç KALDI",
+      "kind" : "öz-test",
+      "t" : 0.05004624999855878
+    },
+    {
+      "detail" : "seviye 400, kilit açılınca gizle: true, süre 240 sn",
+      "kind" : "başladı",
+      "t" : 0.05024474999663653
+    },
+    {
+      "detail" : "döngü 1",
+      "kind" : "kilitlendi",
+      "t" : 8.787986875002389
+    },
+    {
+      "detail" : "kilitli kare: 1359",
+      "kind" : "kilit açıldı",
+      "t" : 20.124214958996163
+    },
+    {
+      "detail" : "döngü 2",
+      "kind" : "kilitlendi",
+      "t" : 23.156537584000034
+    },
+    {
+      "detail" : "kilitli kare: 3411",
+      "kind" : "kilit açıldı",
+      "t" : 40.26200495899684
+    },
+    {
+      "detail" : "döngü 3",
+      "kind" : "kilitlendi",
+      "t" : 42.92200141699868
+    },
+    {
+      "detail" : "kilitli kare: 5475",
+      "kind" : "kilit açıldı",
+      "t" : 60.13276983399555
+    },
+    {
+      "detail" : "döngü 4",
+      "kind" : "kilitlendi",
+      "t" : 62.14925145899906
+    },
+    {
+      "detail" : "kilitli kare: 7610",
+      "kind" : "kilit açıldı",
+      "t" : 79.94194395899831
+    },
+    {
+      "detail" : "döngü 5",
+      "kind" : "kilitlendi",
+      "t" : 81.53977854199911
+    },
+    {
+      "detail" : "kilitli kare: 9686",
+      "kind" : "kilit açıldı",
+      "t" : 98.83901674999652
+    },
+    {
+      "kind" : "alan kaldırıldı",
+      "t" : 252.0191464590025
+    }
+  ],
+  "framesWhileLocked" : 9686,
+  "framesWhileUnlocked" : 1049,
+  "hideOnUnlock" : true,
+  "level" : 400,
+  "lockCycles" : 5,
+  "lockedSeconds" : 80.74426208301156,
+  "selfTestWindowInSpace" : false,
+  "spaceID" : 129,
+  "spike" : "M0-S5",
+  "symbolsMissing" : [
+
+  ]
+}
