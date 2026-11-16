@@ -10,8 +10,10 @@ import os
 /// - Çalarken `playing` aralığında (1 sn), aksi halde `idle` aralığında (5 sn) okur; bildirim veya
 ///   `refresh()` gelince hemen okur.
 /// - Oynatıcı çalışmıyorsa hiç script gönderilmez ve yoklama durur; açılınca yeniden başlar.
-/// - İzin reddinde (`-1743`) kaynak `unavailable` olur ve yoklama durur; bildirim veya `refresh()` ile
-///   yeniden denenir. İzin yokken bildirimdeki bilgiler kullanılmaz (kısmi mod yok).
+/// - Erişim doğrulanmadan önce izin durumu **istem açmadan** sorgulanır (`AutomationPermission`): izin
+///   sorulmamışsa (`automationRequired`) ya da reddedilmişse (`automationDenied`) script gönderilmez, kaynak
+///   `unavailable` olur ve durum `idle` aralığında yeniden kontrol edilir (izin verilince kendiliğinden toparlanır).
+///   İstem yalnız `requestAccess()` ile açılır. İzin yokken bildirimdeki bilgiler kullanılmaz (kısmi mod yok).
 /// - Üst üste `timeoutLimit` (3) zaman aşımı/hata → `degraded`, üstel geri çekilme (10 sn, 20 sn, …).
 public actor PolledPlayerSource: NowPlayingSource {
     public struct Timing: Sendable, Equatable {
@@ -30,6 +32,8 @@ public actor PolledPlayerSource: NowPlayingSource {
 
     public enum HealthReason {
         public static let automationDenied = "automationDenied"
+        /// İzin henüz sorulmadı; kullanıcı "İzin ver" demeden script gönderilmez.
+        public static let automationRequired = "automationRequired"
         public static let timeouts = "timeouts"
     }
 
@@ -142,6 +146,25 @@ public actor PolledPlayerSource: NowPlayingSource {
             emit(.unavailable)
             return nil
         }
+        if !hasAccess {
+            // Script göndermeden önce: istem açmayan izin kontrolü.
+            switch await driver.automationStatus() {
+            case .granted:
+                break
+            case let .unknown(code):
+                // Durum okunamadı (ör. sistem yanıt vermedi): script gönderilmez (istem açabilir); hata sayılır.
+                return registerFailure(NowPlayingError.scriptFailed(code: code))
+            case .denied:
+                denyAccess()
+                return timing.idle
+            case .notDetermined:
+                denyAccess(reason: HealthReason.automationRequired)
+                return timing.idle
+            case .targetNotRunning:
+                emit(.unavailable)
+                return nil
+            }
+        }
         let current = now()
         if current < backoffUntil { return HostTime.seconds(from: current, to: backoffUntil) }
 
@@ -165,7 +188,7 @@ public actor PolledPlayerSource: NowPlayingSource {
             return state == .playing ? timing.playing : timing.idle
         } catch NowPlayingError.permissionDenied {
             denyAccess()
-            return nil
+            return timing.idle
         } catch NowPlayingError.playerNotRunning {
             hasAccess = false
             setCachedTrack(nil)
@@ -194,12 +217,22 @@ public actor PolledPlayerSource: NowPlayingSource {
         backoffUntil = 0
     }
 
-    private func denyAccess() {
+    private func denyAccess(reason: String = HealthReason.automationDenied) {
         hasAccess = false
         setCachedTrack(nil)
         resetFailures()
-        setHealth(.unavailable(reason: HealthReason.automationDenied))
+        setHealth(.unavailable(reason: reason))
         emit(.unavailable)
+    }
+
+    /// Kullanıcı eylemi ("İzin ver"): gerekirse izin istemini açar ve sonucu döndürür. İstem açıkken bekler;
+    /// zaman aşımı ve hata sayaçlarına girmez. Oynatıcı çalışmıyorsa `targetNotRunning` döner (oynatıcı açılmaz).
+    @discardableResult
+    public func requestAccess() async -> AutomationStatus {
+        guard driver.isRunning() else { return .targetNotRunning }
+        let status = await driver.requestAutomationAccess()
+        wake()
+        return status
     }
 
     // MARK: Kapak

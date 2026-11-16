@@ -3,18 +3,19 @@
 import Core
 import SwiftUI
 
-/// Sistem Durumu penceresi (docs/app_flow.md §11). İskelet: durum listesi.
-/// Satır eylemleri ("İzni aç" vb.) ve "Teşhis paketini kopyala" (M8-T7) ilgili servislerle gelir.
+/// Sistem Durumu penceresi (docs/app_flow.md §11): durum listesi ve satır eylemleri.
+/// "Teşhis paketini kopyala" (M8-T7) ilgili görevle gelir.
 struct SystemStatusView: View {
     let model: SystemStatusModel
     let showsSampleNotice: Bool
+    var action: (HealthEntry) -> StatusRowAction? = { _ in nil }
 
     static let windowID = "systemStatus"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             List(model.entries) { entry in
-                SystemStatusRow(entry: entry)
+                SystemStatusRow(entry: entry, action: action(entry))
             }
             .listStyle(.inset)
             .accessibilityIdentifier("status.list")
@@ -40,8 +41,29 @@ struct SystemStatusView: View {
     }
 }
 
+/// Bir durum satırındaki kullanıcı eylemi.
+struct StatusRowAction {
+    enum Kind: String {
+        /// Sistem izin istemini aç.
+        case allow
+        /// Sistem Ayarları'nda ilgili gizlilik bölümünü aç.
+        case openSettings
+    }
+
+    let kind: Kind
+    let perform: () -> Void
+
+    var title: LocalizedStringResource {
+        switch kind {
+        case .allow: "Allow…"
+        case .openSettings: "Open Settings"
+        }
+    }
+}
+
 private struct SystemStatusRow: View {
     let entry: HealthEntry
+    let action: StatusRowAction?
 
     var body: some View {
         HStack(spacing: 10) {
@@ -53,9 +75,14 @@ private struct SystemStatusRow: View {
             Spacer()
             entry.state.title
                 .foregroundStyle(.secondary)
+            if let action {
+                Button(action: action.perform) { Text(action.title) }
+                    .controlSize(.small)
+                    .accessibilityIdentifier("status.action.\(entry.id.rawValue).\(action.kind.rawValue)")
+            }
         }
         .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("status.row.\(entry.id.rawValue)")
     }
 }

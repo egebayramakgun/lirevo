@@ -6,5 +6,8 @@
 <dict>
 	<key>AppWebsiteURL</key>
 	<string>$(APP_WEBSITE)</string>
+	<!-- Otomasyon (Apple Events) izin istemindeki açıklama; çevirisi Lirevo/InfoPlist.xcstrings. -->
+	<key>NSAppleEventsUsageDescription</key>
+	<string>This app reads the current song and its playback position from Spotify and Music, and sends play, pause and skip commands when you use its controls.</string>
 </dict>
 </plist>

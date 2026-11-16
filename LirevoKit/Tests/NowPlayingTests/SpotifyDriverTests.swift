@@ -78,6 +78,31 @@ private func list(_ items: [NSAppleEventDescriptor]) -> NSAppleEventDescriptor {
         #expect(SpotifyDriver.commandScript(.previous).contains("previous track"))
     }
 
+    @Test func mapsAutomationPermissionStatus() {
+        #expect(AutomationPermission.map(0) == .granted)
+        #expect(AutomationPermission.map(-1743) == .denied)
+        #expect(AutomationPermission.map(-1744) == .notDetermined)
+        #expect(AutomationPermission.map(-600) == .targetNotRunning)
+        #expect(AutomationPermission.map(-50) == .unknown(-50))
+        #expect(AutomationPermission.settingsURL.absoluteString == "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation")
+    }
+
+    @Test func permissionCheckForAppThatIsNotRunningMakesNoCall() async {
+        #expect(AutomationPermission.status(bundleIdentifier: "app.lirevo.tests.does-not-exist") == .targetNotRunning)
+        #expect(await AutomationPermission.check(bundleIdentifier: "app.lirevo.tests.does-not-exist") == .targetNotRunning)
+    }
+
+    @Test func detachedCheckTimesOutInsteadOfBlocking() async {
+        let started = Date()
+        let status = await AutomationPermission.runDetached(timeout: 0.1) {
+            Thread.sleep(forTimeInterval: 1)
+            return .granted
+        }
+        #expect(status == .unknown(-1712))
+        #expect(Date().timeIntervalSince(started) < 0.6)
+        #expect(await AutomationPermission.runDetached(timeout: 1) { .denied } == .denied)
+    }
+
     @Test func mapsAppleEventErrorCodes() {
         #expect(AppleScriptRunner.mapError(code: -1743) == .permissionDenied)
         #expect(AppleScriptRunner.mapError(code: -600) == .playerNotRunning)

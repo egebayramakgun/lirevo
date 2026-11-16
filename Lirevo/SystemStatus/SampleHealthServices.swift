@@ -23,16 +23,16 @@ actor SampleHealthService: HealthReporting {
 }
 
 enum SampleHealthServices {
-    /// docs/app_flow.md §11 tablosundaki alt sistemler, çeşitli durumlarda.
+    /// docs/app_flow.md §11 tablosundaki, henüz gerçek servisi olmayan alt sistemler, çeşitli durumlarda.
+    /// Spotify ve Müzik gerçek kaynaklarla gelir (M2).
     static func make(eventBus: EventBus?) -> [SampleHealthService] {
         [
-            SampleHealthService(id: .spotify, health: .ok, eventBus: eventBus),
-            SampleHealthService(id: .music, health: .unavailable(reason: "sample: app not running"), eventBus: eventBus),
             SampleHealthService(id: .systemAudio, health: .degraded(reason: "sample: synthetic pulse"), eventBus: eventBus),
             SampleHealthService(id: .lyrics, health: .ok, eventBus: eventBus),
             SampleHealthService(id: .lockScreen, health: .disabled, eventBus: eventBus),
             SampleHealthService(id: .power, health: .ok, eventBus: eventBus),
-            SampleHealthService(id: .updates, health: .ok, eventBus: eventBus),
+            // Uyarı şeridinin Debug'da ve arayüz testinde deterministik görünmesi için.
+            SampleHealthService(id: .updates, health: .unavailable(reason: "sample: offline"), eventBus: eventBus),
         ]
     }
 }

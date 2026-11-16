@@ -21,7 +21,8 @@ struct LirevoApp: App {
         Window(Text("System Status"), id: SystemStatusView.windowID) {
             SystemStatusView(
                 model: environment.systemStatus,
-                showsSampleNotice: environment.usesSampleServices
+                showsSampleNotice: environment.usesSampleServices,
+                action: { environment.statusAction(for: $0) }
             )
         }
         .windowResizability(.contentSize)

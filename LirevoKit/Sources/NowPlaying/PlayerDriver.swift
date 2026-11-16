@@ -34,6 +34,10 @@ public enum DriverEvent: Sendable, Equatable {
 public protocol PlayerDriver: Sendable {
     nonisolated var player: PlayerSource { get }
     func isRunning() -> Bool
+    /// Otomasyon izni durumu; **istem açmaz** ve çağıranı uzun süre bekletmez (zaman aşımında `.unknown`).
+    func automationStatus() async -> AutomationStatus
+    /// Kullanıcı eylemiyle: gerekirse izin istemini açar, yanıtı bekler (zaman aşımı yok).
+    func requestAutomationAccess() async -> AutomationStatus
     /// Durum, konum ve parça kimliği. `NowPlayingError` fırlatır.
     func readPlayback() async throws -> DriverPlayback
     /// Çalan parçanın bilgisi; parça yoksa `nil`. Hızlı olmalıdır: kapak ucuzsa (ör. URL) burada,
@@ -48,4 +52,6 @@ public protocol PlayerDriver: Sendable {
 
 extension PlayerDriver {
     public func resolveArtwork(for track: Track) async -> ArtworkRef? { nil }
+    public func automationStatus() async -> AutomationStatus { .granted }
+    public func requestAutomationAccess() async -> AutomationStatus { await automationStatus() }
 }

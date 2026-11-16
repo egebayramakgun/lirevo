@@ -45,7 +45,8 @@ flowchart TD
 ```
 
 **Otomasyon izni ayrıntısı**
-- macOS bu izni ilk Apple Event gönderiminde sorar. Onboarding'de "İzin ver" düğmesi, çalışan oynatıcı için `AEDeterminePermissionToAutomateTarget(askUserIfNeeded: true)` çağırır; arka plan kontrolleri istem açmaz. Oynatıcı kapalıysa: "Spotify veya Müzik'i aç, sonra tekrar dene" mesajı; uygulamayı biz açmayız.
+- macOS bu izni ilk Apple Event gönderiminde sorar. Uygulama, izin verilmeden hiç Apple Event göndermez; "İzin ver" düğmesi (onboarding ve Sistem Durumu) çalışan oynatıcı için `AEDeterminePermissionToAutomateTarget(askUserIfNeeded: true)` çağırır; arka plan kontrolleri istem açmaz.
+- İzin reddedildiyse sistem yeniden sormaz: düğme "Ayarları Aç" olur ve Sistem Ayarları > Gizlilik ve Güvenlik > Otomasyon'u açar. Kullanıcı izni orada açınca kaynak 5 sn içinde kendiliğinden toparlanır. Oynatıcı kapalıysa: "Spotify veya Müzik'i aç, sonra tekrar dene" mesajı; uygulamayı biz açmayız.
 - Her oynatıcı için ayrı izin istenir (Spotify, Müzik).
 
 **Sahne ve görünürlük adımı**
@@ -221,7 +222,7 @@ Sahne düzenleme kuralı: Bir sahne seçiliyken Işık/Sözler sekmesindeki değ
 
 | Alt sistem | Durum örnekleri | Kullanıcı aksiyonu |
 |---|---|---|
-| Spotify bağlantısı | Bağlı / İzin yok / Uygulama kapalı | İzni aç (Sistem Ayarları derin bağlantısı) |
+| Spotify bağlantısı | Çalışıyor (bağlı ya da oynatıcı kapalı) / Kullanılamıyor (izin sorulmadı veya reddedildi) / Kısıtlı (zaman aşımları) | İzin sorulmadıysa "İzin ver…" (sistem istemi); reddedildiyse "Ayarları Aç" (Otomasyon derin bağlantısı) |
 | Müzik bağlantısı | Aynı | Aynı |
 | Sistem sesi | Analiz ediliyor / İzin yok (yumuşak nabız) | İzni aç |
 | Söz kaynağı | Bu şarkı: LRCLIB, exact veya estimated / Bulunamadı | Dosya ekle |
@@ -254,7 +255,7 @@ flowchart TD
 
 | Hata | Etki | Davranış |
 |---|---|---|
-| Otomasyon izni yok | Parça bilgisi yok (izinsiz gelen Spotify bildirimleri de kullanılmaz; kısmi mod yok) | Sahne motoru boşta; ışık "Sabit idle" modda ses tap'e göre çalışabilir; menüde uyarı |
+| Otomasyon izni yok (sorulmadı veya reddedildi) | Parça bilgisi yok (izinsiz gelen Spotify bildirimleri de kullanılmaz; kısmi mod yok); script gönderilmez | Sahne motoru boşta; ışık "Sabit idle" modda ses tap'e göre çalışabilir; menüde uyarı |
 | Sistem sesi izni yok | Ritim yok | Hata kodu gelmez, tap sıfır örnek verir: çalarken 3 sn dijital sessizlik → `systemAudio` `degraded`, SyntheticPulse |
 | Söz bulunamadı | Söz katmanı yok | Işık + kart devam |
 | Kapak yok | Palet yok | Son palet veya sahnenin varsayılan renkleri |

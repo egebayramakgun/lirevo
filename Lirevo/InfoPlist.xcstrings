@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "en",
+  "version" : "1.0",
+  "strings" : {
+    "NSAppleEventsUsageDescription" : {
+      "comment" : "Otomasyon izin isteminde gösterilen açıklama. Ürün adı geçmez.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This app reads the current song and its playback position from Spotify and Music, and sends play, pause and skip commands when you use its controls."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu uygulama, çalan şarkıyı ve çalma konumunu Spotify ve Müzik'ten okur; oynatma düğmelerini kullandığında çal, duraklat ve atla komutlarını gönderir."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Hardened runtime yetkileri. Sandbox kapalıdır (docs/trd.md §2). -->
+<plist version="1.0">
+<dict>
+	<!-- Spotify ve Müzik'e Apple Event göndermek için (docs/trd.md §4.1). -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
+</dict>
+</plist>

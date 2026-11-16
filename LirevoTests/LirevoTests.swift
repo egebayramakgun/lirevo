@@ -3,6 +3,7 @@
 import AppKit
 import Core
 import Foundation
+import NowPlaying
 import Persistence
 import Testing
 @testable import Lirevo
@@ -73,8 +74,9 @@ import Testing
 
         await model.refresh()
 
-        #expect(model.entries.map(\.id) == [.spotify, .music, .systemAudio, .lyrics, .lockScreen, .power, .updates])
-        #expect(model.needsAttention)  // örnek Müzik servisi `unavailable`
+        // Spotify ve Müzik gerçek kaynaklarla gelir; örnekler yalnız henüz yazılmamış alt sistemler.
+        #expect(model.entries.map(\.id) == [.systemAudio, .lyrics, .lockScreen, .power, .updates])
+        #expect(model.needsAttention)  // örnek Güncellemeler servisi `unavailable`
     }
 
     @Test func modelUpdatesOnHealthChanged() async {
@@ -99,16 +101,58 @@ import Testing
         defer { try? FileManager.default.removeItem(at: root) }
         let storage = StorageLocations(appName: "Test", applicationSupportRoot: root, cachesRoot: root)
 
-        let environment = AppEnvironment(storage: storage, includeSampleServices: false)
+        // Gerçek oynatıcılara dokunmamak için sahte kaynaklar.
+        let spotify = MockSource(player: .spotify, timeline: MockTimeline([]))
+        let music = MockSource(player: .music, timeline: MockTimeline([]))
+        let environment = AppEnvironment(storage: storage, includeSampleServices: false, nowPlayingSources: [spotify, music])
 
         #expect(!environment.usesSampleServices)
         #expect(environment.database.isPersistent)
         let registered = await eventually {
-            environment.systemStatus.entries.map(\.id) == [.persistence]
+            environment.systemStatus.entries.map(\.id) == [.spotify, .music, .persistence]
         }
         #expect(registered)
         #expect(FileManager.default.fileExists(atPath: storage.databaseURL.path(percentEncoded: false)))
+        await environment.nowPlaying.stop()
         await environment.database.stopMaintenanceSchedule()
+    }
+
+    @Test func playerRowOffersPermissionActions() async throws {
+        let root = FileManager.default.temporaryDirectory.appending(path: "LirevoAppTests-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let storage = StorageLocations(appName: "Test", applicationSupportRoot: root, cachesRoot: root)
+        let environment = AppEnvironment(
+            storage: storage, includeSampleServices: false,
+            nowPlayingSources: [MockSource(player: .spotify, timeline: MockTimeline([]))])
+
+        func entry(_ id: SubsystemID, _ state: HealthState) -> HealthEntry { HealthEntry(id: id, state: state) }
+        let required = PolledPlayerSource.HealthReason.automationRequired
+        let denied = PolledPlayerSource.HealthReason.automationDenied
+        #expect(environment.statusAction(for: entry(.spotify, .unavailable(reason: required)))?.kind == .allow)
+        #expect(environment.statusAction(for: entry(.music, .unavailable(reason: denied)))?.kind == .openSettings)
+        // İzinle ilgisi olmayan durumlarda ve oynatıcı olmayan satırlarda düğme yok.
+        #expect(environment.statusAction(for: entry(.spotify, .ok)) == nil)
+        #expect(environment.statusAction(for: entry(.spotify, .degraded(reason: "timeouts"))) == nil)
+        #expect(environment.statusAction(for: entry(.persistence, .unavailable(reason: denied))) == nil)
+        await environment.nowPlaying.stop()
+        await environment.database.stopMaintenanceSchedule()
+    }
+
+    @Test func trackOffsetStoreRoundTripsThroughDatabase() async {
+        let store = DatabaseTrackOffsetStore(database: AppDatabase.inMemory())
+        let track = Track(source: .spotify, sourceTrackID: "spotify:track:x", title: "Song", artist: "Band", duration: 200)
+        #expect(await store.offset(for: track) == nil)
+        await store.setOffset(-0.3, for: track)
+        #expect(await store.offset(for: track) == -0.3)
+        await store.trackPlayed(track)
+        #expect(await store.offset(for: track) == -0.3)
+    }
+
+    @Test func bundleDeclaresAppleEventsUsage() {
+        let english = Bundle.main.object(forInfoDictionaryKey: "NSAppleEventsUsageDescription") as? String
+        #expect(english?.isEmpty == false)
+        // Ürün adı geçmez (karar: "Bu uygulama…").
+        #expect(english?.contains(AppInfo.current.name) == false)
     }
 
     @Test func knownSubsystemsHaveTranslatedNames() throws {

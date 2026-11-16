@@ -35,7 +35,7 @@ final class LirevoUITests: XCTestCase {
         XCTAssertTrue(statusItem.waitForExistence(timeout: 5))
         statusItem.click()
 
-        // Örnek Müzik servisi `unavailable`: uyarı şeridi görünmeli.
+        // Örnek Güncellemeler servisi `unavailable`: uyarı şeridi görünmeli.
         XCTAssertTrue(app.buttons["panel.attention"].waitForExistence(timeout: 5))
 
         let open = app.buttons["panel.systemStatus"]

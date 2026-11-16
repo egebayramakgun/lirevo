@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import Core
+import NowPlaying
 import Observation
 import Persistence
 
@@ -15,6 +16,7 @@ final class AppEnvironment {
     let healthRegistry: HealthRegistry
     let database: AppDatabase
     let systemStatus: SystemStatusModel
+    let nowPlaying: NowPlayingServices
 
     /// Örnek (sahte) servisler kullanılıyor mu? Yalnız Debug derlemesinde, gerçek servisler gelene kadar.
     let usesSampleServices: Bool
@@ -22,7 +24,8 @@ final class AppEnvironment {
     init(
         appInfo: AppInfo = .current,
         storage: StorageLocations = .current,
-        includeSampleServices: Bool = AppEnvironment.sampleServicesDefault
+        includeSampleServices: Bool = AppEnvironment.sampleServicesDefault,
+        nowPlayingSources: [any NowPlayingSource]? = nil
     ) {
         self.appInfo = appInfo
         eventBus = EventBus()
@@ -30,19 +33,39 @@ final class AppEnvironment {
         database = AppDatabase.open(at: storage.databaseURL, eventBus: eventBus)
         usesSampleServices = includeSampleServices
         systemStatus = SystemStatusModel(registry: healthRegistry, eventBus: eventBus)
+        nowPlaying = NowPlayingServices(appInfo: appInfo, eventBus: eventBus, database: database, sources: nowPlayingSources)
 
         let registry = healthRegistry
         let database = database
         let samples = includeSampleServices ? SampleHealthServices.make(eventBus: eventBus) : []
         let status = systemStatus
+        let sources = nowPlaying.sources
         Task {
             // Sıra docs/app_flow.md §11 tablosunu izler; veritabanı en sonda.
+            for source in sources { await registry.register(source) }
             for service in samples { await registry.register(service) }
             await registry.register(database)
             await database.startMaintenanceSchedule()
             await status.refresh()
         }
         systemStatus.startObserving()
+        nowPlaying.start()
+    }
+
+    /// Sistem Durumu satırı için kullanıcı eylemi (varsa). Oynatıcı satırlarında Otomasyon izni:
+    /// sorulmadıysa "İzin ver…" (sistem istemi), reddedildiyse "Ayarları Aç" (docs/app_flow.md §2, §11).
+    func statusAction(for entry: HealthEntry) -> StatusRowAction? {
+        guard let player = NowPlayingServices.player(for: entry.id), case let .unavailable(reason) = entry.state else { return nil }
+        switch reason {
+        case PolledPlayerSource.HealthReason.automationRequired:
+            return StatusRowAction(kind: .allow) { [nowPlaying] in
+                Task { await nowPlaying.requestAccess(for: player) }
+            }
+        case PolledPlayerSource.HealthReason.automationDenied:
+            return StatusRowAction(kind: .openSettings) { [nowPlaying] in nowPlaying.openAutomationSettings() }
+        default:
+            return nil
+        }
     }
 
     static var sampleServicesDefault: Bool {

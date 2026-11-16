@@ -54,6 +54,14 @@ public struct SpotifyDriver: PlayerDriver {
         !NSRunningApplication.runningApplications(withBundleIdentifier: Self.bundleIdentifier).isEmpty
     }
 
+    public func automationStatus() async -> AutomationStatus {
+        await AutomationPermission.check(bundleIdentifier: Self.bundleIdentifier)
+    }
+
+    public func requestAutomationAccess() async -> AutomationStatus {
+        await AutomationPermission.request(bundleIdentifier: Self.bundleIdentifier)
+    }
+
     public func readPlayback() async throws -> DriverPlayback {
         guard isRunning() else { throw NowPlayingError.playerNotRunning }
         let before = HostTime.now()

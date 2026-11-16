@@ -17,6 +17,10 @@ private final class FakeDriver: PlayerDriver, @unchecked Sendable {
         var trackReads = 0
         var commands: [PlaybackCommand] = []
         var artwork: ArtworkRef?
+        var automation: AutomationStatus = .granted
+        var automationAfterRequest: AutomationStatus?
+        var automationChecks = 0
+        var accessRequests = 0
         var artworkRequests = 0
         var continuation: AsyncStream<DriverEvent>.Continuation?
     }
@@ -25,6 +29,21 @@ private final class FakeDriver: PlayerDriver, @unchecked Sendable {
     let state = OSAllocatedUnfairLock(initialState: State())
 
     func isRunning() -> Bool { state.withLock { $0.running } }
+
+    func automationStatus() -> AutomationStatus {
+        state.withLock { s in
+            s.automationChecks += 1
+            return s.automation
+        }
+    }
+
+    func requestAutomationAccess() async -> AutomationStatus {
+        state.withLock { s in
+            s.accessRequests += 1
+            if let after = s.automationAfterRequest { s.automation = after }
+            return s.automation
+        }
+    }
 
     func readPlayback() async throws -> DriverPlayback {
         try state.withLock { s in
@@ -158,11 +177,76 @@ private func next(_ stream: AsyncStream<SourceUpdate>, _ count: Int) async -> [S
         let source = makeSource(driver, bus: bus)
         let stream = await source.updates()
 
-        #expect(await source.poll() == nil)
+        // Yoklama durmaz: izin geri gelirse fark edilsin diye boş aralıkta yeniden kontrol edilir.
+        #expect(await source.poll() == 5)
         #expect(await source.health == .unavailable(reason: PolledPlayerSource.HealthReason.automationDenied))
         #expect(await next(stream, 1) == [.unavailable])
         var iterator = healthEvents.makeAsyncIterator()
         #expect(await iterator.next() == HealthChanged(subsystem: .spotify, state: .unavailable(reason: "automationDenied")))
+    }
+
+    @Test func neverScriptsBeforePermissionIsDetermined() async {
+        let driver = FakeDriver()
+        driver.state.withLock { $0.automation = .notDetermined; $0.playback = [playing(1)]; $0.track = .success(song) }
+        let source = makeSource(driver)
+        let stream = await source.updates()
+
+        #expect(await source.poll() == 5)
+        #expect(await source.poll() == 5)
+        // Script gönderilseydi sistem izin istemini açardı.
+        #expect(driver.state.withLock { $0.playbackReads } == 0)
+        #expect(await source.health == .unavailable(reason: PolledPlayerSource.HealthReason.automationRequired))
+        #expect(await next(stream, 1) == [.unavailable])
+
+        // Kullanıcı "İzin ver" dedi ve istemi onayladı.
+        driver.state.withLock { $0.automationAfterRequest = .granted }
+        #expect(await source.requestAccess() == .granted)
+        #expect(driver.state.withLock { $0.accessRequests } == 1)
+        #expect(await source.poll() == 0.25)
+        #expect(await source.health == .ok)
+    }
+
+    @Test func deniedPermissionIsDetectedWithoutScripting() async {
+        let driver = FakeDriver()
+        driver.state.withLock { $0.automation = .denied; $0.playback = [playing(1)]; $0.track = .success(song) }
+        let source = makeSource(driver)
+        #expect(await source.poll() == 5)
+        #expect(driver.state.withLock { $0.playbackReads } == 0)
+        #expect(await source.health == .unavailable(reason: PolledPlayerSource.HealthReason.automationDenied))
+
+        // Kullanıcı Sistem Ayarları'ndan izni açtı: bir sonraki kontrolde kendiliğinden toparlanır.
+        driver.state.withLock { $0.automation = .granted }
+        #expect(await source.poll() == 0.25)
+        #expect(await source.health == .ok)
+    }
+
+    @Test func unknownPermissionStatusNeverScriptsAndCountsAsFailure() async {
+        let driver = FakeDriver()
+        driver.state.withLock { $0.automation = .unknown(-1712); $0.playback = [playing(1)]; $0.track = .success(song) }
+        let source = makeSource(driver)
+        #expect(await source.poll() == 1)
+        #expect(await source.poll() == 1)
+        #expect(await source.poll() == 10)   // üçüncü hatada geri çekilme
+        #expect(driver.state.withLock { $0.playbackReads } == 0)
+        #expect(await source.health == .degraded(reason: PolledPlayerSource.HealthReason.timeouts))
+    }
+
+    @Test func permissionIsNotRecheckedOnceAccessIsConfirmed() async {
+        let driver = FakeDriver()
+        driver.state.withLock { $0.playback = [playing(1)]; $0.track = .success(song) }
+        let source = makeSource(driver)
+        _ = await source.poll()
+        _ = await source.poll()
+        _ = await source.poll()
+        #expect(driver.state.withLock { $0.automationChecks } == 1)
+    }
+
+    @Test func requestAccessDoesNotLaunchClosedPlayer() async {
+        let driver = FakeDriver()
+        driver.state.withLock { $0.running = false }
+        let source = makeSource(driver)
+        #expect(await source.requestAccess() == .targetNotRunning)
+        #expect(driver.state.withLock { $0.accessRequests } == 0)
     }
 
     @Test func notificationContentIsIgnoredWithoutAccess() async {

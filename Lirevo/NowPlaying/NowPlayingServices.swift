@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import AppKit
+import Core
+import NowPlaying
+import Persistence
+
+/// Çalma izleme servislerinin sahibi: kaynaklar, saat ve hakem (docs/trd.md §4.1).
+///
+/// Başlatmak izin istemi **açmaz**: kaynaklar script göndermeden önce Otomasyon iznini istem açmadan
+/// sorgular. İstem yalnız `requestAccess(for:)` ile, kullanıcı eylemiyle açılır (docs/app_flow.md §2).
+final class NowPlayingServices {
+    let clock: PlaybackClock
+    let arbiter: SourceArbiter
+    let sources: [any NowPlayingSource]
+
+    private let eventBus: EventBus
+    private var activityTask: Task<Void, Never>?
+    private var activity: (any NSObjectProtocol)?
+
+    /// - Parameter sources: Testler için sahte kaynaklar; `nil` ise gerçek Spotify ve Müzik kaynakları.
+    init(appInfo: AppInfo, eventBus: EventBus, database: AppDatabase, sources: [any NowPlayingSource]? = nil) {
+        self.eventBus = eventBus
+        clock = PlaybackClock(eventBus: eventBus)
+        self.sources = sources ?? [
+            PolledPlayerSource.spotify(eventBus: eventBus),
+            PolledPlayerSource.music(eventBus: eventBus, userAgent: appInfo.userAgent),
+        ]
+        arbiter = SourceArbiter(
+            sources: self.sources, clock: clock, eventBus: eventBus,
+            offsetStore: DatabaseTrackOffsetStore(database: database))
+    }
+
+    func start() {
+        guard activityTask == nil else { return }
+        let arbiter = arbiter
+        Task { await arbiter.start() }
+        // Çalarken App Nap'i engelle: penceresiz menü çubuğu uygulamasında zamanlayıcılar ve Apple Event'ler
+        // kısılır (docs/spikes/S4.md). Çalma durunca bırakılır.
+        let changes = eventBus.subscribe(to: PlaybackChanged.self)
+        activityTask = Task { [weak self] in
+            for await change in changes {
+                self?.setKeepsActive(change.sample.state == .playing)
+            }
+        }
+    }
+
+    func stop() async {
+        activityTask?.cancel()
+        activityTask = nil
+        setKeepsActive(false)
+        await arbiter.stop()
+    }
+
+    private func setKeepsActive(_ active: Bool) {
+        if active, activity == nil {
+            activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated], reason: "Playback sync")
+        } else if !active, let token = activity {
+            ProcessInfo.processInfo.endActivity(token)
+            activity = nil
+        }
+    }
+
+    // MARK: Otomasyon izni
+
+    /// Sistem Durumu satırı bir oynatıcıya aitse o oynatıcı.
+    static func player(for subsystem: SubsystemID) -> PlayerSource? {
+        PlayerSource.allCases.first { $0.subsystem == subsystem }
+    }
+
+    /// Kullanıcı "İzin ver" dedi: oynatıcı çalışıyorsa sistem izin istemi açılır.
+    @discardableResult
+    func requestAccess(for player: PlayerSource) async -> AutomationStatus {
+        guard let source = sources.first(where: { $0.player == player }) as? PolledPlayerSource else { return .unknown(0) }
+        return await source.requestAccess()
+    }
+
+    /// Sistem Ayarları > Gizlilik ve Güvenlik > Otomasyon.
+    func openAutomationSettings() {
+        NSWorkspace.shared.open(AutomationPermission.settingsURL)
+    }
+}
+
+/// `TrackOffsetStore`'un veritabanı uyarlaması. Hatalar yutulur: düzeltme kaydedilemezse çalma etkilenmez
+/// (docs/app_flow.md §13; veritabanı sağlığı ayrıca raporlanır).
+nonisolated struct DatabaseTrackOffsetStore: TrackOffsetStore {
+    let database: AppDatabase
+
+    private func record(_ track: Track) -> TrackRecord {
+        TrackRecord(
+            id: track.id, source: track.source.rawValue, sourceTrackID: track.sourceTrackID, title: track.title,
+            artist: track.artist, album: track.album, durationMs: Int((track.duration * 1000).rounded()))
+    }
+
+    func trackPlayed(_ track: Track) async {
+        try? await database.recordTrackPlayed(record(track))
+    }
+
+    func offset(for track: Track) async -> TimeInterval? {
+        guard let ms = try? await database.trackOffset(trackID: track.id) else { return nil }
+        return Double(ms) / 1000
+    }
+
+    func setOffset(_ offset: TimeInterval, for track: Track) async {
+        // Parça satırı yoksa (ör. veritabanı geçici olarak yazılamadı) önce onu yaz.
+        try? await database.recordTrackPlayed(record(track))
+        _ = try? await database.setTrackOffset(Int((offset * 1000).rounded()), trackID: track.id)
+    }
+}
