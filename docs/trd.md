@@ -122,8 +122,11 @@ Sistem Durumu paneli bunları listeler. `unavailable` bir alt sistem, sahne moto
 - Parça başına kullanıcı offset'i (`track_offset`, ±2 sn, kısayolla ±100 ms) yalnız söz konumuna eklenir (`Reading.lyricsPosition`); kalıcılık `AppDatabase.trackOffset` / `setTrackOffset` (0 kaydı siler), parça satırı `recordTrackPlayed` ile yazılır.
 - `PlaybackClock` aktör değildir: her karede eşzamanlı okunur, durum `OSAllocatedUnfairLock` ile korunur.
 
-**SourceArbiter**
-- İki kaynak da çalıyorsa son durum değişikliği yapan aktif olur. Kullanıcı "Kaynağı sabitle" diyebilir.
+**SourceArbiter** (`NowPlaying/SourceArbiter.swift`)
+- Seçim: (1) sabitlenen kaynak (`source.pinned`) varsa aktif odur; kapalıyken parça gösterilmez. (2) Aksi halde çalan kaynaklar arasında durumu en son değişen. (3) Hiçbiri çalmıyorsa mevcut aktif (parçası duruyorsa) korunur; yoksa parçası olan, durumu en son değişen. "Durum değişikliği" = çalma durumu, parça (farklı kayıt) veya erişilebilirlik değişimi; sıradan konum örnekleri sayılmaz, duraklatılmış oynatıcı çalan oynatıcının yerini alamaz.
+- Yayın: aktif kaynağın her örneği `PlaybackClock`'a gider; EventBus'a yalnız anlamlı değişiklikler yayınlanır: `PlaybackChanged` (durum, parça, seek, aktif kaynak değişimi; kaynak yoksa `stopped`, parçasız), `TrackChanged` (farklı kayıt), `ArtworkChanged` (aynı kayıt, kapak geldi). Kare başına konum için tüketiciler saati okur.
+- Komutlar (`send`, `refresh`) aktif kaynağa gider.
+- Senkron düzeltmesi: parça değişince saat düzeltmesi 0'lanır, `TrackOffsetStore`'dan (uygulama katmanında `AppDatabase` uyarlaması) kayıtlı değer yüklenir; `setUserOffset` / `nudgeUserOffset` saate uygular ve çalan parçaya kaydeder.
 
 **Hata/yedek**
 - Automation izni yok (`-1743` veya izin kontrolü) → `unavailable`, yoklama durur; bildirim veya kullanıcı eylemiyle yeniden denenir. Bildirimdeki veriler izin yokken parça göstermek için kullanılmaz (ürün kararı, `docs/spikes/S2.md`). Sistem Durumu'nda "İzin ver" (Sistem Ayarları > Gizlilik > Otomasyon derin bağlantısı).

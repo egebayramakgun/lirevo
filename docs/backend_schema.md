@@ -311,12 +311,13 @@ struct AnalysisFrame: Sendable {
 
 ## 6. Olay kataloğu (EventBus)
 
-Her olay ayrı bir `BusEvent` tipidir ve yayınlayan servisin modülünde tanımlanır (`trd.md` §3.1). Aşağıdaki adlar o tiplerin adlarıdır (`trackChanged` → `TrackChanged`). Şu an tanımlı olanlar: `Core.HealthChanged`, `NowPlaying.PlaybackChanged`, `NowPlaying.TrackChanged`, `NowPlaying.SeekDetected`.
+Her olay ayrı bir `BusEvent` tipidir ve yayınlayan servisin modülünde tanımlanır (`trd.md` §3.1). Aşağıdaki adlar o tiplerin adlarıdır (`trackChanged` → `TrackChanged`). Şu an tanımlı olanlar: `Core.HealthChanged`, `NowPlaying.PlaybackChanged`, `NowPlaying.TrackChanged`, `NowPlaying.ArtworkChanged`, `NowPlaying.SeekDetected`. `playbackChanged` her konum örneğinde değil, yalnız durum/parça/seek/aktif kaynak değişiminde yayınlanır.
 
 | Olay | Yayınlayan | Yük | Tüketenler |
 |---|---|---|---|
 | `playbackChanged` | NowPlaying | `PlaybackSample`, `Track?` | SceneEngine, VisibilityPolicy, DisplayAwake, AudioTap |
 | `trackChanged` | NowPlaying | `Track` | Lyrics, Palette, SceneEngine, ClipBuffer |
+| `artworkChanged` | NowPlaying | `Track` (aynı kayıt, kapak geldi/değişti) | Palette, kart |
 | `seekDetected` | PlaybackClock | `from`, `to` | SceneEngine |
 | `lyricsReady` | Lyrics | `LyricsDocument` | SceneEngine, Translator |
 | `lyricsUnavailable` | Lyrics | `trackID`, `reason` | SceneEngine, Menü |
