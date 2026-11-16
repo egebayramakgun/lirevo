@@ -10,11 +10,16 @@ import PackageDescription
 let package = Package(
     name: "Spikes",
     platforms: [.macOS("14.2")],
+    dependencies: [
+        // Yalnız NowPlayingProbe için: uygulamanın kendi modülleri gerçek oynatıcıyla sınanır.
+        .package(path: "../LirevoKit"),
+    ],
     targets: [
         .target(name: "SpikeAtomics"),
         .target(name: "SpikeSupport"),
         .executableTarget(name: "S1AudioTap", dependencies: ["SpikeSupport", "SpikeAtomics"]),
         .executableTarget(name: "S2NowPlaying", dependencies: ["SpikeSupport"]),
+        .executableTarget(name: "NowPlayingProbe", dependencies: ["SpikeSupport", .product(name: "LirevoKit", package: "LirevoKit")]),
         .executableTarget(name: "S3LRCLIB", dependencies: ["SpikeSupport"]),
         // .metal dosyaları swift build ile derlenmez; bundle.sh Metal Toolchain ile default.metallib üretir.
         .executableTarget(name: "S4Capture", dependencies: ["SpikeSupport", "SpikeAtomics"]),

@@ -8,7 +8,7 @@
 # Kullanım: Spikes/bundle.sh S1AudioTap | S2NowPlaying | S4Capture | S5LockScreen | S6Fisheye
 set -euo pipefail
 
-name="${1:?Kullanım: $0 <S1AudioTap|S2NowPlaying|S4Capture|S5LockScreen|S6Fisheye>}"
+name="${1:?Kullanım: $0 <S1AudioTap|S2NowPlaying|S4Capture|S5LockScreen|S6Fisheye|NowPlayingProbe>}"
 cd "$(dirname "$0")"
 
 swift build -c release --product "$name"
@@ -49,7 +49,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>LSUIElement</key><true/>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSAppleEventsUsageDescription</key>
-  <string>Bu spike, Spotify ve Müzik'te çalan parçanın konumunu ölçmek için izin ister.</string>
+  <string>Bu araç, Spotify ve Müzik'te çalan parçanın konumunu ölçmek için izin ister.</string>
   <key>NSAudioCaptureUsageDescription</key>
   <string>Bu spike, sistem sesi yakalamanın çalıştığını ölçmek için izin ister. Ses kaydedilmez.</string>
 </dict>
