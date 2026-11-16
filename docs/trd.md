@@ -114,8 +114,10 @@ Sistem Durumu paneli bunları listeler. `unavailable` bir alt sistem, sahne moto
 **PlaybackClock**
 - Pozisyon örneği: `(position, machTime)`. Tahmin: `pos = sample.pos + (now - sample.machTime) * rate`.
 - Çalarken 1 sn'de bir, olay geldiğinde anında yeniden örnekle.
-- Sapma `|tahmin - örnek| > 300 ms` → seek kabul et, sert atla. Aksi halde 250 ms'de lineer kayma ile düzelt (görsel sıçrama olmasın).
-- Parça başına kullanıcı offset'i eklenir (`track_offsets`).
+- Sapma `|tahmin - örnek| > 300 ms` → seek kabul et, sert atla, `SeekDetected` yayınla. Aksi halde 250 ms'de lineer kayma ile düzelt (görsel sıçrama olmasın). Gösterilen konum geriye gitmez: saat 250 ms'den fazla öndeyse (250–300 ms arası) kayma süresi fark kadar uzar.
+- Durum değişiminde (çal ↔ duraklat) ve duraklatılmışken örnek sert alınır; parça değişiminde saat sıfırlanır (seek olayı yok). Sırası geçmiş örnek yok sayılır. Konum `[0, süre]` aralığına kırpılır.
+- Parça başına kullanıcı offset'i (`track_offset`, ±2 sn, kısayolla ±100 ms) yalnız söz konumuna eklenir (`Reading.lyricsPosition`); kalıcılık `AppDatabase.trackOffset` / `setTrackOffset` (0 kaydı siler), parça satırı `recordTrackPlayed` ile yazılır.
+- `PlaybackClock` aktör değildir: her karede eşzamanlı okunur, durum `OSAllocatedUnfairLock` ile korunur.
 
 **SourceArbiter**
 - İki kaynak da çalıyorsa son durum değişikliği yapan aktif olur. Kullanıcı "Kaynağı sabitle" diyebilir.
