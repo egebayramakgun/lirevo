@@ -236,7 +236,7 @@ protocol PresentationHost: AnyObject {
   1. Varsayılan kapalı, ayarlarda "Deneysel" etiketiyle.
   2. `isSupported()`: macOS build numarası yerel allowlist'te **ve** `capabilities.json` bunu kapatmamış **ve** sembol çözümleme (`dlsym`) başarılı.
   3. Tüm private çağrılar tek dosyada, `dlsym` ile dinamik; sembol yoksa `unsupported` döner, çökme yok.
-  4. Öz-test: etkinleştirmede test penceresi oluşturulur, pencere numarası ve alan ataması doğrulanır; başarısızsa kalıcı olarak (o OS build için) devre dışı + kullanıcıya Sahne Modu önerisi.
+  4. Öz-test: etkinleştirmede semboller çözülür ve alan oluşturulur (kimlik ≠ 0); başarısızsa kalıcı olarak (o OS build için) devre dışı + kullanıcıya Sahne Modu önerisi. Alan ataması programla doğrulanamıyor (`SLSCopySpacesForWindows` çalışan durumda da boş döner, `docs/spikes/S5.md`); görünürlük build başına elle doğrulanıp allowlist'e yazılır. Alan mutlak seviyesi 400.
   5. Kilit sırasında çökme koruması: bridge ayrı bir yardımcı süreçte (XPC servis) çalıştırılabilir → v1'de aynı süreçte, v1.5'te XPC'ye taşınması değerlendirilecek (bkz. Plan M9).
 
 **VisibilityPolicy** (durum makinesi, ayrıntı `app_flow.md` §6)
@@ -316,7 +316,7 @@ Test korpusu: 200 parçalık liste (TR/EN/ES/JP/KR) — kaynak isabet oranı ve 
 
 | ID | Konu | Not |
 |---|---|---|
-| T-1 | Kilit ekranı katmanının hangi macOS build'lerinde çalıştığı | M0 spike'ı ile belirlenecek |
+| T-1 | Kilit ekranı katmanının hangi macOS build'lerinde çalıştığı | 27.2.1 (26B131) doğrulandı (`docs/spikes/S5.md`); 14/15/26 test edilmedi |
 | T-2 | `NSAudioCaptureUsageDescription` ve tap izni akışının macOS 14.2/15/26'daki davranış farkları | 27.2'de ölçüldü (`docs/spikes/S1.md`); 14.2/15/26 açık |
 | T-3 | Stage Modu'ndan çıkışta Mac'i public API ile kilitleme yolu | Yoksa ayar önerisiyle yetinilecek |
 | T-4 | `sharingType = .none`'ın güncel yakalama API'lerinde etkisi | Otomatik gizleme asıl korumadır |
