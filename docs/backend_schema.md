@@ -257,7 +257,7 @@ struct PlaybackSample: Sendable {
     let state: PlaybackState
 }
 
-enum TimingQuality: String, Codable, Sendable { case exact, aligned, estimated }
+enum TimingQuality: String, Codable, Sendable { case exact, aligned, estimated }   // aligned: ayrılmış, v1'de üretilmez (docs/spikes/S4.md)
 
 struct LyricWord: Sendable { let text: String; let start: TimeInterval; let end: TimeInterval; var quality: TimingQuality }
 struct LyricLine: Sendable { let index: Int; let start: TimeInterval; let end: TimeInterval; let text: String; var words: [LyricWord]; var translation: String?; var romanized: String? }
@@ -317,9 +317,8 @@ Her olay ayrı bir `BusEvent` tipidir ve yayınlayan servisin modülünde tanım
 | `seekDetected` | PlaybackClock | `from`, `to` | SceneEngine |
 | `lyricsReady` | Lyrics | `LyricsDocument` | SceneEngine, Translator |
 | `lyricsUnavailable` | Lyrics | `trackID`, `reason` | SceneEngine, Menü |
-| `wordTimingsImproved` | OnsetAligner | `trackID`, `lineIndex` | SceneEngine |
 | `paletteReady` | Palette | `ResolvedPalette` | SceneEngine |
-| `analysisFrame` | Analysis | `AnalysisFrame` (≈ 94 Hz) | SceneEngine, OnsetAligner, ClipBuffer |
+| `analysisFrame` | Analysis | `AnalysisFrame` (≈ 94 Hz) | SceneEngine, ClipBuffer |
 | `lockStateChanged` | LockStateMonitor | `isLocked` | VisibilityPolicy, Presentation |
 | `screensChanged` | Platform | `[ScreenDescriptor]` | Presentation |
 | `screenSleepChanged` | Platform | `isAsleep` | VisibilityPolicy |

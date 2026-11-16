@@ -105,7 +105,7 @@ P0 = v1 için zorunlu · P1 = v1'de olması beklenen · P2 = v1.5 · P3 = v2
 - Automation izni reddedilirse: uygulama çökmez, Sistem Durumu panelinde uyarı + "İzni aç" butonu.
 
 ### F-03 Söz katmanı
-- Kelime zamanı kaynağı üç kalitede olabilir: `exact` (kaynak kelime zamanı verdi), `aligned` (satır zamanı + ses başlangıçlarına hizalanmış tahmin), `estimated` (sadece satır zamanından tahmin).
+- Kelime zamanı kaynağı v1'de iki kalitededir: `exact` (kaynak kelime zamanı verdi) ve `estimated` (sadece satır zamanından tahmin; yumuşak dolgu animasyonuyla gösterilir). `aligned` (ses başlangıçlarına hizalanmış tahmin) M0-S4'te hedefi tutturamadığı için v1 dışıdır (`docs/spikes/S4.md`).
 - Kullanıcıya kalite gösterilmez; ancak `estimated` durumunda animasyon daha yumuşak (keskin "yanma" yerine dolma) olur ki hatalar göze batmasın.
 - Sözü olmayan parça: söz katmanı gizlenir, ışık ve cam kart çalışmaya devam eder.
 - Enstrümantal bölüm (> 5 sn boşluk): üç nokta "nefes" animasyonu.
@@ -141,7 +141,7 @@ Uygulama üç sunum hedefi tanımlar:
 | ID | Risk | Karar |
 |---|---|---|
 | R1 | Kilit ekranına çizim public API ile mümkün değil; private API macOS güncellemelerinde bozulabilir | Çekirdek deneyim **Masaüstü katmanı + Sahne Modu** üzerine kurulur (public API). Kilit ekranı katmanı ayrı modülde, opt-in, sürüm allowlist'i + uzaktan kapatma anahtarı (`capabilities.json`) + çalışma zamanı öz-testi ile korunur. App Store hedeflenmez. |
-| R2 | Kelime zamanlı söz verisinin kaynağı ve lisansı | Sağlayıcı zinciri (protokol): Önbellek → Yerel dosya → LRCLIB (satır zamanlı, ücretsiz). Ticari sağlayıcı uygulanmaz; `LyricsProvider` protokolü genişletmeye açıktır. Satır zamanlı veri, ses başlangıçlarına hizalanarak kelime zamanına dönüştürülür. Gayriresmi/ToS ihlali içeren uç noktalar kullanılmaz. Uygulama söz barındırmaz ve dağıtmaz; yalnızca kullanıcının cihazında LRCLIB'den çeker ve önbelleğe alır. Söz gösteriminin hukuki boyutu kamuya açık sürümden önce ayrıca değerlendirilir. |
+| R2 | Kelime zamanlı söz verisinin kaynağı ve lisansı | Sağlayıcı zinciri (protokol): Önbellek → Yerel dosya → LRCLIB (satır zamanlı, ücretsiz). Ticari sağlayıcı uygulanmaz; `LyricsProvider` protokolü genişletmeye açıktır. Satır zamanlı veri, hece ağırlıklı tahminle kelime zamanına dönüştürülür; LRCLIB kelime zamanı veriyorsa (`lyricsfile`) o kullanılır. Gayriresmi/ToS ihlali içeren uç noktalar kullanılmaz. Uygulama söz barındırmaz ve dağıtmaz; yalnızca kullanıcının cihazında LRCLIB'den çeker ve önbelleğe alır. Söz gösteriminin hukuki boyutu kamuya açık sürümden önce ayrıca değerlendirilir. |
 | R3 | MediaRemote özel API'si yeni macOS'larda kısıtlı | Kullanılmaz. Spotify/Music için dağıtık bildirimler + AppleScript (ScriptingBridge). |
 | R4 | Sistem sesi izni reddedilebilir | Işık, sözlerin kelime zamanlarından ve parça temposundan türetilen sentetik nabızla çalışmaya devam eder. |
 | R5 | Ekran paylaşımında/toplantıda istenmeyen görüntü | `sharingType = .none` + ön plandaki uygulamaya göre otomatik gizleme + tek kısayolla "panik gizle". |
@@ -152,7 +152,7 @@ Uygulama üç sunum hedefi tanımlar:
 
 - Kurulumdan ilk görsele kadar medyan süre < 60 sn.
 - Test listesindeki (200 parçalık TR/EN/karışık liste) parçaların ≥ %85'inde senkron söz bulunması.
-- Kelime zamanlama hatası `aligned` modda medyan ≤ 120 ms.
+- ~~Kelime zamanlama hatası `aligned` modda medyan ≤ 120 ms.~~ M0-S4 sonrası kaldırıldı; `estimated` için hedef M5-T6'da S4 korpusuyla (taban çizgisi medyan 386 ms) belirlenecek.
 - 30 günlük çökme oranı < %0.5 oturum.
 - Müzik çalarken CPU hedefi (≤ %5) M1 MacBook Air'de sağlanıyor.
 

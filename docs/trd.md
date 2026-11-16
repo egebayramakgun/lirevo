@@ -53,7 +53,7 @@ App (Lirevo.app)
  ├─ Rendering         RimLightRenderer, LyricsRenderer (4 stil), GlassCard
  ├─ SceneEngine       Scene, SceneState, FrameClock, Parametre karıştırıcı
  ├─ Analysis          AudioTap, FFTAnalyzer, BeatTracker, OnsetDetector, SyntheticPulse
- ├─ Lyrics            LyricsProvider zinciri, Parser'lar, WordTimingEstimator, OnsetAligner
+ ├─ Lyrics            LyricsProvider zinciri, Parser'lar, WordTimingEstimator
  ├─ Palette           ArtworkLoader, PaletteExtractor
  ├─ NowPlaying        SpotifySource, MusicSource, PlaybackClock, SourceArbiter
  ├─ Language          SymbolMapper, Translator, Romanizer
@@ -150,8 +150,7 @@ Ticari sağlayıcı uygulanmaz. `LyricsProvider` protokolü, ileride eklenecek s
   - Satır penceresi `[t_i, t_{i+1})`; son satırda `t_i + min(8 sn, 0.45 sn × hece)`.
   - Satır sonunda %12 nefes payı.
   - Kelime ağırlığı = hece sayısı (dil duyarlı; Türkçe/İspanyolca için sesli harf sayımı, İngilizce için sesli grup + sessiz-e kuralı, CJK için karakter sayısı) + noktalama sonrası duraklama ağırlığı 0.5.
-- `aligned` (OnsetAligner): Ses analizi mevcutsa, vokal bandında (300–3400 Hz) spektral akı ile bulunan başlangıçlar satır penceresinde toplanır; tahmini kelime başlangıçları ±120 ms içindeki en yakın başlangıca, sıra (monoton artış) korunarak dinamik programlama ile eşlenir. Eşleşme oranı < %40 ise `estimated` olarak kalır.
-- Hizalama canlı yapılır (şarkı çalarken), sonuçlar satır satır önbelleğe yazılır; şarkı ikinci kez çalındığında hizalanmış zamanlar hazırdır.
+- `aligned` (OnsetAligner): **v1'de uygulanmaz.** M0-S4'te spektral akı onset'leri kelime başlangıçlarını ayırt etmedi (denk gelme %56, rastlantı ~%51; hizalanmış hata 631 ms, tahmin 642 ms; `docs/spikes/S4.md`). Kalite değeri şemada ayrılmış kalır. v1'de `exact` dışındaki her şey `estimated`'dır; tahmincinin ölçüt verisi S4 korpusudur (taban çizgisi medyan 386 ms).
 
 **Parser'lar**: LRC, Enhanced LRC, TTML, LRCLIB `lyricsfile` (yalnız `backend_schema.md` §7.1'deki sabit şema için küçük YAML alt kümesi; bağımlılık yok, başarısızsa `syncedLyrics`'e düşülür). Her biri bağımsız birim testli; bozuk girdide `throw`, zincir bir sonrakine geçer.
 
@@ -207,7 +206,7 @@ struct SceneFrame: Sendable {
 - `Fisheye`: Dikey yığın, `distortionEffect` ile dışbükey lens (`[[stitchable]]` shader, yarıçap ve güç parametreli); aktif kelime merkezde ve en büyük. S6: GPU maliyeti düşük (7,7 MP / 120 Hz'de ~1,1 ms/kare, en düşük GPU saatinde), lensin CPU maliyeti yok; CPU yükü her karede tüm satırların yeniden çizilmesinden gelir. Yalnız görünür satırlar çizilir, karaoke dolgusu metni yeniden yerleştirmeden shader parametresiyle yapılır.
 - `Fisheye Visual`: Fisheye + SymbolMapper simgeleri.
 - `Visual`: Düz satırlar, eşleşen kelimenin yanında SF Symbol/emoji "pop" (yay animasyonu, 220 ms).
-- `estimated` kalitede kelime geçişi yumuşak dolma; `exact/aligned` kalitede keskin yanma.
+- `estimated` kalitede kelime geçişi yumuşak dolma; `exact` kalitede keskin yanma.
 - Hareketi Azalt açıksa: 3D ve lens kapalı, yalnız renk geçişi.
 
 **GlassCard**
@@ -304,7 +303,7 @@ protocol PresentationHost: AnyObject {
 
 | Seviye | Kapsam |
 |---|---|
-| Birim | Parser'lar (LRC/ELRC/TTML), normalizasyon, WordTimingEstimator, OnsetAligner (sentetik sinyal), PaletteExtractor (sabit görseller), VisibilityPolicy (tüm geçişler), flaş sınırlayıcı |
+| Birim | Parser'lar (LRC/ELRC/TTML), normalizasyon, WordTimingEstimator (S4 korpusuna karşı), PaletteExtractor (sabit görseller), VisibilityPolicy (tüm geçişler), flaş sınırlayıcı |
 | Entegrasyon | Sahte `NowPlayingSource` ile uçtan uca SceneFrame üretimi; LRCLIB mock sunucu |
 | Snapshot | 4 söz stili × 3 palet × açık/koyu, Hareketi Azalt |
 | Performans | 10 dk çalma senaryosu, CPU/GPU eşik testi (CI'da değil, sürüm öncesi) |

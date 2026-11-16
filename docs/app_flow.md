@@ -118,10 +118,9 @@ flowchart TD
     R --> T{Kelime zamanı var mı?}
     T -- Evet --> EX[quality = exact]
     T -- Hayır --> ES[WordTimingEstimator<br/>quality = estimated]
-    ES --> AL{Ses analizi var ve<br/>eşleşme ≥ %40?}
-    AL -- Evet --> AG[OnsetAligner<br/>quality = aligned<br/>satır satır önbelleğe yaz]
-    AL -- Hayır --> ES2[estimated kalır]
 ```
+
+Ses başlangıçlarına hizalama (`aligned`) v1'de yoktur (M0-S4 başarısız, `docs/spikes/S4.md`).
 
 Ağ hatası: zincir bir sonraki sağlayıcıya geçer; ağ yoksa negatif önbelleğe **yazılmaz** (bağlantı gelince tekrar denenir).
 
@@ -225,7 +224,7 @@ Sahne düzenleme kuralı: Bir sahne seçiliyken Işık/Sözler sekmesindeki değ
 | Spotify bağlantısı | Bağlı / İzin yok / Uygulama kapalı | İzni aç (Sistem Ayarları derin bağlantısı) |
 | Müzik bağlantısı | Aynı | Aynı |
 | Sistem sesi | Analiz ediliyor / İzin yok (yumuşak nabız) | İzni aç |
-| Söz kaynağı | Bu şarkı: LRCLIB, aligned / Bulunamadı | Dosya ekle |
+| Söz kaynağı | Bu şarkı: LRCLIB, exact veya estimated / Bulunamadı | Dosya ekle |
 | Kilit ekranı katmanı | Kapalı / Etkin / Bu macOS'ta desteklenmiyor | Sahne Modu'nu dene |
 | Güç | AC 60 fps / Pil 30 fps / Termal kısıtlama | — |
 | Güncelleme | Güncel / Yeni sürüm var | Güncelle |

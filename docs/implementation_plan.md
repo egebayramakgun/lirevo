@@ -71,7 +71,7 @@ Toplam v1.0 (M0–M9): ~7–9 hafta.
 | M0-S1 | Core Audio process tap: global sistem sesi, izin akışı, macOS 14.2 / 15 / 26 | 48 kHz örnekler halka arabellekte, CPU < %1, izin metni görünüyor | ScreenCaptureKit ses yolu; o da yoksa yalnız SyntheticPulse |
 | M0-S2 | Spotify + Müzik AppleScript: pozisyon doğruluğu, bildirimler, kapak, oynatıcı kapalıyken davranış | Pozisyon hatası < 50 ms interpolasyonla; oynatıcıyı istemeden açmıyor | Bildirim + daha seyrek yoklama |
 | M0-S3 | LRCLIB isabet oranı: 200 parçalık korpusla (TR/EN/ES/JP/KR) | ≥ %80 senkron söz | Yerel dosya desteğini (M5-T4) öne çek, söz bulunamayan durum deneyimini güçlendir |
-| M0-S4 | Onset hizalama prototipi: 20 parça üzerinde elle işaretlenmiş kelime zamanlarına karşı | Medyan hata ≤ 120 ms | `estimated` + dolgu animasyonuyla yetin |
+| M0-S4 | Onset hizalama prototipi: 20 parça üzerinde elle işaretlenmiş kelime zamanlarına karşı (**başarısız**, yedek geçerli — `docs/spikes/S4.md`) | Medyan hata ≤ 120 ms | `estimated` + dolgu animasyonuyla yetin |
 | M0-S5 | Kilit ekranı üstü pencere (private SkyLight) | macOS 26 güncel build'de kilitliyken görünür, kilit açılınca temiz kapanır, çökme yok | Özellik v1'den çıkar, Sahne Modu birincil |
 | M0-S6 | SwiftUI `distortionEffect` ile Fisheye performansı (5K ekran; elde yok, dahili 7,7 MP / 120 Hz'de ölçüldü, 5K açık risk — `docs/spikes/S6.md`) | 60 fps, GPU < 2 ms | Metal'de offscreen doku + lens pass |
 
@@ -147,7 +147,7 @@ Bu aşama sonunda uygulama tek başına anlamlıdır (Lumn-eşdeğeri). **İç d
 | M5-T4 | `LocalFileProvider` (güvenli klasör yer imi) | — |
 | M5-T5 | `LRCLIBProvider` (get → search → puanlama, User-Agent, zaman aşımı, degraded) | LirevoBench ile isabet oranı raporu |
 | M5-T6 | `WordTimingEstimator` (dil duyarlı hece) | TR/EN/ES hece testleri |
-| M5-T7 | `OnsetAligner` (vokal bandı flux, monoton DP eşleme, satır satır önbelleğe yazma) | M0-S4 korpusunda medyan ≤ 120 ms |
+| ~~M5-T7~~ | ~~`OnsetAligner` (vokal bandı flux, monoton DP eşleme, satır satır önbelleğe yazma)~~ Ertelendi: M0-S4 başarısız, v1'de `estimated` + dolgu (`docs/spikes/S4.md`) | — |
 | M5-T8 | `LyricsTimeline`: zamana göre aktif satır/kelime/ilerleme (ikili arama) | ≤ 20 µs/sorgu |
 | M5-T9 | Stil: Visual (en basit, ilk) | Snapshot testleri |
 | M5-T10 | Stil: Fisheye (`Lens.metal` + `distortionEffect`) | 60 fps; Sahne Modu'nda süreç CPU'su < %15 (M1 Pro, 60 fps; S6 başlangıç değeri %42) |
