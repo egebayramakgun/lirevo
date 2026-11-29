@@ -2,6 +2,7 @@
 
 import Analysis
 import AppKit
+import SwiftUI
 import Core
 import NowPlaying
 import Observation
@@ -21,6 +22,7 @@ final class AppEnvironment {
     let nowPlaying: NowPlayingServices
     let nowPlayingModel: NowPlayingModel
     let audioAnalysis: AudioAnalysisService
+    let analysisMonitor: AnalysisMonitor
     private var audioActivation: Task<Void, Never>?
 
     /// Kullanıcı sistem sesi analizine izin verdi mi ("İzin ver…" tıklandı). İzin istemi yalnız bundan sonra çıkar.
@@ -49,6 +51,7 @@ final class AppEnvironment {
             eventBus: eventBus, source: audioSource ?? AudioTapSession(),
             enabled: defaults.bool(forKey: Self.systemAudioEnabledKey))
         self.defaults = defaults
+        analysisMonitor = AnalysisMonitor(eventBus: eventBus)
 
         let registry = healthRegistry
         let database = database
@@ -105,6 +108,22 @@ final class AppEnvironment {
         #else
         false
         #endif
+    }
+
+    /// Sistem Durumu satırının açıklama satırı (yalnız "Sistem sesi" için: ne yapıldığı ve tempo).
+    func statusDetail(for entry: HealthEntry) -> Text? {
+        guard entry.id == .systemAudio, entry.state.isOperational else { return nil }
+        switch analysisMonitor.mode {
+        case .idle:
+            return Text("Waiting for music")
+        case .synthetic:
+            return Text("Soft pulse (no audio)")
+        case .analyzing:
+            if let bpm = analysisMonitor.tempoBPM {
+                return Text("Analyzing · \(Int(bpm.rounded())) BPM")
+            }
+            return Text("Analyzing")
+        }
     }
 
     /// "Sistem sesi" satırı: izin istenmediyse "İzin ver…" (tap kısa süre açılır, istem çıkar); çalarken sessizlik

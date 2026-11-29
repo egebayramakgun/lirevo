@@ -9,13 +9,16 @@ struct SystemStatusView: View {
     let model: SystemStatusModel
     let showsSampleNotice: Bool
     var action: (HealthEntry) -> StatusRowAction? = { _ in nil }
+    var detail: (HealthEntry) -> Text? = { _ in nil }
+    /// Açıklama satırının canlı verisi (açıkken abone olunur).
+    var monitor: AnalysisMonitor?
 
     static let windowID = "systemStatus"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             List(model.entries) { entry in
-                SystemStatusRow(entry: entry, action: action(entry))
+                SystemStatusRow(entry: entry, action: action(entry), detail: detail(entry))
             }
             .listStyle(.inset)
             .accessibilityIdentifier("status.list")
@@ -38,6 +41,8 @@ struct SystemStatusView: View {
         }
         .frame(minWidth: 420, idealWidth: 460, minHeight: 320, idealHeight: 380)
         .task { await model.refresh() }
+        .onAppear { monitor?.start() }
+        .onDisappear { monitor?.stop() }
     }
 }
 
@@ -64,6 +69,7 @@ struct StatusRowAction {
 private struct SystemStatusRow: View {
     let entry: HealthEntry
     let action: StatusRowAction?
+    let detail: Text?
 
     var body: some View {
         HStack(spacing: 10) {
@@ -71,7 +77,15 @@ private struct SystemStatusRow: View {
                 .foregroundStyle(entry.state.tint)
                 .font(.title3)
                 .accessibilityHidden(true)
-            entry.id.displayName
+            VStack(alignment: .leading, spacing: 1) {
+                entry.id.displayName
+                if let detail {
+                    detail
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .accessibilityIdentifier("status.detail.\(entry.id.rawValue)")
+                }
+            }
             Spacer()
             entry.state.title
                 .foregroundStyle(.secondary)

@@ -22,10 +22,19 @@ struct LirevoApp: App {
             SystemStatusView(
                 model: environment.systemStatus,
                 showsSampleNotice: environment.usesSampleServices,
-                action: { environment.statusAction(for: $0) }
+                action: { environment.statusAction(for: $0) },
+                detail: { environment.statusDetail(for: $0) },
+                monitor: environment.analysisMonitor
             )
         }
         .windowResizability(.contentSize)
         .defaultPosition(.center)
+
+        #if DEBUG
+        Window(Text(verbatim: "Audio Analysis"), id: AudioDebugView.windowID) {
+            AudioDebugView(monitor: environment.analysisMonitor)
+        }
+        .defaultPosition(.center)
+        #endif
     }
 }

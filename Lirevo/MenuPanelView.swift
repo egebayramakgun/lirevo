@@ -92,6 +92,16 @@ struct MenuPanelView: View {
             Button("System Status", action: openSystemStatus)
                 .buttonStyle(.borderless)
                 .accessibilityIdentifier("panel.systemStatus")
+            #if DEBUG
+            Button {
+                NSApplication.shared.activate()
+                openWindow(id: AudioDebugView.windowID)
+            } label: {
+                Text(verbatim: "Audio Debug")
+            }
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier("panel.audioDebug")
+            #endif
             Spacer()
             Button("Quit") {
                 NSApplication.shared.terminate(nil)
