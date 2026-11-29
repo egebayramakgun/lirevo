@@ -114,7 +114,7 @@ Toplam v1.0 (M0–M9): ~7–9 hafta.
 |---|---|---|
 | M3-T1 | `AudioTap` (process tap, kilitsiz halka arabellek, aç/kapa yaşam döngüsü) | Gerçek zamanlı iş parçacığında ayırma yok (Instruments ile doğrula) |
 | M3-T2 | `FFTAnalyzer` (vDSP, 32 log bant, RMS, flux) | Sentetik sinüs testleri |
-| M3-T3 | `BeatTracker` + tempo | Metronom kaydında ≥ %90 vuruş tespiti |
+| M3-T3 | `BeatTracker` + tempo | Metronom kaydında ≥ %90 vuruş tespiti (program üretimi metronom; `Tests/AnalysisTests/BeatTrackerTests.swift`) |
 | M3-T4 | `EnergyEnvelope` (kısa/uzun oran) | Sentetik crescendo testi |
 | M3-T5 | `SyntheticPulse` yedeği | İzin yokken `AnalysisFrame.isSynthetic = true` akıyor |
 | M3-T6 | Sistem Durumu + debug overlay (bant çubukları, sadece DEBUG) | — |
