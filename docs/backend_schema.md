@@ -311,7 +311,7 @@ struct AnalysisFrame: Sendable {
 
 ## 6. Olay kataloğu (EventBus)
 
-Her olay ayrı bir `BusEvent` tipidir ve yayınlayan servisin modülünde tanımlanır (`trd.md` §3.1). Aşağıdaki adlar o tiplerin adlarıdır (`trackChanged` → `TrackChanged`). Şu an tanımlı olanlar: `Core.HealthChanged`, `NowPlaying.PlaybackChanged`, `NowPlaying.TrackChanged`, `NowPlaying.ArtworkChanged`, `NowPlaying.SeekDetected`. `playbackChanged` her konum örneğinde değil, yalnız durum/parça/seek/aktif kaynak değişiminde yayınlanır.
+Her olay ayrı bir `BusEvent` tipidir ve yayınlayan servisin modülünde tanımlanır (`trd.md` §3.1). Aşağıdaki adlar o tiplerin adlarıdır (`trackChanged` → `TrackChanged`). Şu an tanımlı olanlar: `Core.HealthChanged`, `NowPlaying.PlaybackChanged`, `NowPlaying.TrackChanged`, `NowPlaying.ArtworkChanged`, `NowPlaying.SeekDetected`, `Palette.PaletteReady`. `playbackChanged` her konum örneğinde değil, yalnız durum/parça/seek/aktif kaynak değişiminde yayınlanır.
 
 | Olay | Yayınlayan | Yük | Tüketenler |
 |---|---|---|---|
@@ -321,7 +321,7 @@ Her olay ayrı bir `BusEvent` tipidir ve yayınlayan servisin modülünde tanım
 | `seekDetected` | PlaybackClock | `from`, `to` | SceneEngine |
 | `lyricsReady` | Lyrics | `LyricsDocument` | SceneEngine, Translator |
 | `lyricsUnavailable` | Lyrics | `trackID`, `reason` | SceneEngine, Menü |
-| `paletteReady` | Palette | `ResolvedPalette` | SceneEngine |
+| `paletteReady` | Palette | `trackID?`, `ResolvedPalette`, `ExtractedPalette?` | SceneEngine, menü paneli |
 | `analysisFrame` | Analysis | `AnalysisFrame` (≈ 94 Hz) | SceneEngine, ClipBuffer |
 | `lockStateChanged` | LockStateMonitor | `isLocked` | VisibilityPolicy, Presentation |
 | `screensChanged` | Platform | `[ScreenDescriptor]` | Presentation |

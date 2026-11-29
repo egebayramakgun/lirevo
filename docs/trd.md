@@ -171,12 +171,14 @@ Ticari sağlayıcı uygulanmaz. `LyricsProvider` protokolü, ileride eklenecek s
 
 ### 4.3 Palette
 - Kapak: Spotify URL → indir (önbellek, 300×300 küçült). Music → raw data. Yedek: iTunes Search API `entity=song`.
-- Çıkarım: 64×64'e küçült → OKLab'da k-means (k=5, 8 iterasyon, deterministik tohum) → küme ağırlığı × kroma ile puanla.
-  - `primary`: en yüksek puan
-  - `highlight`: primary'den ΔE ≥ 25 olan en canlı
-  - `secondary`: düşük kroma, söz ikincil metni için
-- Çıkarılan 3 rolün sahnedeki 5 renk rolüne eşlenmesi: `backend_schema.md` §5.1.
-- Kontrast koruyucu: söz metni koyu zemin üzerinde ≥ 4.5:1; sağlanmazsa L kanalını yükselt.
+- Çıkarım (`Palette/PaletteExtractor.swift`): 64×64'e küçült (saydam pikseller atlanır) → OKLab'da k-means (k=5, 8 iterasyon; deterministik başlangıç: ilk merkez ortalama, sonrakiler en uzak piksel, rastgelelik yok) → %2'den küçük kümeler elenir → küme ağırlığı × (kroma + 0,01) ile puanla. Release derlemede ~4 ms/kapak (M1 Pro).
+  - `primary`: en yüksek puan (monokromda en ağır küme)
+  - `highlight`: primary'den ΔE ≥ 25 (CIE76, CIELAB ölçeği) olan en canlı; yoksa primary tonunda açıklığı kaydırılmış türev
+  - `secondary`: en düşük kromalı kayda değer küme
+  - Monokrom: ağırlıklı ortalama kroma < 0,035
+- Çıkarılan 3 rolün sahnedeki 5 renk rolüne eşlenmesi: `backend_schema.md` §5.1 (`PaletteMapper`).
+- Kontrast koruyucu (`ContrastGuard`): `lyric` ve `highlight` ≥ 4.5:1, `secondary` ≥ 3:1; sağlanmazsa ton korunarak OKLab L yükseltilir. Referans zemin **bağıl parlaklığı ≤ 0,05** olan koyu zemindir: sahne zemini (Sahne Modu'nda karartılmış kapak) ve masaüstü scrim'i metnin arkasında bu sınırı korumakla yükümlüdür (M4/M6). Işık rolleri metin değildir, dokunulmaz.
+- `PaletteService` (aktör, `palette` sağlığı): önce `palette_cache` (anahtar: ham veri için `sha1:<hex>`, URL için URL), yoksa kapak (veri ya da yalnız HTTPS URL, ≤ 10 MB, 8 sn zaman aşımı) çözülür, çıkarılır, önbelleğe yazılır ve `PaletteReady` yayınlanır. Kapak yok/bozuksa yayın yapılmaz (son palet kalır), sağlık `degraded`. Art arda isteklerde yalnız sonuncusu yayınlanır. Palette modülü NowPlaying'i bilmez; `TrackChanged`/`ArtworkChanged` → `PaletteService.update` bağlantısı uygulama katmanındadır.
 - Renk geçişi: parça değişiminde 800 ms OKLab interpolasyon.
 
 ### 4.4 Analysis (ses)

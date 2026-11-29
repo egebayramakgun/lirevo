@@ -174,7 +174,7 @@ Genel: 720×520 pt, `NavigationSplitView`, sağda form. Her değişiklik **canl�
 
 - Paletten üç rol: `lyric` (ana metin), `highlight` (aktif kelime, ilerleme), `secondary` (gelecek/ikincil metin).
 - Metin her zaman koyu sahne zemini üzerinde (masaüstü hedefinde metin arkasında %35 karartılmış yumuşak gölge "scrim", yarıçap 40) — açık duvar kâğıtlarında okunabilirlik için.
-- Kontrast: `lyric` ve `highlight` ≥ 4.5:1, `secondary` ≥ 3:1 (scrim üzerinde hesaplanır).
+- Kontrast: `lyric` ve `highlight` ≥ 4.5:1, `secondary` ≥ 3:1. Hesap, bağıl parlaklığı 0,05 olan koyu zemine göre yapılır; scrim ve sahne zemini metnin arkasında bu sınırın altında kalmalıdır (`trd.md` §4.3).
 - Kontrastı Artır açıkken: scrim %60, ikincil metin `lyric` rengine yaklaşır, glow azalır.
 - Siyah-beyaz kapaklar: palet monokrom gelirse sahnenin "nötr aksan" rengi (sıcak beyaz) kullanılır.
 
