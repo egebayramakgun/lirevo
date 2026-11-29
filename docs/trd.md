@@ -244,7 +244,7 @@ struct SceneFrame: Sendable {
 ### 4.7 Presentation
 
 **OverlayWindowManager**
-- Ekran başına iki `NSPanel`: `rim` ve `content` (sözler + kart).
+- Ekran başına `NSPanel`'ler: `rim` ve `content` (sözler + kart). **Tam ekran pencere kullanılmaz** (M4-T1 bulgusu: Lightshot gibi araçlar `sharingType`'ı dikkate almadan imlecin altındaki en üst pencereyi seçiyor ve tam ekran siyah görüntü veriyor): ışık kenar başına ince şerit pencerelerle (kalınlık + parıltı), sözler/kart kendi alanı boyutunda pencereyle çizilir.
 - Ortak ayarlar: `styleMask = [.borderless, .nonactivatingPanel]`, `isOpaque = false`, `backgroundColor = .clear`, `hasShadow = false`, `ignoresMouseEvents = true` (kart etkileşimli olduğunda kart bölgesi için ayrı küçük panel), `collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]`, `sharingType = .none` (ekran paylaşımı dışı bırakma girişimi; tüm yakalama yöntemlerinde garanti değildir).
 - Ekran değişimi: `NSApplication.didChangeScreenParametersNotification` → pencereleri yeniden kur.
 - Uygulama (`Presentation/OverlayWindowManager.swift`, M4-T1): katman başına yönetici; ekran kimliği (`CGDirectDisplayID`) başına bir `OverlayPanel` (`canBecomeKey/Main = false`, `isMovable = false`, `hidesOnDeactivate = false`, animasyonsuz). Yeniden kurulumda yeni ekranlara pencere eklenir, kaybolanlarınki kapanır, var olanların çerçevesi güncellenir. Pencereler ilk görünür olduğunda kurulur. `tearDown()` ile kapatılır (`isolated deinit` macOS 15.4+ ister). Geçici görünürlük (`OverlayController`): müzik çalarken görünür, duraklatma/durmadan 30 sn sonra gizlenir; tam `VisibilityPolicy` sonra.
