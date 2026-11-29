@@ -63,6 +63,9 @@ import Testing
             #expect(color.isInSRGBGamut, "gamut dışı")
             #expect(color.L.isFinite && color.a.isFinite && color.b.isFinite)
         }
+        // Işık rolleri koyu olamaz (ekran kenarı ışığı).
+        #expect(resolved.rimPrimary.L >= PaletteMapper.minimumRimLightness - 1e-9)
+        #expect(resolved.rimSecondary.L >= PaletteMapper.minimumRimLightness - 1e-9)
         // lyric neredeyse beyaz: L ≥ 0,95'e yakın, kroma ≤ 0,03.
         #expect(resolved.lyric.chroma <= 0.03 + 1e-9 && resolved.lyric.L >= 0.94)
         if let expected = cover.expectMonochrome {
@@ -85,6 +88,18 @@ import Testing
         // Küçük (%5) ama canlı sarı kare vurgu olur.
         let green = try PaletteExtractor.extract(imageData: Self.covers[7].data)
         #expect(green.highlight.deltaE76(to: OKLab(sRGB: SIMD3(1.0, 0.9, 0.1))) < 8)
+    }
+
+    @Test func darkPrimaryIsLiftedForRimButKeepsHue() throws {
+        let navy = try PaletteExtractor.extract(imageData: Self.covers[1].data)
+        #expect(navy.primary.L < 0.4)
+        let resolved = PaletteMapper.resolve(navy)
+        #expect(abs(resolved.rimPrimary.L - PaletteMapper.minimumRimLightness) < 1e-6)
+        #expect(abs(resolved.rimPrimary.hue - navy.primary.hue) < 1e-6)
+        // Zaten açık olan ışık rengi değişmez.
+        let red = try PaletteExtractor.extract(imageData: Self.covers[0].data)
+        let redRim = PaletteMapper.resolve(red).rimPrimary
+        #expect(redRim.distance(to: red.primary.clampedToSRGB()) < 1e-6, "\(redRim) \(red.primary)")
     }
 
     @Test func monochromeCoverUsesNeutralAccent() throws {
@@ -212,6 +227,6 @@ import Testing
         var received: [PaletteReady] = []
         for await event in events { received.append(event) }
         #expect(received.count == 2)
-        #expect(received[1].palette.rimPrimary.chroma >= received[0].palette.rimPrimary.chroma)
+        #expect(received[1].palette.rimPrimary.chroma >= received[0].palette.rimPrimary.chroma - 1e-6, "\(received[0].palette.rimPrimary) \(received[1].palette.rimPrimary)")
     }
 }

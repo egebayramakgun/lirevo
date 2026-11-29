@@ -301,10 +301,11 @@ struct AnalysisFrame: Sendable {
 | `lyric` | `primary`'nin tonu (hue), OKLab L ≈ 0.95, kroma ≤ 0.03 | Çok açık, neredeyse beyaz; albüm tonunu hafifçe taşır |
 | `highlight` | `highlight` | Aktif kelime, ilerleme çubuğu |
 | `secondary` | `secondary` | Gelecek/ikincil metin |
-| `rimPrimary` | `primary` | Işık gradient'inin 1. rengi |
-| `rimSecondary` | `highlight` | Işık gradient'inin 2. rengi |
+| `rimPrimary` | `primary` | Işık gradient'inin 1. rengi; OKLab L < 0,55 ise ton korunarak 0,55'e yükseltilir |
+| `rimSecondary` | `highlight` | Işık gradient'inin 2. rengi; aynı alt sınır |
 
 - Kontrast koruyucu (`trd.md` §4.3, `ui_ux_brief.md` §9) eşlemeden **sonra** uygulanır.
+- Işık rollerinin alt açıklık sınırı (L ≥ 0,55; kullanıcı kararı 2026-11-30): ekran kenarı ışığında koyu renk ışık vermez; koyu kapaklarda `primary` neredeyse siyah çıkıyordu (M2-T8 gözlemi). Sınır `saturationBoost`'tan sonra uygulanır, metin rollerini etkilemez.
 - Monokrom kapakta (`is_monochrome = 1`) `highlight` ve `rimSecondary` sahnenin nötr aksan rengine (sıcak beyaz) düşer.
 - Elle renk modunda (`color.mode = "manual"`) beş rolün her biri bağımsız ayarlanır (`color.manual.*`, §4); eşleme uygulanmaz.
 - `saturationBoost` albüm modunda yalnız `highlight`, `rimPrimary` ve `rimSecondary` kromasına uygulanır; `lyric` etkilenmez.

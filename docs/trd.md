@@ -177,7 +177,7 @@ Ticari sağlayıcı uygulanmaz. `LyricsProvider` protokolü, ileride eklenecek s
   - `secondary`: en düşük kromalı kayda değer küme
   - Monokrom: ağırlıklı ortalama kroma < 0,035
 - Çıkarılan 3 rolün sahnedeki 5 renk rolüne eşlenmesi: `backend_schema.md` §5.1 (`PaletteMapper`).
-- Kontrast koruyucu (`ContrastGuard`): `lyric` ve `highlight` ≥ 4.5:1, `secondary` ≥ 3:1; sağlanmazsa ton korunarak OKLab L yükseltilir. Referans zemin **bağıl parlaklığı ≤ 0,05** olan koyu zemindir: sahne zemini (Sahne Modu'nda karartılmış kapak) ve masaüstü scrim'i metnin arkasında bu sınırı korumakla yükümlüdür (M4/M6). Işık rolleri metin değildir, dokunulmaz.
+- Kontrast koruyucu (`ContrastGuard`): `lyric` ve `highlight` ≥ 4.5:1, `secondary` ≥ 3:1; sağlanmazsa ton korunarak OKLab L yükseltilir. Referans zemin **bağıl parlaklığı ≤ 0,05** olan koyu zemindir: sahne zemini (Sahne Modu'nda karartılmış kapak) ve masaüstü scrim'i metnin arkasında bu sınırı korumakla yükümlüdür (M4/M6). Işık rolleri kontrast koruyucuya girmez; bunun yerine alt açıklık sınırı (OKLab L ≥ 0,55, ton korunur) uygulanır (`backend_schema.md` §5.1).
 - `PaletteService` (aktör, `palette` sağlığı): önce `palette_cache` (anahtar: ham veri için `sha1:<hex>`, URL için URL), yoksa kapak (veri ya da yalnız HTTPS URL, ≤ 10 MB, 8 sn zaman aşımı) çözülür, çıkarılır, önbelleğe yazılır ve `PaletteReady` yayınlanır. Kapak yok/bozuksa yayın yapılmaz (son palet kalır), sağlık `degraded`. Art arda isteklerde yalnız sonuncusu yayınlanır. Palette modülü NowPlaying'i bilmez; `TrackChanged`/`ArtworkChanged` → `PaletteService.update` bağlantısı uygulama katmanındadır.
 - Renk geçişi: parça değişiminde 800 ms OKLab interpolasyon.
 

@@ -53,6 +53,8 @@ public struct PaletteReady: BusEvent, Equatable {
 public enum PaletteMapper {
     /// Monokrom kapaklarda vurgu: sahnenin nötr aksanı (sıcak beyaz).
     public static let neutralAccent = OKLab(L: 0.93, a: 0.004, b: 0.025)
+    /// Işık rollerinin en düşük açıklığı: ekran kenarı ışığında koyu renk ışık vermez (kullanıcı kararı, 2026-11-30).
+    public static let minimumRimLightness = 0.55
 
     public static func resolve(_ extracted: ExtractedPalette, saturationBoost: Double = 0) -> ResolvedPalette {
         let p = extracted.primary
@@ -61,12 +63,17 @@ public enum PaletteMapper {
         let accent = extracted.isMonochrome ? neutralAccent : extracted.highlight
         let boost = 1 + max(-1, min(saturationBoost, 1))
         func boosted(_ c: OKLab) -> OKLab { c.with(chroma: c.chroma * boost).clampedToSRGB() }
+        /// Işık rolü: doygunluk ayarı + alt açıklık sınırı (ton korunur).
+        func rim(_ c: OKLab) -> OKLab {
+            let b = boosted(c)
+            return b.L >= minimumRimLightness ? b : b.with(L: minimumRimLightness).clampedToSRGB()
+        }
         let mapped = ResolvedPalette(
             lyric: lyric,
             highlight: boosted(accent),
             secondary: extracted.secondary,
-            rimPrimary: boosted(p),
-            rimSecondary: boosted(accent))
+            rimPrimary: rim(p),
+            rimSecondary: rim(accent))
         return ContrastGuard.apply(mapped)
     }
 }
