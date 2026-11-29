@@ -186,7 +186,10 @@ Ticari sağlayıcı uygulanmaz. `LyricsProvider` protokolü, ileride eklenecek s
 - Hiçbir süreç ses çıkarmıyorken tap geri çağırma üretmez (0 örnek); bu "izin yok" sessizliğinden (sıfır değerli örnekler) farklıdır ve hata sayılmaz.
 - Varsayılan çıkış aygıtı değişiminde (`kAudioHardwarePropertyDefaultOutputDevice` dinleyicisi) aggregate yeniden kurulur.
 - İzin reddi hata kodu üretmez; tap tam sıfır örnek verir. Oynatıcı `playing` iken 3 sn dijital sessizlik → `systemAudio` `degraded` ("ses alınamıyor, izin kapalı olabilir") ve SyntheticPulse; ses gelince otomatik `ok`.
-- `FFTAnalyzer`: 2048 örnek, hop 512, Hann pencere, vDSP. Çıktı: 32 log-ölçekli bant, RMS, spektral akı.
+- `FFTAnalyzer` (`Analysis/FFTAnalyzer.swift`): 2048 örnek, hop 512, Hann pencere (`vDSP_HANN_NORM`, birim güç ölçekli), vDSP. Çıktı: 32 log-ölçekli bant, RMS, spektral akı.
+  - Bantlar 30 Hz–16 kHz log aralıklı; alt bantlar bir FFT kutusundan (23,4 Hz) dar olduğu için her banda en az bir kutu düşecek şekilde kaydırılır. Bant değeri = kutu güçleri toplamının dB'si; 0 dB = kutuya denk gelen tam ölçekli sinüs (referans pencere toplamından hesaplanır). Bant sınırına denk gelen sinüs −0,8 dB'ye kadar düşük okunur. 0…1 ölçek: `(dB + 70) / 70`.
+  - Akı: `log(1 + 1000·|X|/Σw)` değerindeki pozitif değişimin kutu başına ortalaması (30 Hz–16 kHz); sönme akı üretmez.
+  - `SpectrumFramer`: keyfi büyüklükte gelen mono örneklerden dairesel arabellekle her 512 örnekte bir kare; zaman damgası pencere merkezi. Parça boyutu sonucu değiştirmez. Release derlemede 10 sn ses ≈ 12 ms'de analiz edilir (M1 Pro; gerçek zamanın ~800 katı).
 - `BeatTracker`: Spektral akı tepe noktaları + uyarlanabilir eşik, tempo tahmini (otokorelasyon, 70–180 BPM).
 - `EnergyEnvelope`: 2 sn ve 8 sn hareketli ortalama → "nakarat/yükseliş" algısı (kısa/uzun oranı > 1.3).
 - `SyntheticPulse` (yedek): Ses izni yoksa; kelime başlangıçları + sabit 0.5 Hz nefes dalgası ile nabız üretir.

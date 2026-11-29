@@ -282,7 +282,7 @@ struct ResolvedPalette: Sendable, Equatable {
 struct AnalysisFrame: Sendable {
     let time: TimeInterval
     let rms: Float
-    let bands: [Float]        // 32 log bant, 0..1
+    let bands: [Float]        // 32 log bant, 0..1 ((dB + 70) / 70; 0 dB = tam ölçekli sinüs)
     let flux: Float
     let beat: Bool
     let beatConfidence: Float
@@ -312,7 +312,7 @@ struct AnalysisFrame: Sendable {
 
 ## 6. Olay kataloğu (EventBus)
 
-Her olay ayrı bir `BusEvent` tipidir ve yayınlayan servisin modülünde tanımlanır (`trd.md` §3.1). Aşağıdaki adlar o tiplerin adlarıdır (`trackChanged` → `TrackChanged`). Şu an tanımlı olanlar: `Core.HealthChanged`, `NowPlaying.PlaybackChanged`, `NowPlaying.TrackChanged`, `NowPlaying.ArtworkChanged`, `NowPlaying.SeekDetected`, `Palette.PaletteReady`. `playbackChanged` her konum örneğinde değil, yalnız durum/parça/seek/aktif kaynak değişiminde yayınlanır.
+Her olay ayrı bir `BusEvent` tipidir ve yayınlayan servisin modülünde tanımlanır (`trd.md` §3.1). Aşağıdaki adlar o tiplerin adlarıdır (`trackChanged` → `TrackChanged`). Şu an tanımlı olanlar: `Core.HealthChanged`, `NowPlaying.PlaybackChanged`, `NowPlaying.TrackChanged`, `NowPlaying.ArtworkChanged`, `NowPlaying.SeekDetected`, `Palette.PaletteReady`, `Analysis.AnalysisFrame` (tampon 8). `playbackChanged` her konum örneğinde değil, yalnız durum/parça/seek/aktif kaynak değişiminde yayınlanır.
 
 | Olay | Yayınlayan | Yük | Tüketenler |
 |---|---|---|---|
