@@ -4,11 +4,12 @@ import AppKit
 import Core
 import SwiftUI
 
-/// Menü çubuğu paneli iskeleti. Bölümler docs/ui_ux_brief.md §4'e göre sonraki görevlerde eklenir:
-/// Şimdi çalıyor (M2-T8), sahneler ve hızlı geçişler (M7-T2).
+/// Menü çubuğu paneli. Şimdi çalıyor bölümü M2-T8; sahneler, hızlı geçişler ve söz stili M7-T2'de eklenir
+/// (docs/ui_ux_brief.md §4).
 struct MenuPanelView: View {
     let appInfo: AppInfo
     let status: SystemStatusModel
+    let nowPlaying: NowPlayingModel
 
     @Environment(\.openWindow) private var openWindow
 
@@ -22,7 +23,11 @@ struct MenuPanelView: View {
             }
             header
             Divider()
-            emptyState
+            if nowPlaying.item != nil {
+                NowPlayingSection(model: nowPlaying)
+            } else {
+                emptyState
+            }
             Divider()
             footer
         }

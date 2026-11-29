@@ -17,6 +17,7 @@ final class AppEnvironment {
     let database: AppDatabase
     let systemStatus: SystemStatusModel
     let nowPlaying: NowPlayingServices
+    let nowPlayingModel: NowPlayingModel
 
     /// Örnek (sahte) servisler kullanılıyor mu? Yalnız Debug derlemesinde, gerçek servisler gelene kadar.
     let usesSampleServices: Bool
@@ -34,21 +35,25 @@ final class AppEnvironment {
         usesSampleServices = includeSampleServices
         systemStatus = SystemStatusModel(registry: healthRegistry, eventBus: eventBus)
         nowPlaying = NowPlayingServices(appInfo: appInfo, eventBus: eventBus, database: database, sources: nowPlayingSources)
+        nowPlayingModel = NowPlayingModel(arbiter: nowPlaying.arbiter, clock: nowPlaying.clock, eventBus: eventBus)
 
         let registry = healthRegistry
         let database = database
         let samples = includeSampleServices ? SampleHealthServices.make(eventBus: eventBus) : []
         let status = systemStatus
         let sources = nowPlaying.sources
+        let palette = nowPlaying.palette
         Task {
             // Sıra docs/app_flow.md §11 tablosunu izler; veritabanı en sonda.
             for source in sources { await registry.register(source) }
+            await registry.register(palette)
             for service in samples { await registry.register(service) }
             await registry.register(database)
             await database.startMaintenanceSchedule()
             await status.refresh()
         }
         systemStatus.startObserving()
+        nowPlayingModel.start()
         nowPlaying.start()
     }
 

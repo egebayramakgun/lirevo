@@ -3,6 +3,7 @@
 import AppKit
 import Core
 import NowPlaying
+import Palette
 import Persistence
 
 /// Çalma izleme servislerinin sahibi: kaynaklar, saat ve hakem (docs/trd.md §4.1).
@@ -13,9 +14,11 @@ final class NowPlayingServices {
     let clock: PlaybackClock
     let arbiter: SourceArbiter
     let sources: [any NowPlayingSource]
+    let palette: PaletteService
 
     private let eventBus: EventBus
     private var activityTask: Task<Void, Never>?
+    private var paletteTasks: [Task<Void, Never>] = []
     private var activity: (any NSObjectProtocol)?
 
     /// - Parameter sources: Testler için sahte kaynaklar; `nil` ise gerçek Spotify ve Müzik kaynakları.
@@ -29,6 +32,7 @@ final class NowPlayingServices {
         arbiter = SourceArbiter(
             sources: self.sources, clock: clock, eventBus: eventBus,
             offsetStore: DatabaseTrackOffsetStore(database: database))
+        palette = PaletteService(database: database, eventBus: eventBus, userAgent: appInfo.userAgent)
     }
 
     func start() {
@@ -37,6 +41,14 @@ final class NowPlayingServices {
         Task { await arbiter.start() }
         // Çalarken App Nap'i engelle: penceresiz menü çubuğu uygulamasında zamanlayıcılar ve Apple Event'ler
         // kısılır (docs/spikes/S4.md). Çalma durunca bırakılır.
+        // Parça ve kapak değişimi → palet (Palette modülü NowPlaying'i bilmez; köprü burada).
+        let tracks = eventBus.subscribe(to: TrackChanged.self)
+        let artworks = eventBus.subscribe(to: ArtworkChanged.self)
+        let palette = palette
+        paletteTasks = [
+            Task { for await event in tracks { await palette.update(trackID: event.track.id, artwork: event.track.artwork.map(Self.input)) } },
+            Task { for await event in artworks { await palette.update(trackID: event.track.id, artwork: event.track.artwork.map(Self.input)) } },
+        ]
         let changes = eventBus.subscribe(to: PlaybackChanged.self)
         activityTask = Task { [weak self] in
             for await change in changes {
@@ -48,6 +60,8 @@ final class NowPlayingServices {
     func stop() async {
         activityTask?.cancel()
         activityTask = nil
+        paletteTasks.forEach { $0.cancel() }
+        paletteTasks = []
         setKeepsActive(false)
         await arbiter.stop()
     }
@@ -58,6 +72,13 @@ final class NowPlayingServices {
         } else if !active, let token = activity {
             ProcessInfo.processInfo.endActivity(token)
             activity = nil
+        }
+    }
+
+    nonisolated static func input(_ artwork: ArtworkRef) -> ArtworkInput {
+        switch artwork {
+        case let .data(data): .data(data)
+        case let .url(url): .url(url)
         }
     }
 
