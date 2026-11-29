@@ -106,6 +106,7 @@ final class FakeCaptureSource: AudioCaptureSource, @unchecked Sendable {
     let stops = OSAllocatedUnfairLock(initialState: 0)
     private let running = OSAllocatedUnfairLock(initialState: false)
     private var thread: Thread?
+    private var finished: DispatchSemaphore?
 
     init(samples: [Float], speed: Double = 10, failStart: Bool = false) {
         self.samples = samples
@@ -119,7 +120,10 @@ final class FakeCaptureSource: AudioCaptureSource, @unchecked Sendable {
         running.withLock { $0 = true }
         let samples = samples, speed = speed, running = running
         let origin = HostTime.now()
+        let finished = DispatchSemaphore(value: 0)
+        self.finished = finished
         let thread = Thread {
+            defer { finished.signal() }
             var index = 0
             while index < samples.count, running.withLock({ $0 }) {
                 let count = min(512, samples.count - index)
@@ -135,9 +139,14 @@ final class FakeCaptureSource: AudioCaptureSource, @unchecked Sendable {
         self.thread = thread
     }
 
+    /// Gerçek `AudioDeviceStop` gibi: yazan iş parçacığı bitene kadar bekler (sonra halka arabellek serbest kalabilir).
     func stop() {
         running.withLock { $0 = false }
         stops.withLock { $0 += 1 }
+        if let finished {
+            _ = finished.wait(timeout: .now() + 2)
+            self.finished = nil
+        }
     }
 }
 
@@ -155,7 +164,7 @@ final class FakeCaptureSource: AudioCaptureSource, @unchecked Sendable {
         let bus = EventBus()
         let frames = bus.subscribe(to: AnalysisFrame.self, bufferLimit: 4096)
         let (samples, _) = Metronome.render(bpm: 120, seconds: 8, background: .none)
-        let source = FakeCaptureSource(samples: samples)
+        let source = FakeCaptureSource(samples: samples, speed: 4)
         let service = AudioAnalysisService(eventBus: bus, source: source, enabled: true)
         service.setActive(true)
         #expect(service.isRunning)
@@ -198,16 +207,25 @@ final class FakeCaptureSource: AudioCaptureSource, @unchecked Sendable {
         let zeros = [Float](repeating: 0, count: Int(4 * 48_000.0))
         let (music, _) = Metronome.render(bpm: 100, seconds: 2, background: .noise)
         let source = FakeCaptureSource(samples: zeros + music, speed: 8)
+        // Durum yoklanmaz, olaylar dinlenir: yük altında sessiz ve sesli kısım tek okumada işlenebilir ve
+        // `degraded` yalnız milisaniyeler sürebilir.
+        let changes = bus.subscribe(to: HealthChanged.self, bufferLimit: 64)
         let service = AudioAnalysisService(eventBus: bus, source: source, enabled: true)
         service.setActive(true)
-        #expect(await waitUntil { service.health == .degraded(reason: AudioAnalysisService.HealthReason.silent) })
-        #expect(await waitUntil { service.health == .ok })
+        var states: [HealthState] = []
+        let deadline = Date().addingTimeInterval(8)
+        for await change in changes where change.subsystem == .systemAudio {
+            states.append(change.state)
+            if states.last == .ok, states.contains(.degraded(reason: AudioAnalysisService.HealthReason.silent)) { break }
+            if Date() > deadline { break }
+        }
+        #expect(states == [.degraded(reason: AudioAnalysisService.HealthReason.silent), .ok], "\(states)")
         service.setActive(false)
     }
 
     @Test func stoppingPlaybackClearsSilenceWarning() async {
         let bus = EventBus()
-        let source = FakeCaptureSource(samples: [Float](repeating: 0, count: Int(5 * 48_000.0)), speed: 10)
+        let source = FakeCaptureSource(samples: [Float](repeating: 0, count: Int(20 * 48_000.0)), speed: 4)
         let service = AudioAnalysisService(eventBus: bus, source: source, enabled: true)
         service.setActive(true)
         #expect(await waitUntil { service.health == .degraded(reason: AudioAnalysisService.HealthReason.silent) })

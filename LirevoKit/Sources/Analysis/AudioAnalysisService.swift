@@ -11,6 +11,10 @@ import os
 /// çalıyor; sonra: sunum hedefi görünür) iken açıktır. Sistem sesi izni için istem açmadan sorgulama yapan public
 /// API olmadığından, kullanıcı izin vermeden tap hiç başlatılmaz (açılışta kontrolsüz istem yok).
 ///
+/// **Yedek nabız** (M3-T5): müzik çalarken gerçek ses yoksa (izin istenmedi, tap kurulamadı, 3 sn tam sessizlik,
+/// 3 sn hiç örnek gelmedi) `SyntheticPulse` kareleri (`isSynthetic = true`, 60 Hz) yayınlanır; gerçek ses gelince
+/// kendiliğinden durur. İkisi aynı anda yayınlanmaz.
+///
 /// **Sağlık** (`systemAudio`): etkin değilse `unavailable(audioCaptureNotRequested)`; tap kurulamazsa
 /// `unavailable(tapFailed)`; çalarken 3 sn tam sıfır örnek gelirse `degraded(audioSilent)` (izin reddi hata
 /// üretmez, sıfır örnek verir; oynatıcının sesi 0 da olabilir). Hiç geri çağırma gelmemesi (ses çıkmıyor) hata değildir.
@@ -22,6 +26,7 @@ public final class AudioAnalysisService: HealthReporting, @unchecked Sendable {
     }
 
     public static let silenceLimit: TimeInterval = 3
+    public static let syntheticInterval: TimeInterval = 1.0 / 60
     public let id = SubsystemID.systemAudio
 
     private let eventBus: EventBus
@@ -48,7 +53,18 @@ public final class AudioAnalysisService: HealthReporting, @unchecked Sendable {
     private var beatsSinceLog = 0
     private var peakSinceLog: Float = 0
 
-    public init(eventBus: EventBus, source: any AudioCaptureSource = AudioTapSession(), enabled: Bool) {
+    private var synthetic = SyntheticPulse()
+    private var syntheticTimer: DispatchSourceTimer?
+    private var tapFailed = false
+    private var lastSampleTime: Date?
+    private var wordOnsets: WordOnsetSource?
+    private let now: @Sendable () -> TimeInterval
+
+    public init(
+        eventBus: EventBus, source: any AudioCaptureSource = AudioTapSession(), enabled: Bool,
+        now: @escaping @Sendable () -> TimeInterval = { HostTime.seconds(from: 0, to: HostTime.now()) }
+    ) {
+        self.now = now
         self.eventBus = eventBus
         self.source = source
         self.enabled = enabled
@@ -60,6 +76,7 @@ public final class AudioAnalysisService: HealthReporting, @unchecked Sendable {
 
     deinit {
         timer?.cancel()
+        syntheticTimer?.cancel()
         source.stop()
         scratch.deallocate()
     }
@@ -98,6 +115,14 @@ public final class AudioAnalysisService: HealthReporting, @unchecked Sendable {
         }
     }
 
+    /// Yedek nabzın kelime başlangıçları (söz zaman çizelgesi, M5). `nil`: yalnız nefes dalgası.
+    public func setWordOnsets(_ source: WordOnsetSource?) {
+        queue.async { [self] in wordOnsets = source }
+    }
+
+    /// Testler için: yedek nabız açık mı.
+    public var isSynthesizing: Bool { queue.sync { syntheticTimer != nil } }
+
     /// Testler için: kuyruktaki işler bitene kadar bekler ve çalışıp çalışmadığını döndürür.
     public var isRunning: Bool { queue.sync { running } }
     public var overruns: Int { queue.sync { ring.overruns } }
@@ -107,6 +132,33 @@ public final class AudioAnalysisService: HealthReporting, @unchecked Sendable {
     private func update() {
         let shouldRun = enabled && (active || probing)
         if shouldRun && !running { startCapture() } else if !shouldRun && running { stopCapture() }
+        updateSynthetic()
+    }
+
+    /// Müzik çalarken gerçek ses yoksa yedek nabzı açar, varsa kapatır.
+    private func updateSynthetic() {
+        let starved = lastSampleTime.map { Date().timeIntervalSince($0) >= Self.silenceLimit } ?? true
+        let noAudio = !enabled || tapFailed || !running || silentSeconds >= Self.silenceLimit || starved
+        let needed = active && noAudio
+        if needed && syntheticTimer == nil {
+            synthetic.reset()
+            let timer = DispatchSource.makeTimerSource(queue: queue)
+            timer.schedule(deadline: .now(), repeating: Self.syntheticInterval, leeway: .milliseconds(2))
+            timer.setEventHandler { [weak self] in self?.emitSynthetic() }
+            timer.resume()
+            syntheticTimer = timer
+            logger.info("Yedek nabız açıldı")
+        } else if !needed, let timer = syntheticTimer {
+            timer.cancel()
+            syntheticTimer = nil
+            logger.info("Yedek nabız kapandı")
+        }
+    }
+
+    private func emitSynthetic() {
+        let t = now()
+        let onsets = wordOnsets?(t - 0.2, t) ?? []
+        eventBus.publish(synthetic.frame(at: t, onsets: onsets))
     }
 
     private func startCapture() {
@@ -117,14 +169,20 @@ public final class AudioAnalysisService: HealthReporting, @unchecked Sendable {
         } catch {
             logger.error("Tap kurulamadı: \(String(describing: error), privacy: .public)")
             setHealth(.unavailable(reason: HealthReason.tapFailed))
+            tapFailed = true
             return
         }
+        tapFailed = false
         running = true
         silentSeconds = 0
+        lastSampleTime = Date()
         if case .unavailable(HealthReason.tapFailed) = health { setHealth(.ok) }
         let timer = DispatchSource.makeTimerSource(queue: queue)
         timer.schedule(deadline: .now() + .milliseconds(10), repeating: .milliseconds(10), leeway: .milliseconds(2))
-        timer.setEventHandler { [weak self] in self?.drain() }
+        timer.setEventHandler { [weak self] in
+            self?.drain()
+            self?.updateSynthetic()
+        }
         timer.resume()
         self.timer = timer
         outputObserver = DefaultOutputObserver(queue: queue) { [weak self] in self?.outputChanged() }
@@ -137,6 +195,7 @@ public final class AudioAnalysisService: HealthReporting, @unchecked Sendable {
         source.stop()
         running = false
         silentSeconds = 0
+        lastSampleTime = nil
         // Çalma durdu: sessizlik uyarısı anlamsızlaşır.
         if case .degraded(HealthReason.silent) = health { setHealth(.ok) }
     }
@@ -157,13 +216,16 @@ public final class AudioAnalysisService: HealthReporting, @unchecked Sendable {
     private func drain() {
         while let chunk = ring.read(into: scratch) {
             if chunk.discontinuity { resetPipeline() }
+            lastSampleTime = Date()
             trackSilence(chunk)
+            // Sessizlikte (yedek nabız açıkken) gerçek kareler yayınlanmaz; analiz geri dönüşü görmek için sürer.
+            let publish = silentSeconds < Self.silenceLimit
             let samples = UnsafeBufferPointer(rebasing: scratch[0..<chunk.count])
             var frames = framer.append(samples, time: chunk.time)
             for i in frames.indices {
                 envelope.process(&frames[i])
                 beats.process(&frames[i])
-                eventBus.publish(frames[i])
+                if publish { eventBus.publish(frames[i]) }
             }
             framesPublished += frames.count
             beatsSinceLog += frames.filter(\.beat).count
