@@ -223,8 +223,9 @@ struct SceneFrame: Sendable {
 ### 4.6 Rendering
 
 **RimLightRenderer (Metal)**
-- Ekran başına bir `CAMetalLayer`. Sadece kenar bandı çizilir: dış dikdörtgenden `thickness + glow` içeri giren bir şerit mesh'i (pikselin ~%5–10'u).
-- Fragment shader: yuvarlatılmış dikdörtgen SDF (ekran köşe yarıçapı), notch kesiti SDF ile birleşim, mesafeye göre üstel düşüş, gradient açısı + zaman ile hue kayması.
+- Ekran başına dört şerit pencere, her birinde bir `CAMetalLayer` (`bgra8Unorm_srgb`, saydam, önceden çarpılmış alfa). Şerit kalınlığı = ışığın %1'e söndüğü mesafe (`thickness + ln(100)·(glow·0,6+4)`), ekranın kısa kenarının en fazla ¼'ü; varsayılan parametrelerle 1728×1117 ekranda 183 pt, ekranın %36'sı (`RimGeometry`). Her şerit pikselini ekran koordinatına çevirir, şeritler kesintisiz birleşir. Bir ekranın dört şeridi tek komut arabelleğinde, ekranın `displayLink`'iyle çizilir (`RimLightScreen`; kare hızı/güç M4-T7).
+- Ölçüm: 5K (5120×2880) çevrimdışı GPU medyan 0,55 ms (hedef ≤ 1 ms); dahili ekranda canlı medyan 0,53 ms, p95 5,7 ms (sıçramalar M4-T7'de incelenecek).
+- Fragment shader (`Rendering/RimLightShader.swift`, çalışma zamanında derlenir): yuvarlatılmış dikdörtgen SDF (dahili ekranda ~10 pt, harici 0), kenardan içeri uzaklık `d`; `d ≤ thickness` tam, sonra `exp(-(d − thickness)/(glow·0,6+4))`; köşede 1 piksel kenar yumuşatma; gradient konumu merkeze göre açıdan, saat yönünde `flowPeriod` (12 sn) turla akar, `stops`/`ratio` uygulanır; renkler doğrusal sRGB, `intensity` ile ölçeklenir. Notch kesiti M4-T3.
 - Notch alanı: `NSScreen.safeAreaInsets` + `auxiliaryTopLeftArea`/`auxiliaryTopRightArea` ile notch dikdörtgeni hesaplanır.
 - Parametre değişmiyorsa ve mod `Sabit` ise render durur (tek kare, `presentsWithTransaction`).
 

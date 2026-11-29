@@ -25,12 +25,26 @@ public final class OverlayWindowManager {
         }
     }
 
-    public typealias ContentFactory = @MainActor (NSScreen) -> NSView
+    /// Bir ekrandaki pencere parçası: ekrana göre çerçeve (AppKit, y yukarı) ve içerik.
+    public struct Piece {
+        public let frame: CGRect
+        public let view: NSView
+        public init(frame: CGRect, view: NSView) {
+            self.frame = frame
+            self.view = view
+        }
+    }
+
+    /// Ekran için parçalar. Tam ekran tek parça yerine yalnız gereken alanlar (ör. ışık şeritleri) önerilir:
+    /// tam ekran pencere üçüncü taraf ekran görüntüsü araçlarında sorun çıkarıyor (docs/manual_tests/M4.md).
+    public typealias ContentFactory = @MainActor (NSScreen) -> [Piece]
 
     public let layer: Layer
     public private(set) var isVisible = false
-    /// Ekran kimliği (`CGDirectDisplayID`) → pencere.
-    public private(set) var panels: [CGDirectDisplayID: OverlayPanel] = [:]
+    /// Ekran kimliği (`CGDirectDisplayID`) → pencereler.
+    public private(set) var panels: [CGDirectDisplayID: [OverlayPanel]] = [:]
+    /// Bir ekranın pencereleri kapandığında (ekran çıkarıldı, yeniden kurulum, `tearDown`).
+    public var onScreenRemoved: (@MainActor (CGDirectDisplayID) -> Void)?
 
     private let makeContent: ContentFactory
     private var observer: (any NSObjectProtocol)?
@@ -55,19 +69,20 @@ public final class OverlayWindowManager {
         for screen in screens {
             guard let id = screen.displayID else { continue }
             seen.insert(id)
-            if let panel = panels[id] {
-                if panel.frame != screen.frame { panel.setFrame(screen.frame, display: true) }
-            } else {
-                let panel = OverlayPanel(screen: screen, level: layer.level)
-                panel.contentView = makeContent(screen)
-                panels[id] = panel
+            if let existing = panels[id], existing.first?.screenFrame == screen.frame { continue }
+            // Yeni ekran ya da çerçevesi değişmiş ekran: parçalar yeniden üretilir (şerit boyutları ekrana bağlı).
+            removePanels(for: id)
+            let created = makeContent(screen).map { piece -> OverlayPanel in
+                let frame = piece.frame.offsetBy(dx: screen.frame.minX, dy: screen.frame.minY)
+                let panel = OverlayPanel(frame: frame, screenFrame: screen.frame, level: layer.level)
+                piece.view.frame = CGRect(origin: .zero, size: frame.size)
+                panel.contentView = piece.view
                 if isVisible { panel.orderFrontRegardless() }
+                return panel
             }
+            panels[id] = created
         }
-        for (id, panel) in panels where !seen.contains(id) {
-            panel.close()
-            panels[id] = nil
-        }
+        for id in panels.keys where !seen.contains(id) { removePanels(for: id) }
         logger.info("Katman pencereleri: \(self.panels.count, privacy: .public) ekran")
     }
 
@@ -75,7 +90,7 @@ public final class OverlayWindowManager {
         guard visible != isVisible else { return }
         isVisible = visible
         if visible && panels.isEmpty { rebuild() }
-        for panel in panels.values {
+        for panel in panels.values.joined() {
             if visible { panel.orderFrontRegardless() } else { panel.orderOut(nil) }
         }
     }
@@ -85,16 +100,28 @@ public final class OverlayWindowManager {
     public func tearDown() {
         if let observer { NotificationCenter.default.removeObserver(observer) }
         observer = nil
-        for panel in panels.values { panel.close() }
-        panels = [:]
+        for id in Array(panels.keys) { removePanels(for: id) }
         isVisible = false
+    }
+
+    /// Tüm pencereler (testler ve teşhis).
+    public var allPanels: [OverlayPanel] { Array(panels.values.joined()) }
+
+    private func removePanels(for id: CGDirectDisplayID) {
+        guard let existing = panels.removeValue(forKey: id) else { return }
+        for panel in existing { panel.close() }
+        onScreenRemoved?(id)
     }
 }
 
 /// Katman penceresi: odak almaz, tıklanamaz, saydam.
 public final class OverlayPanel: NSPanel {
-    public init(screen: NSScreen, level: NSWindow.Level) {
-        super.init(contentRect: screen.frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    /// Pencerenin ait olduğu ekranın çerçevesi (yeniden kurulumda değişim tespiti için).
+    public let screenFrame: CGRect
+
+    public init(frame: CGRect, screenFrame: CGRect, level: NSWindow.Level) {
+        self.screenFrame = screenFrame
+        super.init(contentRect: frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         isOpaque = false
         backgroundColor = .clear
         hasShadow = false
@@ -106,7 +133,7 @@ public final class OverlayPanel: NSPanel {
         self.level = level
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         sharingType = .none
-        setFrame(screen.frame, display: false)
+        setFrame(frame, display: false)
     }
 
     override public var canBecomeKey: Bool { false }

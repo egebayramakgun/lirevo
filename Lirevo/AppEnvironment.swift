@@ -62,11 +62,13 @@ final class AppEnvironment {
         let sources = nowPlaying.sources
         let palette = nowPlaying.palette
         let audio = audioAnalysis
+        let rimHealth = overlay.health
         Task {
             // Sıra docs/app_flow.md §11 tablosunu izler; veritabanı en sonda.
             for source in sources { await registry.register(source) }
             await registry.register(audio)
             await registry.register(palette)
+            await registry.register(rimHealth)
             for service in samples { await registry.register(service) }
             await registry.register(database)
             await database.startMaintenanceSchedule()
