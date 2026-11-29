@@ -27,7 +27,6 @@ enum SampleHealthServices {
     /// Spotify ve Müzik gerçek kaynaklarla gelir (M2).
     static func make(eventBus: EventBus?) -> [SampleHealthService] {
         [
-            SampleHealthService(id: .systemAudio, health: .degraded(reason: "sample: synthetic pulse"), eventBus: eventBus),
             SampleHealthService(id: .lyrics, health: .ok, eventBus: eventBus),
             SampleHealthService(id: .lockScreen, health: .disabled, eventBus: eventBus),
             SampleHealthService(id: .power, health: .ok, eventBus: eventBus),

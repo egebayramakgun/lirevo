@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import Analysis
 import AppKit
 import Core
 import Foundation
@@ -75,7 +76,7 @@ import Testing
         await model.refresh()
 
         // Spotify ve Müzik gerçek kaynaklarla gelir; örnekler yalnız henüz yazılmamış alt sistemler.
-        #expect(model.entries.map(\.id) == [.systemAudio, .lyrics, .lockScreen, .power, .updates])
+        #expect(model.entries.map(\.id) == [.lyrics, .lockScreen, .power, .updates])
         #expect(model.needsAttention)  // örnek Güncellemeler servisi `unavailable`
     }
 
@@ -104,12 +105,14 @@ import Testing
         // Gerçek oynatıcılara dokunmamak için sahte kaynaklar.
         let spotify = MockSource(player: .spotify, timeline: MockTimeline([]))
         let music = MockSource(player: .music, timeline: MockTimeline([]))
-        let environment = AppEnvironment(storage: storage, includeSampleServices: false, nowPlayingSources: [spotify, music])
+        let environment = AppEnvironment(
+            storage: storage, includeSampleServices: false, nowPlayingSources: [spotify, music],
+            audioSource: SilentCaptureSource(), defaults: Self.isolatedDefaults())
 
         #expect(!environment.usesSampleServices)
         #expect(environment.database.isPersistent)
         let registered = await eventually {
-            environment.systemStatus.entries.map(\.id) == [.spotify, .music, .palette, .persistence]
+            environment.systemStatus.entries.map(\.id) == [.spotify, .music, .systemAudio, .palette, .persistence]
         }
         #expect(registered)
         #expect(FileManager.default.fileExists(atPath: storage.databaseURL.path(percentEncoded: false)))
@@ -123,7 +126,8 @@ import Testing
         let storage = StorageLocations(appName: "Test", applicationSupportRoot: root, cachesRoot: root)
         let environment = AppEnvironment(
             storage: storage, includeSampleServices: false,
-            nowPlayingSources: [MockSource(player: .spotify, timeline: MockTimeline([]))])
+            nowPlayingSources: [MockSource(player: .spotify, timeline: MockTimeline([]))],
+            audioSource: SilentCaptureSource(), defaults: Self.isolatedDefaults())
 
         func entry(_ id: SubsystemID, _ state: HealthState) -> HealthEntry { HealthEntry(id: id, state: state) }
         let required = PolledPlayerSource.HealthReason.automationRequired
@@ -134,6 +138,10 @@ import Testing
         #expect(environment.statusAction(for: entry(.spotify, .ok)) == nil)
         #expect(environment.statusAction(for: entry(.spotify, .degraded(reason: "timeouts"))) == nil)
         #expect(environment.statusAction(for: entry(.persistence, .unavailable(reason: denied))) == nil)
+        // Sistem sesi: izin istenmediyse "İzin ver…", çalarken sessizlikte "Ayarları Aç".
+        #expect(environment.statusAction(for: entry(.systemAudio, .unavailable(reason: AudioAnalysisService.HealthReason.notRequested)))?.kind == .allow)
+        #expect(environment.statusAction(for: entry(.systemAudio, .degraded(reason: AudioAnalysisService.HealthReason.silent)))?.kind == .openSettings)
+        #expect(environment.statusAction(for: entry(.systemAudio, .ok)) == nil)
         await environment.nowPlaying.stop()
         await environment.database.stopMaintenanceSchedule()
     }
@@ -167,5 +175,18 @@ import Testing
             let translated = turkish.localizedString(forKey: resource.key, value: nil, table: nil)
             #expect(translated != resource.key, "\(id) Türkçeye çevrilmemiş")
         }
+    }
+}
+
+/// Uygulama testlerinde gerçek sistem sesine dokunmayan kaynak.
+final class SilentCaptureSource: AudioCaptureSource, @unchecked Sendable {
+    func start(writer: AudioRingWriter) throws {}
+    func stop() {}
+}
+
+extension SystemStatusTests {
+    /// Gerçek uygulamanın tercihlerinden (ör. sistem sesi izni) etkilenmemek için.
+    static func isolatedDefaults() -> UserDefaults {
+        UserDefaults(suiteName: "LirevoTests.\(UUID().uuidString)")!
     }
 }

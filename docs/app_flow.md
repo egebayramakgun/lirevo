@@ -54,6 +54,7 @@ flowchart TD
 - "Sadece kilitliyken" (`lockedOnly`) onboarding'de sunulmaz; yalnız Ayarlar > Gelişmiş'te, deneysel kilit ekranı katmanı açıkken seçilebilir.
 
 **Sistem sesi izni ayrıntısı**
+- Uygulama, kullanıcı "İzin ver" demeden sistem sesi yakalamayı hiç başlatmaz (istem açmadan izin sorgulanamaz). Düğme tap'i kısa süre açar ve sistem istemi o anda çıkar. Reddedilirse hata gelmez; müzik çalarken sessizlikten anlaşılır ve satırda "Ayarları Aç" çıkar.
 - Açıklama metni: "Lirevo yalnızca Mac'inden çıkan sesin ritmini analiz eder. Mikrofon kullanılmaz, ses kaydedilmez."
 
 ## 3. Parça değişimi hattı
@@ -224,7 +225,7 @@ Sahne düzenleme kuralı: Bir sahne seçiliyken Işık/Sözler sekmesindeki değ
 |---|---|---|
 | Spotify bağlantısı | Çalışıyor (bağlı ya da oynatıcı kapalı) / Kullanılamıyor (izin sorulmadı veya reddedildi) / Kısıtlı (zaman aşımları) | İzin sorulmadıysa "İzin ver…" (sistem istemi); reddedildiyse "Ayarları Aç" (Otomasyon derin bağlantısı) |
 | Müzik bağlantısı | Aynı | Aynı |
-| Sistem sesi | Analiz ediliyor / İzin yok (yumuşak nabız) | İzni aç |
+| Sistem sesi | Çalışıyor / Kullanılamıyor (izin istenmedi) / Kısıtlı (çalarken sessizlik: izin kapalı olabilir) | "İzin ver…" (istem) / "Ayarları Aç" |
 | Söz kaynağı | Bu şarkı: LRCLIB, exact veya estimated / Bulunamadı | Dosya ekle |
 | Kilit ekranı katmanı | Kapalı / Etkin / Bu macOS'ta desteklenmiyor | Sahne Modu'nu dene |
 | Güç | AC 60 fps / Pil 30 fps / Termal kısıtlama | — |

@@ -7,6 +7,9 @@
 	<key>AppWebsiteURL</key>
 	<string>$(APP_WEBSITE)</string>
 	<!-- Otomasyon (Apple Events) izin istemindeki açıklama; çevirisi Lirevo/InfoPlist.xcstrings. -->
+	<!-- Sistem sesi (Core Audio process tap) izin istemindeki açıklama; çevirisi Lirevo/InfoPlist.xcstrings. -->
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>This app analyzes the rhythm of the sound coming from your Mac so the light can follow the music. Nothing is recorded and the microphone is not used.</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>This app reads the current song and its playback position from Spotify and Music, and sends play, pause and skip commands when you use its controls.</string>
 </dict>

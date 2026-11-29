@@ -19,6 +19,24 @@
           }
         }
       }
+    },
+    "NSAudioCaptureUsageDescription" : {
+      "comment" : "Sistem sesi izin isteminde gösterilen açıklama. Ürün adı geçmez.",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "This app analyzes the rhythm of the sound coming from your Mac so the light can follow the music. Nothing is recorded and the microphone is not used."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu uygulama, ışığın müziği izleyebilmesi için Mac'inden çıkan sesin ritmini analiz eder. Hiçbir şey kaydedilmez, mikrofon kullanılmaz."
+          }
+        }
+      }
     }
   }
 }

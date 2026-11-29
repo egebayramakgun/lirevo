@@ -86,6 +86,25 @@ final class PermissionUITests: XCTestCase {
         XCTAssertTrue(rowState(window, "Working").waitForExistence(timeout: 300), "Ayarlardan izin açılınca satır toparlanmadı")
     }
 
+    /// F (M3-T1): sistem sesi. "Allow…" → sistem istemi (kullanıcı İzin Ver'e basar) → müzik çalarken satır
+    /// 20 sn boyunca "Working" kalır (izin yoksa 3 sn sessizlikten sonra "Limited" olurdu).
+    @MainActor
+    func testF_systemAudioAllowAndReceive() throws {
+        let (_, window) = openSystemStatus()
+        let row = "status.row.analysis.systemAudio"
+        XCTAssertTrue(element(window, row).waitForExistence(timeout: 10), "Sistem sesi satırı yok")
+        let allow = element(window, "status.action.analysis.systemAudio.allow")
+        XCTAssertTrue(allow.waitForExistence(timeout: 10), "Allow… düğmesi yok")
+        allow.click()
+        // Kullanıcının istemi yanıtlaması için süre; ardından müzik çalarken satır Working kalmalı.
+        Thread.sleep(forTimeInterval: TimeInterval(ProcessInfo.processInfo.environment["LIREVO_PROMPT_WAIT"] ?? "45") ?? 45)
+        for _ in 0..<20 {
+            XCTAssertTrue(element(window, row).staticTexts["Working"].exists, "Sistem sesi satırı Working değil")
+            XCTAssertFalse(element(window, "status.action.analysis.systemAudio.openSettings").exists)
+            Thread.sleep(forTimeInterval: 1)
+        }
+    }
+
     /// D: oynatıcılar kapalı → iki satır da "Working", düğme yok.
     @MainActor
     func testD_playersClosed() throws {

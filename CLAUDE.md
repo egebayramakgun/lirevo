@@ -70,6 +70,9 @@ xcodebuild -project Lirevo.xcodeproj -scheme Lirevo -configuration Debug -destin
 # Uygulama testleri
 xcodebuild -project Lirevo.xcodeproj -scheme Lirevo -destination 'platform=macOS,arch=arm64' test
 
+# Gerçek zamanlı ses yolunda dış çağrı (ayırma/ARC/kilit) olmadığını denetle
+swift build --package-path LirevoKit -c release --product LirevoKit && (cd LirevoKit && python3 Scripts/check_realtime_path.py)
+
 # Loglar
 log stream --level debug --predicate 'subsystem BEGINSWITH "app.lirevo"'
 

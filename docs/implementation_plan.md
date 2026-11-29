@@ -112,7 +112,7 @@ Toplam v1.0 (M0–M9): ~7–9 hafta.
 
 | ID | Görev | Kabul kriteri |
 |---|---|---|
-| M3-T1 | `AudioTap` (process tap, kilitsiz halka arabellek, aç/kapa yaşam döngüsü) | Gerçek zamanlı iş parçacığında ayırma yok (Instruments ile doğrula) |
+| M3-T1 | `AudioTap` (process tap, kilitsiz halka arabellek, aç/kapa yaşam döngüsü) | Gerçek zamanlı iş parçacığında ayırma yok (Instruments ile doğrula; Instruments dışa aktarımı geçici ayırmaları göstermediği için `LirevoKit/Scripts/check_realtime_path.py` ile dış çağrı denetimi) |
 | M3-T2 | `FFTAnalyzer` (vDSP, 32 log bant, RMS, flux) | Sentetik sinüs testleri |
 | M3-T3 | `BeatTracker` + tempo | Metronom kaydında ≥ %90 vuruş tespiti (program üretimi metronom; `Tests/AnalysisTests/BeatTrackerTests.swift`) |
 | M3-T4 | `EnergyEnvelope` (kısa/uzun oran) | Sentetik crescendo testi |
