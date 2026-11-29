@@ -23,6 +23,7 @@ final class AppEnvironment {
     let nowPlayingModel: NowPlayingModel
     let audioAnalysis: AudioAnalysisService
     let analysisMonitor: AnalysisMonitor
+    let overlay: OverlayController
     private var audioActivation: Task<Void, Never>?
 
     /// Kullanıcı sistem sesi analizine izin verdi mi ("İzin ver…" tıklandı). İzin istemi yalnız bundan sonra çıkar.
@@ -52,6 +53,7 @@ final class AppEnvironment {
             enabled: defaults.bool(forKey: Self.systemAudioEnabledKey))
         self.defaults = defaults
         analysisMonitor = AnalysisMonitor(eventBus: eventBus)
+        overlay = OverlayController(eventBus: eventBus)
 
         let registry = healthRegistry
         let database = database
@@ -72,6 +74,7 @@ final class AppEnvironment {
         }
         systemStatus.startObserving()
         nowPlayingModel.start()
+        overlay.start()
         nowPlaying.start()
         // Ses analizi yalnız müzik çalarken (sunum hedefleri M4'te bu koşula eklenecek, docs/trd.md §4.4).
         let changes = eventBus.subscribe(to: PlaybackChanged.self)

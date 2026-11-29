@@ -10,7 +10,7 @@
 |---|---|---|
 | Dil | Swift 6 (strict concurrency) | `actor` tabanlı servisler |
 | UI | SwiftUI + AppKit | `MenuBarExtra(.window)`, ayar penceresi SwiftUI; overlay pencereleri AppKit `NSPanel` |
-| Render | Metal (`CAMetalLayer`) + SwiftUI shader efektleri (`distortionEffect`, `layerEffect`, macOS 14+) | Işık çerçevesi saf Metal; söz katmanı SwiftUI + Metal shader. `.metal` dosyaları Xcode derlemesiyle derlenir (`swift build` derlemez); paket yerleşimi M4'te kararlaştırılır |
+| Render | Metal (`CAMetalLayer`) + SwiftUI shader efektleri (`distortionEffect`, `layerEffect`, macOS 14+) | Işık çerçevesi saf Metal; söz katmanı SwiftUI + Metal shader. **Shader yerleşimi (kullanıcı kararı, 2026-11-30, "karma")**: saf Metal shader'lar (ışık) `Rendering` paketinde Swift metni olarak durur ve çalışma zamanında bir kez derlenir (`MTLDevice.makeLibrary(source:)`); `swift test` ve CI'da Metal Toolchain gerekmez, GPU testleri paket testlerinde koşar. SwiftUI `[[stitchable]]` shader'ları (M5 Fisheye) `.metal` dosyası olarak uygulama hedefine girer (SwiftUI `ShaderLibrary` derlenmiş metallib ister); CI'ya Metal Toolchain indirme adımı o zaman eklenir |
 | Ses | Core Audio process tap (`CATapDescription`, macOS 14.2+) | Ekran kaydı izni gerektirmez |
 | DSP | Accelerate / vDSP | FFT, spektral akı |
 | Dil işleme | NaturalLanguage (`NLEmbedding`, `NLTokenizer`), `CFStringTokenizer` | Sembol eşleme, hece, romanizasyon |
@@ -247,6 +247,7 @@ struct SceneFrame: Sendable {
 - Ekran başına iki `NSPanel`: `rim` ve `content` (sözler + kart).
 - Ortak ayarlar: `styleMask = [.borderless, .nonactivatingPanel]`, `isOpaque = false`, `backgroundColor = .clear`, `hasShadow = false`, `ignoresMouseEvents = true` (kart etkileşimli olduğunda kart bölgesi için ayrı küçük panel), `collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]`, `sharingType = .none` (ekran paylaşımı dışı bırakma girişimi; tüm yakalama yöntemlerinde garanti değildir).
 - Ekran değişimi: `NSApplication.didChangeScreenParametersNotification` → pencereleri yeniden kur.
+- Uygulama (`Presentation/OverlayWindowManager.swift`, M4-T1): katman başına yönetici; ekran kimliği (`CGDirectDisplayID`) başına bir `OverlayPanel` (`canBecomeKey/Main = false`, `isMovable = false`, `hidesOnDeactivate = false`, animasyonsuz). Yeniden kurulumda yeni ekranlara pencere eklenir, kaybolanlarınki kapanır, var olanların çerçevesi güncellenir. Pencereler ilk görünür olduğunda kurulur. `tearDown()` ile kapatılır (`isolated deinit` macOS 15.4+ ister). Geçici görünürlük (`OverlayController`): müzik çalarken görünür, duraklatma/durmadan 30 sn sonra gizlenir; tam `VisibilityPolicy` sonra.
 
 **PresentationHost protokolü**
 ```swift
