@@ -191,7 +191,7 @@ Ticari sağlayıcı uygulanmaz. `LyricsProvider` protokolü, ileride eklenecek s
   - Akı: `log(1 + 1000·|X|/Σw)` değerindeki pozitif değişimin kutu başına ortalaması (30 Hz–16 kHz); sönme akı üretmez.
   - `SpectrumFramer`: keyfi büyüklükte gelen mono örneklerden dairesel arabellekle her 512 örnekte bir kare; zaman damgası pencere merkezi. Parça boyutu sonucu değiştirmez. Release derlemede 10 sn ses ≈ 12 ms'de analiz edilir (M1 Pro; gerçek zamanın ~800 katı).
 - `BeatTracker`: Spektral akı tepe noktaları + uyarlanabilir eşik, tempo tahmini (otokorelasyon, 70–180 BPM).
-- `EnergyEnvelope`: 2 sn ve 8 sn hareketli ortalama → "nakarat/yükseliş" algısı (kısa/uzun oranı > 1.3).
+- `EnergyEnvelope` (`Analysis/EnergyEnvelope.swift`): kare RMS'inin 2 sn ve 8 sn hareketli ortalaması → "nakarat/yükseliş" algısı (kısa/uzun oranı > 1.3). `isRising` histerezisli: 1,3'ü geçince açılır, 1,15'in altında kapanır. Uzun pencerede 2 sn veri birikmeden veya uzun ortalama ≈ −60 dBFS altındayken oran 1. Kareler arasında 0,5 sn'den uzun boşluk geçmişi sıfırlar (duraklatma sonrası sahte yükseliş olmaz). Halka arabellek, kare başına ayırma yok.
 - `SyntheticPulse` (yedek): Ses izni yoksa; kelime başlangıçları + sabit 0.5 Hz nefes dalgası ile nabız üretir.
 - İş parçacığı: Ses geri çağrısı gerçek zamanlı iş parçacığında yalnızca halka arabelleğe yazar; FFT ayrı bir yüksek öncelikli kuyrukta. Gerçek zamanlı iş parçacığında bellek ayırma/kilit yok.
 
