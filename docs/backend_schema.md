@@ -58,7 +58,7 @@ CREATE TABLE lyrics_document (
     language         TEXT,                      -- BCP-47, NLLanguageRecognizer ile
     timing_quality   TEXT,                      -- 'exact' | 'aligned' | 'estimated'
     is_instrumental  INTEGER NOT NULL DEFAULT 0,
-    raw_format       TEXT,                      -- 'lrc' | 'elrc' | 'ttml' | 'plain'
+    raw_format       TEXT,                      -- 'lrc' | 'elrc' | 'ttml' | 'lyricsfile' | 'plain'
     raw_payload      BLOB,                      -- zlib sıkıştırılmış ham metin
     fetched_at       INTEGER NOT NULL,
     expires_at       INTEGER NOT NULL           -- found: +90 gün, not_found: +3 gün

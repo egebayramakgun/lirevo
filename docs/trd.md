@@ -167,7 +167,30 @@ Ticari sağlayıcı uygulanmaz. `LyricsProvider` protokolü, ileride eklenecek s
   - Kelime ağırlığı = hece sayısı (dil duyarlı; Türkçe/İspanyolca için sesli harf sayımı, İngilizce için sesli grup + sessiz-e kuralı, CJK için karakter sayısı) + noktalama sonrası duraklama ağırlığı 0.5.
 - `aligned` (OnsetAligner): **v1'de uygulanmaz.** M0-S4'te spektral akı onset'leri kelime başlangıçlarını ayırt etmedi (denk gelme %56, rastlantı ~%51; hizalanmış hata 631 ms, tahmin 642 ms; `docs/spikes/S4.md`). Kalite değeri şemada ayrılmış kalır. v1'de `exact` dışındaki her şey `estimated`'dır; tahmincinin ölçüt verisi S4 korpusudur (taban çizgisi medyan 386 ms).
 
-**Parser'lar**: LRC, Enhanced LRC, TTML, LRCLIB `lyricsfile` (yalnız `backend_schema.md` §7.1'deki sabit şema için küçük YAML alt kümesi; bağımlılık yok, başarısızsa `syncedLyrics`'e düşülür). Her biri bağımsız birim testli; bozuk girdide `throw`, zincir bir sonrakine geçer.
+**Parser'lar** (M5-T1, `Lyrics/Parsers/`): LRC, Enhanced LRC, TTML, LRCLIB `lyricsfile` (yalnız `backend_schema.md` §7.1'deki sabit şema için küçük YAML alt kümesi; bağımlılık yok, başarısızsa `syncedLyrics`'e düşülür), düz metin. Her biri bağımsız birim testli; bozuk girdide `throw`, zincir bir sonrakine geçer.
+- **Çıktı:** `ParsedLyrics`.
+  - Satır ve kelime zamanları kaynak ne verdiyse o kadardır.
+  - Eksik bitişleri ve kelime zamanlarını `WordTimingEstimator` (M5-T6) tamamlar.
+  - Boş metinli LRC satırı sessiz aralıktır.
+  - Biçim içerikten algılanır (`LyricsParser.detect`).
+- **LRC:**
+  - Bir satırda birden çok zaman etiketi metni yineler.
+  - `[offset:+ms]` sözleri erkene alır (zaman = etiket − offset, en az 0).
+  - Etiketsiz ve bozuk etiketli satırlar atlanır.
+- **Enhanced LRC:**
+  - `<mm:ss.xx>` etiketinden sonraki parça o zamanda başlar.
+  - Bir etikette birden çok kelime varsa süre harf sayısıyla bölünür.
+  - Sondaki boş etiket son kelimenin bitişidir.
+- **TTML:**
+  - Zamanlar mutlak kabul edilir; üst öğenin `begin`'i eklenmez. Standart göreli ister, ama söz dosyalarında `div` ve `p` aynı mutlak eksendedir.
+  - Boşluksuz bitişik span'lar (heceler) tek kelimede birleşir.
+  - `ttm:role="x-…"` span'ları (arka vokal, çeviri, okunuş) alınmaz.
+  - `p` zamanı yoksa kelimelerden çıkarılır.
+- **lyricsfile:**
+  - Kelime metnindeki sondaki boşluk atılır.
+  - Kelime bitişi bir sonraki kelimenin başlangıcı, son kelimede satır sonudur.
+  - `plain: |` blok skaleri yok sayılır.
+  - Yapı LRCLIB'den alınan gerçek bir kayıtla doğrulandı (2026-12-01); fixture'larda gerçek söz yok, metinler bu proje için yazıldı.
 
 ### 4.3 Palette
 - Kapak: Spotify URL → indir (önbellek, 300×300 küçült). Music → raw data. Yedek: iTunes Search API `entity=song`.

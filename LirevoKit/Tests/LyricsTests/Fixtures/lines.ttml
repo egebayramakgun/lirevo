@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttm="http://www.w3.org/ns/ttml#metadata" xml:lang="en">
+  <head><metadata><ttm:title>Glass Harbor</ttm:title></metadata></head>
+  <body dur="00:03:00.000">
+    <div begin="00:00:04.000" end="00:00:20.000">
+      <p begin="00:00:04.000" end="00:00:08.500">The harbor glass is <br/>cold tonight</p>
+      <p begin="00:09.250" end="00:12.000">we keep the lanterns low</p>
+      <p begin="14.5s" end="16000ms">and wait</p>
+      <p>untimed line is skipped</p>
+    </div>
+  </body>
+</tt>

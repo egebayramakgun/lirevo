@@ -141,7 +141,7 @@ Bu aşama sonunda uygulama tek başına anlamlıdır (Lumn-eşdeğeri). **İç d
 
 | ID | Görev | Kabul kriteri |
 |---|---|---|
-| M5-T1 | Parser'lar: LRC, Enhanced LRC, TTML (+ fixture'lar) | Bozuk girdide throw, fixture testleri |
+| M5-T1 | Parser'lar: LRC, Enhanced LRC, TTML, LRCLIB `lyricsfile`, düz metin (+ fixture'lar) | Bozuk girdide throw, fixture testleri (`LyricsTests`, 17 test) |
 | M5-T2 | Normalizasyon (başlık/sanatçı temizleme regex listesi) | 100 vakalık tablo testi |
 | M5-T3 | Sağlayıcı zinciri + `CacheProvider` (pozitif/negatif TTL, ağ yokken negatif yazmama) | Entegrasyon testi (mock HTTP) |
 | M5-T4 | `LocalFileProvider` (güvenli klasör yer imi) | — |
