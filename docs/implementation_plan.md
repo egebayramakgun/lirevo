@@ -146,7 +146,7 @@ Bu aşama sonunda uygulama tek başına anlamlıdır (Lumn-eşdeğeri). **İç d
 | M5-T3 | Sağlayıcı zinciri + `CacheProvider` (pozitif/negatif TTL, ağ yokken negatif yazmama) | Entegrasyon testi (mock HTTP; `LyricsChainTests`, 13 test) |
 | M5-T4 | `LocalFileProvider` (güvenli klasör yer imi) | — (birim testler geçici klasörlerle; uygulamaya bağlanınca elle kontrol `docs/manual_tests/M5.md`) |
 | M5-T5 | `LRCLIBProvider` (get → search → puanlama, User-Agent, zaman aşımı, degraded) | LirevoBench ile isabet oranı raporu (2026-12-01: 189/200, %94,5; `docs/manual_tests/M5.md`) |
-| M5-T6 | `WordTimingEstimator` (dil duyarlı hece) | TR/EN/ES hece testleri |
+| M5-T6 | `WordTimingEstimator` (dil duyarlı hece) | TR/EN/ES hece testleri (`SyllableTests`, 84 kelime; zamanlama hatası raporu `LirevoBench timing`) |
 | ~~M5-T7~~ | ~~`OnsetAligner` (vokal bandı flux, monoton DP eşleme, satır satır önbelleğe yazma)~~ Ertelendi: M0-S4 başarısız, v1'de `estimated` + dolgu (`docs/spikes/S4.md`) | — |
 | M5-T8 | `LyricsTimeline`: zamana göre aktif satır/kelime/ilerleme (ikili arama) | ≤ 20 µs/sorgu |
 | M5-T9 | Stil: Visual (en basit, ilk) | Snapshot testleri |

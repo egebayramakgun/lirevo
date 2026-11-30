@@ -83,8 +83,8 @@ func argument(_ name: String, default value: String) -> String {
 }
 
 let mode = CommandLine.arguments.dropFirst().first ?? "lrclib"
-guard mode == "lrclib" else {
-    print("Kullanım: LirevoBench lrclib [--corpus Spikes/Data] [--out dosya.json] [--pause-ms 250] [--limit N]")
+guard mode == "lrclib" || mode == "timing" else {
+    print("Kullanım: LirevoBench lrclib|timing [--corpus Spikes/Data] [--out dosya.json] [--pause-ms 250] [--limit N]")
     exit(2)
 }
 
@@ -100,8 +100,12 @@ let provider = LRCLIBProvider(fetch: { request in
     return try await session(request)
 }, degradedDuration: 0)
 
-var rows: [Row] = []
 let items = limit > 0 ? Array(corpus.prefix(limit)) : corpus
+if mode == "timing" {
+    try await runTiming()
+    exit(0)
+}
+var rows: [Row] = []
 for (index, item) in items.enumerated() {
     guard let meta = byKey["\(item.lang)|\(item.artist)|\(item.title)"], meta.found,
           let title = meta.trackName, let artist = meta.artistName else { continue }

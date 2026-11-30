@@ -1,0 +1,1023 @@
+{
+  "baselineNonFirst" : {
+    "count" : 22597,
+    "medianMs" : 330,
+    "p95Ms" : 1909
+  },
+  "byLanguage" : {
+    "en" : {
+      "baseline" : {
+        "count" : 6449,
+        "medianMs" : 411,
+        "p95Ms" : 2153
+      },
+      "estimated" : {
+        "count" : 6449,
+        "medianMs" : 412,
+        "p95Ms" : 2171
+      }
+    },
+    "es" : {
+      "baseline" : {
+        "count" : 6272,
+        "medianMs" : 331,
+        "p95Ms" : 1716
+      },
+      "estimated" : {
+        "count" : 6272,
+        "medianMs" : 324,
+        "p95Ms" : 1682
+      }
+    },
+    "ja" : {
+      "baseline" : {
+        "count" : 793,
+        "medianMs" : 322,
+        "p95Ms" : 2697
+      },
+      "estimated" : {
+        "count" : 793,
+        "medianMs" : 336,
+        "p95Ms" : 2533
+      }
+    },
+    "ko" : {
+      "baseline" : {
+        "count" : 5935,
+        "medianMs" : 282,
+        "p95Ms" : 1510
+      },
+      "estimated" : {
+        "count" : 5935,
+        "medianMs" : 288,
+        "p95Ms" : 1499
+      }
+    },
+    "tr" : {
+      "baseline" : {
+        "count" : 3148,
+        "medianMs" : 305,
+        "p95Ms" : 2071
+      },
+      "estimated" : {
+        "count" : 3148,
+        "medianMs" : 264,
+        "p95Ms" : 2041
+      }
+    }
+  },
+  "date" : "2026-11-30",
+  "estimatedNonFirst" : {
+    "count" : 22597,
+    "medianMs" : 324,
+    "p95Ms" : 1906
+  },
+  "rows" : [
+    {
+      "artist" : "Sezen Aksu",
+      "baselineMedianMs" : 496,
+      "lang" : "tr",
+      "medianMs" : 400,
+      "title" : "Firuze",
+      "words" : 138
+    },
+    {
+      "artist" : "Tarkan",
+      "baselineMedianMs" : 336,
+      "lang" : "tr",
+      "medianMs" : 250,
+      "title" : "Kuzu Kuzu",
+      "words" : 174
+    },
+    {
+      "artist" : "Barış Manço",
+      "baselineMedianMs" : 682,
+      "lang" : "tr",
+      "medianMs" : 686,
+      "title" : "Gülpembe",
+      "words" : 96
+    },
+    {
+      "artist" : "Sezen Aksu",
+      "baselineMedianMs" : 419,
+      "lang" : "tr",
+      "medianMs" : 316,
+      "title" : "Gidiyorum",
+      "words" : 124
+    },
+    {
+      "artist" : "Müslüm Gürses",
+      "baselineMedianMs" : 346,
+      "lang" : "tr",
+      "medianMs" : 388,
+      "title" : "Nilüfer",
+      "words" : 106
+    },
+    {
+      "artist" : "Zeki Müren",
+      "baselineMedianMs" : 353,
+      "lang" : "tr",
+      "medianMs" : 305,
+      "title" : "Gitme Sana Muhtacim",
+      "words" : 102
+    },
+    {
+      "artist" : "Cem Karaca",
+      "baselineMedianMs" : 530,
+      "lang" : "tr",
+      "medianMs" : 533,
+      "title" : "Islak Islak",
+      "words" : 111
+    },
+    {
+      "artist" : "Erkin Koray",
+      "baselineMedianMs" : 224,
+      "lang" : "tr",
+      "medianMs" : 167,
+      "title" : "Öyle Bir Geçer Zaman ki",
+      "words" : 159
+    },
+    {
+      "artist" : "Mabel Matiz",
+      "baselineMedianMs" : 345,
+      "lang" : "tr",
+      "medianMs" : 333,
+      "title" : "Öyle Kolaysa",
+      "words" : 94
+    },
+    {
+      "artist" : "Athena",
+      "baselineMedianMs" : 221,
+      "lang" : "tr",
+      "medianMs" : 271,
+      "title" : "Holigan",
+      "words" : 109
+    },
+    {
+      "artist" : "Sertab Erener",
+      "baselineMedianMs" : 411,
+      "lang" : "tr",
+      "medianMs" : 395,
+      "title" : "Olsun",
+      "words" : 163
+    },
+    {
+      "artist" : "Hadise",
+      "baselineMedianMs" : 182,
+      "lang" : "tr",
+      "medianMs" : 166,
+      "title" : "Düm Tek Tek",
+      "words" : 252
+    },
+    {
+      "artist" : "EDIS",
+      "baselineMedianMs" : 258,
+      "lang" : "tr",
+      "medianMs" : 181,
+      "title" : "Çok Çok",
+      "words" : 178
+    },
+    {
+      "artist" : "Simge",
+      "baselineMedianMs" : 385,
+      "lang" : "tr",
+      "medianMs" : 383,
+      "title" : "Aşkın Olayım",
+      "words" : 122
+    },
+    {
+      "artist" : "Murat Boz",
+      "baselineMedianMs" : 192,
+      "lang" : "tr",
+      "medianMs" : 177,
+      "title" : "Janti",
+      "words" : 165
+    },
+    {
+      "artist" : "Emrah Karaduman",
+      "baselineMedianMs" : 198,
+      "lang" : "tr",
+      "medianMs" : 139,
+      "title" : "Cevapsız Çınlama (feat. Aleyna Tilki)",
+      "words" : 118
+    },
+    {
+      "artist" : "Melike Şahin",
+      "baselineMedianMs" : 312,
+      "lang" : "tr",
+      "medianMs" : 230,
+      "title" : "Ne Ettim Sana?",
+      "words" : 82
+    },
+    {
+      "artist" : "Dolu Kadehi Ters Tut & Sedef Sebüktekin",
+      "baselineMedianMs" : 275,
+      "lang" : "tr",
+      "medianMs" : 281,
+      "title" : "Gitme",
+      "words" : 118
+    },
+    {
+      "artist" : "Adamlar",
+      "baselineMedianMs" : 241,
+      "lang" : "tr",
+      "medianMs" : 208,
+      "title" : "Koca Yaşlı Şişko Dünya",
+      "words" : 189
+    },
+    {
+      "artist" : "Kalben",
+      "baselineMedianMs" : 305,
+      "lang" : "tr",
+      "medianMs" : 273,
+      "title" : "Haydi Söyle",
+      "words" : 82
+    },
+    {
+      "artist" : "Can Bonomo",
+      "baselineMedianMs" : 262,
+      "lang" : "tr",
+      "medianMs" : 241,
+      "title" : "Love Me Back",
+      "words" : 196
+    },
+    {
+      "artist" : "Sıla",
+      "baselineMedianMs" : 469,
+      "lang" : "tr",
+      "medianMs" : 329,
+      "title" : "Yan Benimle",
+      "words" : 134
+    },
+    {
+      "artist" : "Model",
+      "baselineMedianMs" : 295,
+      "lang" : "tr",
+      "medianMs" : 305,
+      "title" : "Değmesin Ellerimiz",
+      "words" : 136
+    },
+    {
+      "artist" : "The Beatles",
+      "baselineMedianMs" : 334,
+      "lang" : "en",
+      "medianMs" : 354,
+      "title" : "Let It Be",
+      "words" : 228
+    },
+    {
+      "artist" : "Adele",
+      "baselineMedianMs" : 775,
+      "lang" : "en",
+      "medianMs" : 774,
+      "title" : "Rolling in the Deep",
+      "words" : 473
+    },
+    {
+      "artist" : "Billie Eilish",
+      "baselineMedianMs" : 334,
+      "lang" : "en",
+      "medianMs" : 326,
+      "title" : "bad guy",
+      "words" : 210
+    },
+    {
+      "artist" : "The Weeknd",
+      "baselineMedianMs" : 364,
+      "lang" : "en",
+      "medianMs" : 364,
+      "title" : "Blinding Lights (Live)",
+      "words" : 229
+    },
+    {
+      "artist" : "Taylor Swift",
+      "baselineMedianMs" : 198,
+      "lang" : "en",
+      "medianMs" : 193,
+      "title" : "Anti-Hero",
+      "words" : 285
+    },
+    {
+      "artist" : "Nirvana",
+      "baselineMedianMs" : 314,
+      "lang" : "en",
+      "medianMs" : 344,
+      "title" : "Smells Like Teen Spirit",
+      "words" : 206
+    },
+    {
+      "artist" : "Arctic Monkeys",
+      "baselineMedianMs" : 525,
+      "lang" : "en",
+      "medianMs" : 522,
+      "title" : "Do I Wanna Know?",
+      "words" : 345
+    },
+    {
+      "artist" : "Oasis",
+      "baselineMedianMs" : 579,
+      "lang" : "en",
+      "medianMs" : 624,
+      "title" : "Wonderwall",
+      "words" : 250
+    },
+    {
+      "artist" : "Dua Lipa",
+      "baselineMedianMs" : 222,
+      "lang" : "en",
+      "medianMs" : 222,
+      "title" : "Levitating",
+      "words" : 468
+    },
+    {
+      "artist" : "Harry Styles",
+      "baselineMedianMs" : 632,
+      "lang" : "en",
+      "medianMs" : 632,
+      "title" : "As It Was",
+      "words" : 204
+    },
+    {
+      "artist" : "Michael Jackson",
+      "baselineMedianMs" : 656,
+      "lang" : "en",
+      "medianMs" : 656,
+      "title" : "Billie Jean",
+      "words" : 488
+    },
+    {
+      "artist" : "Pink Floyd",
+      "baselineMedianMs" : 752,
+      "lang" : "en",
+      "medianMs" : 754,
+      "title" : "Comfortably Numb",
+      "words" : 207
+    },
+    {
+      "artist" : "Beyoncé",
+      "baselineMedianMs" : 305,
+      "lang" : "en",
+      "medianMs" : 306,
+      "title" : "Halo",
+      "words" : 350
+    },
+    {
+      "artist" : "Phoebe Bridgers",
+      "baselineMedianMs" : 460,
+      "lang" : "en",
+      "medianMs" : 480,
+      "title" : "Motion Sickness",
+      "words" : 221
+    },
+    {
+      "artist" : "Mitski",
+      "baselineMedianMs" : 461,
+      "lang" : "en",
+      "medianMs" : 456,
+      "title" : "Nobody",
+      "words" : 148
+    },
+    {
+      "artist" : "Frank Ocean",
+      "baselineMedianMs" : 163,
+      "lang" : "en",
+      "medianMs" : 194,
+      "title" : "Pink + White",
+      "words" : 247
+    },
+    {
+      "artist" : "Mau P",
+      "baselineMedianMs" : 216,
+      "lang" : "en",
+      "medianMs" : 216,
+      "title" : "The Less I Know The Better",
+      "words" : 119
+    },
+    {
+      "artist" : "Lorde",
+      "baselineMedianMs" : 1018,
+      "lang" : "en",
+      "medianMs" : 1036,
+      "title" : "Royals",
+      "words" : 329
+    },
+    {
+      "artist" : "Sufjan Stevens",
+      "baselineMedianMs" : 289,
+      "lang" : "en",
+      "medianMs" : 285,
+      "title" : "Chicago",
+      "words" : 272
+    },
+    {
+      "artist" : "Japanese Breakfast",
+      "baselineMedianMs" : 357,
+      "lang" : "en",
+      "medianMs" : 354,
+      "title" : "Be Sweet",
+      "words" : 180
+    },
+    {
+      "artist" : "Fontaines D.C.",
+      "baselineMedianMs" : 545,
+      "lang" : "en",
+      "medianMs" : 548,
+      "title" : "Favourite",
+      "words" : 336
+    },
+    {
+      "artist" : "Wet Leg",
+      "baselineMedianMs" : 296,
+      "lang" : "en",
+      "medianMs" : 227,
+      "title" : "Chaise Longue",
+      "words" : 337
+    },
+    {
+      "artist" : "Black Country, New Road",
+      "baselineMedianMs" : 510,
+      "lang" : "en",
+      "medianMs" : 510,
+      "title" : "Concorde",
+      "words" : 196
+    },
+    {
+      "artist" : "Alvvays",
+      "baselineMedianMs" : 431,
+      "lang" : "en",
+      "medianMs" : 431,
+      "title" : "Archie, Marry Me",
+      "words" : 121
+    },
+    {
+      "artist" : "Luis Fonsi & Daddy Yankee",
+      "baselineMedianMs" : 508,
+      "lang" : "es",
+      "medianMs" : 536,
+      "title" : "Despacito",
+      "words" : 448
+    },
+    {
+      "artist" : "Yuridia",
+      "baselineMedianMs" : 350,
+      "lang" : "es",
+      "medianMs" : 367,
+      "title" : "Malamente",
+      "words" : 145
+    },
+    {
+      "artist" : "Maná",
+      "baselineMedianMs" : 542,
+      "lang" : "es",
+      "medianMs" : 439,
+      "title" : "Rayando el Sol",
+      "words" : 159
+    },
+    {
+      "artist" : "Soda Stereo",
+      "baselineMedianMs" : 512,
+      "lang" : "es",
+      "medianMs" : 572,
+      "title" : "De Música Ligera",
+      "words" : 64
+    },
+    {
+      "artist" : "Héroes del Silencio",
+      "baselineMedianMs" : 986,
+      "lang" : "es",
+      "medianMs" : 785,
+      "title" : "Entre Dos Tierras",
+      "words" : 192
+    },
+    {
+      "artist" : "Enrique Iglesias",
+      "baselineMedianMs" : 186,
+      "lang" : "es",
+      "medianMs" : 184,
+      "title" : "Bailando (feat. Descemer Bueno & Gente de Zona)",
+      "words" : 618
+    },
+    {
+      "artist" : "J Balvin & Willy William",
+      "baselineMedianMs" : 239,
+      "lang" : "es",
+      "medianMs" : 240,
+      "title" : "Mi Gente",
+      "words" : 237
+    },
+    {
+      "artist" : "KAROL G & Maldy",
+      "baselineMedianMs" : 378,
+      "lang" : "es",
+      "medianMs" : 390,
+      "title" : "GATÚBELA",
+      "words" : 299
+    },
+    {
+      "artist" : "Daddy Yankee",
+      "baselineMedianMs" : 143,
+      "lang" : "es",
+      "medianMs" : 131,
+      "title" : "Gasolina",
+      "words" : 397
+    },
+    {
+      "artist" : "Gloria Trevi",
+      "baselineMedianMs" : 462,
+      "lang" : "es",
+      "medianMs" : 472,
+      "title" : "Pelo Suelto",
+      "words" : 304
+    },
+    {
+      "artist" : "Jesse & Joy",
+      "baselineMedianMs" : 509,
+      "lang" : "es",
+      "medianMs" : 460,
+      "title" : "¡Corre!",
+      "words" : 235
+    },
+    {
+      "artist" : "Julieta Venegas",
+      "baselineMedianMs" : 247,
+      "lang" : "es",
+      "medianMs" : 289,
+      "title" : "Me Voy",
+      "words" : 190
+    },
+    {
+      "artist" : "Camilo",
+      "baselineMedianMs" : 238,
+      "lang" : "es",
+      "medianMs" : 206,
+      "title" : "Vida de Rico",
+      "words" : 254
+    },
+    {
+      "artist" : "Rauw Alejandro",
+      "baselineMedianMs" : 186,
+      "lang" : "es",
+      "medianMs" : 205,
+      "title" : "Todo De Ti",
+      "words" : 281
+    },
+    {
+      "artist" : "Eslabon Armado & Peso Pluma",
+      "baselineMedianMs" : 429,
+      "lang" : "es",
+      "medianMs" : 471,
+      "title" : "Ella Baila Sola",
+      "words" : 121
+    },
+    {
+      "artist" : "Feid & Justin Quiles",
+      "baselineMedianMs" : 203,
+      "lang" : "es",
+      "medianMs" : 221,
+      "title" : "PORFA",
+      "words" : 350
+    },
+    {
+      "artist" : "Quevedo",
+      "baselineMedianMs" : 408,
+      "lang" : "es",
+      "medianMs" : 410,
+      "title" : "Columbia",
+      "words" : 379
+    },
+    {
+      "artist" : "Selena",
+      "baselineMedianMs" : 491,
+      "lang" : "es",
+      "medianMs" : 508,
+      "title" : "Como La Flor (Remastered 2025)",
+      "words" : 102
+    },
+    {
+      "artist" : "Vicente Fernández",
+      "baselineMedianMs" : 430,
+      "lang" : "es",
+      "medianMs" : 424,
+      "title" : "Volver Volver",
+      "words" : 99
+    },
+    {
+      "artist" : "Luis Miguel",
+      "baselineMedianMs" : 533,
+      "lang" : "es",
+      "medianMs" : 493,
+      "title" : "La Incondicional",
+      "words" : 199
+    },
+    {
+      "artist" : "Mon Laferte",
+      "baselineMedianMs" : 430,
+      "lang" : "es",
+      "medianMs" : 404,
+      "title" : "Tu Falta De Querer",
+      "words" : 153
+    },
+    {
+      "artist" : "Bomba Estéreo",
+      "baselineMedianMs" : 233,
+      "lang" : "es",
+      "medianMs" : 187,
+      "title" : "To My Love",
+      "words" : 295
+    },
+    {
+      "artist" : "Vetusta Morla",
+      "baselineMedianMs" : 224,
+      "lang" : "es",
+      "medianMs" : 209,
+      "title" : "Copenhague",
+      "words" : 131
+    },
+    {
+      "artist" : "Love of Lesbian",
+      "baselineMedianMs" : 310,
+      "lang" : "es",
+      "medianMs" : 341,
+      "title" : "Club de Fans de John Boy",
+      "words" : 216
+    },
+    {
+      "artist" : "C. Tangana, Niño de Elche & La Húngara",
+      "baselineMedianMs" : 461,
+      "lang" : "es",
+      "medianMs" : 438,
+      "title" : "Tú Me Dejaste De Querer",
+      "words" : 264
+    },
+    {
+      "artist" : "Carla Morrison",
+      "baselineMedianMs" : 434,
+      "lang" : "es",
+      "medianMs" : 462,
+      "title" : "Disfruto",
+      "words" : 140
+    },
+    {
+      "artist" : "宇多田ヒカル",
+      "baselineMedianMs" : 386,
+      "lang" : "ja",
+      "medianMs" : 263,
+      "title" : "First Love",
+      "words" : 79
+    },
+    {
+      "artist" : "米津玄師",
+      "baselineMedianMs" : 376,
+      "lang" : "ja",
+      "medianMs" : 376,
+      "title" : "Lemon",
+      "words" : 10
+    },
+    {
+      "artist" : "Official髭男dism",
+      "baselineMedianMs" : 289,
+      "lang" : "ja",
+      "medianMs" : 289,
+      "title" : "Pretender",
+      "words" : 22
+    },
+    {
+      "artist" : "Mr.Children",
+      "baselineMedianMs" : 578,
+      "lang" : "ja",
+      "medianMs" : 578,
+      "title" : "innocent world",
+      "words" : 53
+    },
+    {
+      "artist" : "スピッツ",
+      "baselineMedianMs" : 673,
+      "lang" : "ja",
+      "medianMs" : 673,
+      "title" : "ロビンソン",
+      "words" : 22
+    },
+    {
+      "artist" : "サザンオールスターズ",
+      "baselineMedianMs" : 1077,
+      "lang" : "ja",
+      "medianMs" : 1426,
+      "title" : "真夏の果実",
+      "words" : 14
+    },
+    {
+      "artist" : "椎名林檎",
+      "baselineMedianMs" : 966,
+      "lang" : "ja",
+      "medianMs" : 966,
+      "title" : "丸ノ内サディスティック",
+      "words" : 3
+    },
+    {
+      "artist" : "LiSA",
+      "baselineMedianMs" : 289,
+      "lang" : "ja",
+      "medianMs" : 387,
+      "title" : "紅蓮華",
+      "words" : 46
+    },
+    {
+      "artist" : "Vaundy",
+      "baselineMedianMs" : 249,
+      "lang" : "ja",
+      "medianMs" : 406,
+      "title" : "怪獣の花唄",
+      "words" : 16
+    },
+    {
+      "artist" : "Creepy Nuts",
+      "baselineMedianMs" : 227,
+      "lang" : "ja",
+      "medianMs" : 226,
+      "title" : "Bling-Bang-Bang-Born",
+      "words" : 229
+    },
+    {
+      "artist" : "きゃりーぱみゅぱみゅ",
+      "baselineMedianMs" : 250,
+      "lang" : "ja",
+      "medianMs" : 210,
+      "title" : "PONPONPON",
+      "words" : 124
+    },
+    {
+      "artist" : "ヨルシカ",
+      "baselineMedianMs" : 388,
+      "lang" : "ja",
+      "medianMs" : 352,
+      "title" : "ただ君に晴れ",
+      "words" : 10
+    },
+    {
+      "artist" : "羊文学",
+      "baselineMedianMs" : 423,
+      "lang" : "ja",
+      "medianMs" : 536,
+      "title" : "more than words",
+      "words" : 80
+    },
+    {
+      "artist" : "Suchmos",
+      "baselineMedianMs" : 841,
+      "lang" : "ja",
+      "medianMs" : 1004,
+      "title" : "STAY TUNE",
+      "words" : 85
+    },
+    {
+      "artist" : "BTS",
+      "baselineMedianMs" : 204,
+      "lang" : "ko",
+      "medianMs" : 198,
+      "title" : "Spring Day",
+      "words" : 222
+    },
+    {
+      "artist" : "IU",
+      "baselineMedianMs" : 367,
+      "lang" : "ko",
+      "medianMs" : 374,
+      "title" : "Good Day",
+      "words" : 165
+    },
+    {
+      "artist" : "NewJeans",
+      "baselineMedianMs" : 224,
+      "lang" : "ko",
+      "medianMs" : 214,
+      "title" : "Hype Boy",
+      "words" : 296
+    },
+    {
+      "artist" : "aespa",
+      "baselineMedianMs" : 250,
+      "lang" : "ko",
+      "medianMs" : 321,
+      "title" : "Supernova",
+      "words" : 270
+    },
+    {
+      "artist" : "IVE",
+      "baselineMedianMs" : 198,
+      "lang" : "ko",
+      "medianMs" : 321,
+      "title" : "LOVE DIVE",
+      "words" : 229
+    },
+    {
+      "artist" : "LE SSERAFIM",
+      "baselineMedianMs" : 181,
+      "lang" : "ko",
+      "medianMs" : 195,
+      "title" : "ANTIFRAGILE",
+      "words" : 371
+    },
+    {
+      "artist" : "Stray Kids",
+      "baselineMedianMs" : 233,
+      "lang" : "ko",
+      "medianMs" : 190,
+      "title" : "S-Class",
+      "words" : 306
+    },
+    {
+      "artist" : "TWICE",
+      "baselineMedianMs" : 343,
+      "lang" : "ko",
+      "medianMs" : 372,
+      "title" : "TT",
+      "words" : 242
+    },
+    {
+      "artist" : "BIGBANG",
+      "baselineMedianMs" : 236,
+      "lang" : "ko",
+      "medianMs" : 249,
+      "title" : "Lies",
+      "words" : 332
+    },
+    {
+      "artist" : "PSY",
+      "baselineMedianMs" : 257,
+      "lang" : "ko",
+      "medianMs" : 254,
+      "title" : "Gangnam Style",
+      "words" : 211
+    },
+    {
+      "artist" : "IU",
+      "baselineMedianMs" : 476,
+      "lang" : "ko",
+      "medianMs" : 476,
+      "title" : "Through the Night",
+      "words" : 76
+    },
+    {
+      "artist" : "AKMU",
+      "baselineMedianMs" : 562,
+      "lang" : "ko",
+      "medianMs" : 562,
+      "title" : "How can I love the heartbreak, you're the one I love",
+      "words" : 116
+    },
+    {
+      "artist" : "10CM",
+      "baselineMedianMs" : 388,
+      "lang" : "ko",
+      "medianMs" : 388,
+      "title" : "What The Spring??",
+      "words" : 112
+    },
+    {
+      "artist" : "JANNABI",
+      "baselineMedianMs" : 485,
+      "lang" : "ko",
+      "medianMs" : 485,
+      "title" : "For Lovers Who Hesitate",
+      "words" : 112
+    },
+    {
+      "artist" : "HYUKOH",
+      "baselineMedianMs" : 385,
+      "lang" : "ko",
+      "medianMs" : 385,
+      "title" : "TOMBOY",
+      "words" : 92
+    },
+    {
+      "artist" : "The Black Skirts",
+      "baselineMedianMs" : 850,
+      "lang" : "ko",
+      "medianMs" : 715,
+      "title" : "EVERYTHING",
+      "words" : 53
+    },
+    {
+      "artist" : "Sung Si Kyung",
+      "baselineMedianMs" : 323,
+      "lang" : "ko",
+      "medianMs" : 323,
+      "title" : "거리에서",
+      "words" : 132
+    },
+    {
+      "artist" : "Lim Jae Beum",
+      "baselineMedianMs" : 433,
+      "lang" : "ko",
+      "medianMs" : 433,
+      "title" : "너를 위해",
+      "words" : 93
+    },
+    {
+      "artist" : "Seotaiji and Boys",
+      "baselineMedianMs" : 185,
+      "lang" : "ko",
+      "medianMs" : 185,
+      "title" : "I Know (′92 TV Edit)",
+      "words" : 119
+    },
+    {
+      "artist" : "SEVENTEEN",
+      "baselineMedianMs" : 169,
+      "lang" : "ko",
+      "medianMs" : 166,
+      "title" : "Super",
+      "words" : 304
+    },
+    {
+      "artist" : "EXO",
+      "baselineMedianMs" : 227,
+      "lang" : "ko",
+      "medianMs" : 227,
+      "title" : "Growl",
+      "words" : 216
+    },
+    {
+      "artist" : "Red Velvet",
+      "baselineMedianMs" : 396,
+      "lang" : "ko",
+      "medianMs" : 406,
+      "title" : "Red Flavor",
+      "words" : 230
+    },
+    {
+      "artist" : "i-dle",
+      "baselineMedianMs" : 302,
+      "lang" : "ko",
+      "medianMs" : 314,
+      "title" : "Queencard",
+      "words" : 245
+    },
+    {
+      "artist" : "ZICO",
+      "baselineMedianMs" : 285,
+      "lang" : "ko",
+      "medianMs" : 292,
+      "title" : "Any Song",
+      "words" : 339
+    },
+    {
+      "artist" : "DEAN",
+      "baselineMedianMs" : 458,
+      "lang" : "ko",
+      "medianMs" : 362,
+      "title" : "Instagram",
+      "words" : 242
+    },
+    {
+      "artist" : "Crush",
+      "baselineMedianMs" : 365,
+      "lang" : "ko",
+      "medianMs" : 363,
+      "title" : "Sometimes",
+      "words" : 149
+    },
+    {
+      "artist" : "Yerin Baek",
+      "baselineMedianMs" : 493,
+      "lang" : "ko",
+      "medianMs" : 512,
+      "title" : "Square (2017)",
+      "words" : 286
+    },
+    {
+      "artist" : "Silica Gel",
+      "baselineMedianMs" : 242,
+      "lang" : "ko",
+      "medianMs" : 227,
+      "title" : "NO PAIN",
+      "words" : 84
+    },
+    {
+      "artist" : "SE SO NEON",
+      "baselineMedianMs" : 355,
+      "lang" : "ko",
+      "medianMs" : 355,
+      "title" : "Nan Chun",
+      "words" : 82
+    },
+    {
+      "artist" : "BIBI",
+      "baselineMedianMs" : 245,
+      "lang" : "ko",
+      "medianMs" : 245,
+      "title" : "Bam Yang Gang",
+      "words" : 82
+    },
+    {
+      "artist" : "Jaurim",
+      "baselineMedianMs" : 511,
+      "lang" : "ko",
+      "medianMs" : 511,
+      "title" : "스물다섯, 스물하나",
+      "words" : 127
+    }
+  ],
+  "tool" : "LirevoBench timing",
+  "tracks" : 118
+}

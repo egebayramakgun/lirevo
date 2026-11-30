@@ -181,7 +181,7 @@ Zincir kuralları (M5-T3, `Lyrics/LyricsChain.swift`, `CacheProvider`):
 - Önbellek: `lyrics_document`'e ham söz (zlib), biçim, sağlayıcı, dil, kalite, süre yazılır; okurken yeniden ayrıştırılır (ms mertebesi). Ayrıştırılamayan kayıt isabet sayılmaz.
   - TTL: bulundu 90 gün; bulunamadı ve senkronsuz 3 gün (senkronsuz söz sonradan zamanlı eklenebilir).
   - Kayıttaki süre sorgudan ±2 sn'den fazla farklıysa isabet sayılmaz (v2 `duration_ms`).
-  - `lyric_line`/`lyric_word` satırları zamanlanmış belge (M5-T6) oluşunca yazılır.
+  - `lyric_line`/`lyric_word` tabloları v1'de yazılmaz: belge her seferinde ham sözden kurulur (ayrıştırma + tahmin ms mertebesinde). Tablolar çeviri ve okunuş (v1.5) için ayrılmıştır (M5-T6 kararı).
 - HTTP: `HTTPFetch` soyutlaması (yalnız HTTPS, çerezsiz, `User-Agent` = `AppInfo.userAgent`, 4 sn zaman aşımı); testler sahte yanıt verir.
 
 Ticari sağlayıcı uygulanmaz. `LyricsProvider` protokolü, ileride eklenecek sağlayıcılar için genişletmeye açık tutulur.
@@ -199,10 +199,22 @@ Ticari sağlayıcı uygulanmaz. `LyricsProvider` protokolü, ileride eklenecek s
 
 **Kelime zamanlaması**
 - `exact`: Kaynak kelime zamanı verdiyse olduğu gibi (Enhanced LRC, TTML veya LRCLIB `lyricsfile`; S3'te, 2026-11, LRCLIB isabetlerinin %10'u; M5-T5 ölçümünde, 2026-12, %62'si).
-- `estimated` (WordTimingEstimator):
-  - Satır penceresi `[t_i, t_{i+1})`; son satırda `t_i + min(8 sn, 0.45 sn × hece)`.
+- `estimated` (WordTimingEstimator, M5-T6, `Lyrics/WordTimingEstimator.swift`, `Syllables.swift`):
+  - Satır penceresi `[t_i, t_{i+1})`. Boş LRC satırı (sessiz aralık) önceki satırı bitirir. Son satırda `t_i + min(8 sn, 0.45 sn × hece)`, parça süresini aşmaz.
   - Satır sonunda %12 nefes payı.
-  - Kelime ağırlığı = hece sayısı (dil duyarlı; Türkçe/İspanyolca için sesli harf sayımı, İngilizce için sesli grup + sessiz-e kuralı, CJK için karakter sayısı) + noktalama sonrası duraklama ağırlığı 0.5.
+  - Kelime ağırlığı = hece sayısı + noktalama sonrası duraklama ağırlığı 0.5. Hece sayımı dil duyarlı:
+
+    | Dil | Kural |
+    |---|---|
+    | Türkçe | Ünlü sayısı; Türkçe yerel ayarıyla küçültme (İ → i) |
+    | İspanyolca | Ünlü grupları; iki güçlü ünlü ayrı hece, vurgulu í/ú ikili ünlüyü böler, sondaki y ünlüyle birleşir |
+    | İngilizce | Ünlü grupları; kelime başı y ünsüz; sessiz -e (`-le` hariç), -es (s/x/z/ch/sh/ce/ge sonrası hariç), -ed (t/d sonrası hariç) düşülür |
+    | CJK | Karakter; küçük kana öncekine katılır |
+    | Diğer | Ünlü grupları |
+
+    Rakam başına 1 hece (en çok 4).
+  - Kelimeler boşlukla ayrılır. Boşluksuz Japonca/Çince satırlar karakterlere bölünür; küçük kana, `ー` ve noktalama öncekine katılır. Korece boşlukla yazıldığı için kelime kalır.
+  - Dil: kaynak verdiyse o, yoksa `NLLanguageRecognizer` (en az 20 harf, güven ≥ 0,5).
 - `aligned` (OnsetAligner): **v1'de uygulanmaz.** M0-S4'te spektral akı onset'leri kelime başlangıçlarını ayırt etmedi (denk gelme %56, rastlantı ~%51; hizalanmış hata 631 ms, tahmin 642 ms; `docs/spikes/S4.md`). Kalite değeri şemada ayrılmış kalır. v1'de `exact` dışındaki her şey `estimated`'dır; tahmincinin ölçüt verisi S4 korpusudur (taban çizgisi medyan 386 ms).
 
 **Parser'lar** (M5-T1, `Lyrics/Parsers/`): LRC, Enhanced LRC, TTML, LRCLIB `lyricsfile` (yalnız `backend_schema.md` §7.1'deki sabit şema için küçük YAML alt kümesi; bağımlılık yok, başarısızsa `syncedLyrics`'e düşülür), düz metin. Her biri bağımsız birim testli; bozuk girdide `throw`, zincir bir sonrakine geçer.
