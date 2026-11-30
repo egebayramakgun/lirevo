@@ -147,7 +147,19 @@ protocol LyricsProvider: Sendable {
 **Zincir (sırayla, ilk başarılı kazanır)**
 1. `LocalFileProvider` — `~/Music/Lyrics` ve kullanıcının seçtiği klasör; `.lrc`, Enhanced LRC (`<mm:ss.xx>` kelime etiketleri), `.ttml` (kelime `span` zamanları). M5-T4: önbellekten **önce** sorulur ve sonucu önbelleğe yazılmaz (`skipsCache`). Böylece eklenen ya da düzenlenen dosya hemen geçerli olur. İlk tasarımda önbellek öndeydi; o sırayla, önbellekte LRCLIB sözü olan bir şarkıya eklenen dosya 90 gün görünmezdi.
 2. `CacheProvider` (SQLite, pozitif sonuç 90 gün, negatif sonuç 3 gün TTL)
-3. `LRCLIBProvider` — `GET /api/get` (sanatçı, parça, albüm, süre) → yoksa `GET /api/search` + puanlama
+3. `LRCLIBProvider` (M5-T5, `Lyrics/LRCLIBProvider.swift`). Adımlar ilk zamanlı sonuçta durur:
+   1. `GET /api/get` ham meta veriyle (sanatçı, parça, albüm, süre).
+   2. Ad normalize edilince değiştiyse aynı istek normalize değerlerle.
+   3. Yoksa `GET /api/search` (normalize ad) + puanlama.
+
+   Sonuç ve hata kuralları:
+   - **`get` sonucu:** süresi ±3 sn dışındaysa kabul edilmez.
+   - **Sonuç biçimi:** `hasWordSync` ise `lyricsfile` (exact); ayrıştırılamazsa `syncedLyrics`. Yalnız `plainLyrics` varsa senkronsuz yedek olarak tutulur ve sonraki adımlar zamanlı söz için yine denenir. `instrumental` → enstrümantal.
+   - **Hatalar:**
+     - Zaman aşımı ve 5xx bir kez yeniden denenir.
+     - 429 ve (yeniden denemeden sonra) 5xx → 10 dk `degraded`: istek gönderilmez, `rateLimited` fırlatılır; Sistem Durumu `lyrics.lrclib`.
+     - Ağ yokluğu kısıtlamaz.
+   - **İstek:** sorgudaki `+` ayrıca kodlanır (`Florence + The Machine`).
 4. Sonuç yok → `.none` (söz katmanı gizlenir)
 
 Yerel dosyalar (M5-T4, `Lyrics/LocalFileProvider.swift`):
@@ -186,7 +198,7 @@ Ticari sağlayıcı uygulanmaz. `LyricsProvider` protokolü, ileride eklenecek s
 - Kalan adaylar için puan = başlık benzerliği (0.5) + sanatçı (0.3) + süre yakınlığı (0.2), eşik 0.75. Benzerlik tam metin, parantez dışı ve parantez içi parçalardan en yükseğiyle hesaplanır (`IU (아이유)`, `Through the Night (밤편지)` gibi alternatif yazımlar için).
 
 **Kelime zamanlaması**
-- `exact`: Kaynak kelime zamanı verdiyse olduğu gibi (Enhanced LRC, TTML veya LRCLIB `lyricsfile`; S3'te LRCLIB isabetlerinin %10'u).
+- `exact`: Kaynak kelime zamanı verdiyse olduğu gibi (Enhanced LRC, TTML veya LRCLIB `lyricsfile`; S3'te, 2026-11, LRCLIB isabetlerinin %10'u; M5-T5 ölçümünde, 2026-12, %62'si).
 - `estimated` (WordTimingEstimator):
   - Satır penceresi `[t_i, t_{i+1})`; son satırda `t_i + min(8 sn, 0.45 sn × hece)`.
   - Satır sonunda %12 nefes payı.

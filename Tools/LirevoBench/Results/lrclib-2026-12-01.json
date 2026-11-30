@@ -1,0 +1,1904 @@
+{
+  "byLanguage" : {
+    "en" : {
+      "rate" : 1,
+      "synced" : 40,
+      "total" : 40
+    },
+    "es" : {
+      "rate" : 1,
+      "synced" : 40,
+      "total" : 40
+    },
+    "ja" : {
+      "rate" : 0.85,
+      "synced" : 34,
+      "total" : 40
+    },
+    "ko" : {
+      "rate" : 0.925,
+      "synced" : 37,
+      "total" : 40
+    },
+    "tr" : {
+      "rate" : 0.95,
+      "synced" : 38,
+      "total" : 40
+    }
+  },
+  "byStep" : {
+    "getNormalized" : 2,
+    "getRaw" : 174,
+    "search" : 18
+  },
+  "byTier" : {
+    "niche" : {
+      "rate" : 0.918,
+      "synced" : 56,
+      "total" : 61
+    },
+    "popular" : {
+      "rate" : 0.957,
+      "synced" : 133,
+      "total" : 139
+    }
+  },
+  "date" : "2026-11-30",
+  "latencyMs" : {
+    "max" : 64027,
+    "median" : 258,
+    "p95" : 567
+  },
+  "outcomes" : {
+    "instrumental" : 1,
+    "none" : 6,
+    "plainOnly" : 4,
+    "synced" : 71,
+    "wordSync" : 118
+  },
+  "overall" : {
+    "rate" : 0.945,
+    "synced" : 189,
+    "total" : 200
+  },
+  "resolvedTracks" : 200,
+  "rows" : [
+    {
+      "artist" : "Sezen Aksu",
+      "lang" : "tr",
+      "latencyMs" : 130,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Firuze"
+    },
+    {
+      "artist" : "Tarkan",
+      "lang" : "tr",
+      "latencyMs" : 200,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Şımarık"
+    },
+    {
+      "artist" : "Tarkan",
+      "lang" : "tr",
+      "latencyMs" : 256,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Kuzu Kuzu"
+    },
+    {
+      "artist" : "Barış Manço",
+      "lang" : "tr",
+      "latencyMs" : 254,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Gülpembe"
+    },
+    {
+      "artist" : "Sertab Erener",
+      "lang" : "tr",
+      "latencyMs" : 567,
+      "outcome" : "synced",
+      "score" : 1,
+      "searchCandidates" : 13,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "Every Way That I Can"
+    },
+    {
+      "artist" : "MFÖ",
+      "lang" : "tr",
+      "latencyMs" : 478,
+      "outcome" : "plainOnly",
+      "searchCandidates" : 3,
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Ele Güne Karşı (Akustik)"
+    },
+    {
+      "artist" : "Duman",
+      "lang" : "tr",
+      "latencyMs" : 244,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Bu Akşam"
+    },
+    {
+      "artist" : "mor ve ötesi",
+      "lang" : "tr",
+      "latencyMs" : 258,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Bir Derdim Var"
+    },
+    {
+      "artist" : "Teoman",
+      "lang" : "tr",
+      "latencyMs" : 255,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "İstanbul'da Sonbahar"
+    },
+    {
+      "artist" : "Sezen Aksu",
+      "lang" : "tr",
+      "latencyMs" : 261,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Gidiyorum"
+    },
+    {
+      "artist" : "Ajda Pekkan",
+      "lang" : "tr",
+      "latencyMs" : 248,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Bambaşka Biri"
+    },
+    {
+      "artist" : "Müslüm Gürses",
+      "lang" : "tr",
+      "latencyMs" : 256,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Nilüfer"
+    },
+    {
+      "artist" : "Zeki Müren",
+      "lang" : "tr",
+      "latencyMs" : 257,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Gitme Sana Muhtacim"
+    },
+    {
+      "artist" : "Cem Karaca",
+      "lang" : "tr",
+      "latencyMs" : 264,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Islak Islak"
+    },
+    {
+      "artist" : "Erkin Koray",
+      "lang" : "tr",
+      "latencyMs" : 265,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Öyle Bir Geçer Zaman ki"
+    },
+    {
+      "artist" : "Mabel Matiz",
+      "lang" : "tr",
+      "latencyMs" : 250,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Öyle Kolaysa"
+    },
+    {
+      "artist" : "Sezen Aksu",
+      "lang" : "tr",
+      "latencyMs" : 502,
+      "outcome" : "synced",
+      "score" : 1,
+      "searchCandidates" : 3,
+      "step" : "search",
+      "tier" : "niche",
+      "title" : "Kaybolan Yıllar"
+    },
+    {
+      "artist" : "maNga",
+      "lang" : "tr",
+      "latencyMs" : 251,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Cevapsız Sorular"
+    },
+    {
+      "artist" : "Athena",
+      "lang" : "tr",
+      "latencyMs" : 258,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Holigan"
+    },
+    {
+      "artist" : "Kenan Doğulu",
+      "lang" : "tr",
+      "latencyMs" : 250,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Tutamıyorum Zamanı"
+    },
+    {
+      "artist" : "Sertab Erener",
+      "lang" : "tr",
+      "latencyMs" : 266,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Olsun"
+    },
+    {
+      "artist" : "gripin",
+      "lang" : "tr",
+      "latencyMs" : 255,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Böyle Kahpedir Dünya"
+    },
+    {
+      "artist" : "Hadise",
+      "lang" : "tr",
+      "latencyMs" : 269,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Düm Tek Tek"
+    },
+    {
+      "artist" : "EDIS",
+      "lang" : "tr",
+      "latencyMs" : 260,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Çok Çok"
+    },
+    {
+      "artist" : "Simge",
+      "lang" : "tr",
+      "latencyMs" : 265,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Aşkın Olayım"
+    },
+    {
+      "artist" : "Ezhel",
+      "lang" : "tr",
+      "latencyMs" : 253,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Felaket"
+    },
+    {
+      "artist" : "Ceza",
+      "lang" : "tr",
+      "latencyMs" : 254,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Holocaust"
+    },
+    {
+      "artist" : "Sagopa Kajmer",
+      "lang" : "tr",
+      "latencyMs" : 248,
+      "outcome" : "instrumental",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Galiba (Banjo  Mix)"
+    },
+    {
+      "artist" : "Murat Boz",
+      "lang" : "tr",
+      "latencyMs" : 266,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Janti"
+    },
+    {
+      "artist" : "Emrah Karaduman",
+      "lang" : "tr",
+      "latencyMs" : 811,
+      "outcome" : "wordSync",
+      "score" : 1,
+      "searchCandidates" : 13,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "Cevapsız Çınlama (feat. Aleyna Tilki)"
+    },
+    {
+      "artist" : "Melike Şahin",
+      "lang" : "tr",
+      "latencyMs" : 219,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Ne Ettim Sana?"
+    },
+    {
+      "artist" : "Dolu Kadehi Ters Tut & Sedef Sebüktekin",
+      "lang" : "tr",
+      "latencyMs" : 261,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Gitme"
+    },
+    {
+      "artist" : "Adamlar",
+      "lang" : "tr",
+      "latencyMs" : 255,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Koca Yaşlı Şişko Dünya"
+    },
+    {
+      "artist" : "Kalben",
+      "lang" : "tr",
+      "latencyMs" : 266,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Haydi Söyle"
+    },
+    {
+      "artist" : "Can Bonomo",
+      "lang" : "tr",
+      "latencyMs" : 264,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Love Me Back"
+    },
+    {
+      "artist" : "Sıla",
+      "lang" : "tr",
+      "latencyMs" : 64025,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Yan Benimle"
+    },
+    {
+      "artist" : "Pinhani",
+      "lang" : "tr",
+      "latencyMs" : 248,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Dön Bak Dünyaya"
+    },
+    {
+      "artist" : "Model",
+      "lang" : "tr",
+      "latencyMs" : 258,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Değmesin Ellerimiz"
+    },
+    {
+      "artist" : "Yüksek Sadakat",
+      "lang" : "tr",
+      "latencyMs" : 252,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Belki Üstümüzden Bir Kuş Geçer"
+    },
+    {
+      "artist" : "Nil Karaibrahimgil",
+      "lang" : "tr",
+      "latencyMs" : 259,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Peri"
+    },
+    {
+      "artist" : "Queen",
+      "lang" : "en",
+      "latencyMs" : 263,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Bohemian Rhapsody"
+    },
+    {
+      "artist" : "The Beatles",
+      "lang" : "en",
+      "latencyMs" : 248,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Let It Be"
+    },
+    {
+      "artist" : "Fleetwood Mac",
+      "lang" : "en",
+      "latencyMs" : 260,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Dreams"
+    },
+    {
+      "artist" : "Adele",
+      "lang" : "en",
+      "latencyMs" : 257,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Rolling in the Deep"
+    },
+    {
+      "artist" : "Billie Eilish",
+      "lang" : "en",
+      "latencyMs" : 258,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "bad guy"
+    },
+    {
+      "artist" : "The Weeknd",
+      "lang" : "en",
+      "latencyMs" : 258,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Blinding Lights (Live)"
+    },
+    {
+      "artist" : "Taylor Swift",
+      "lang" : "en",
+      "latencyMs" : 253,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Anti-Hero"
+    },
+    {
+      "artist" : "Scott Bradlee's Postmodern Jukebox & Postmodern Jukebox",
+      "lang" : "en",
+      "latencyMs" : 516,
+      "outcome" : "synced",
+      "step" : "getNormalized",
+      "tier" : "popular",
+      "title" : "Creep (feat. Haley Reinhart)"
+    },
+    {
+      "artist" : "Nirvana",
+      "lang" : "en",
+      "latencyMs" : 258,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Smells Like Teen Spirit"
+    },
+    {
+      "artist" : "Daft Punk, Pharrell Williams & Nile Rodgers",
+      "lang" : "en",
+      "latencyMs" : 260,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Get Lucky"
+    },
+    {
+      "artist" : "Kendrick Lamar",
+      "lang" : "en",
+      "latencyMs" : 297,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "HUMBLE."
+    },
+    {
+      "artist" : "Eminem",
+      "lang" : "en",
+      "latencyMs" : 226,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Lose Yourself"
+    },
+    {
+      "artist" : "Arctic Monkeys",
+      "lang" : "en",
+      "latencyMs" : 238,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Do I Wanna Know?"
+    },
+    {
+      "artist" : "Coldplay",
+      "lang" : "en",
+      "latencyMs" : 257,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Yellow"
+    },
+    {
+      "artist" : "Oasis",
+      "lang" : "en",
+      "latencyMs" : 259,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Wonderwall"
+    },
+    {
+      "artist" : "Ed Sheeran",
+      "lang" : "en",
+      "latencyMs" : 256,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Shape of You"
+    },
+    {
+      "artist" : "Dua Lipa",
+      "lang" : "en",
+      "latencyMs" : 254,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Levitating"
+    },
+    {
+      "artist" : "Harry Styles",
+      "lang" : "en",
+      "latencyMs" : 256,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "As It Was"
+    },
+    {
+      "artist" : "Michael Jackson",
+      "lang" : "en",
+      "latencyMs" : 268,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Billie Jean"
+    },
+    {
+      "artist" : "Prince & The Revolution",
+      "lang" : "en",
+      "latencyMs" : 253,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Purple Rain"
+    },
+    {
+      "artist" : "David Bowie",
+      "lang" : "en",
+      "latencyMs" : 262,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "\"Heroes\" (2017 Remaster)"
+    },
+    {
+      "artist" : "Led Zeppelin",
+      "lang" : "en",
+      "latencyMs" : 255,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Stairway to Heaven"
+    },
+    {
+      "artist" : "Pink Floyd",
+      "lang" : "en",
+      "latencyMs" : 245,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Comfortably Numb"
+    },
+    {
+      "artist" : "Bruce Springsteen",
+      "lang" : "en",
+      "latencyMs" : 252,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Born to Run"
+    },
+    {
+      "artist" : "Beyoncé",
+      "lang" : "en",
+      "latencyMs" : 267,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Halo"
+    },
+    {
+      "artist" : "Bon Iver",
+      "lang" : "en",
+      "latencyMs" : 250,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Skinny Love"
+    },
+    {
+      "artist" : "Phoebe Bridgers",
+      "lang" : "en",
+      "latencyMs" : 260,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Motion Sickness"
+    },
+    {
+      "artist" : "Mitski",
+      "lang" : "en",
+      "latencyMs" : 253,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Nobody"
+    },
+    {
+      "artist" : "Frank Ocean",
+      "lang" : "en",
+      "latencyMs" : 263,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Pink + White"
+    },
+    {
+      "artist" : "Mau P",
+      "lang" : "en",
+      "latencyMs" : 260,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "The Less I Know The Better"
+    },
+    {
+      "artist" : "Lorde",
+      "lang" : "en",
+      "latencyMs" : 258,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Royals"
+    },
+    {
+      "artist" : "Sufjan Stevens",
+      "lang" : "en",
+      "latencyMs" : 259,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Chicago"
+    },
+    {
+      "artist" : "The National",
+      "lang" : "en",
+      "latencyMs" : 257,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Bloodbuzz Ohio"
+    },
+    {
+      "artist" : "Big Thief",
+      "lang" : "en",
+      "latencyMs" : 254,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Not"
+    },
+    {
+      "artist" : "Japanese Breakfast",
+      "lang" : "en",
+      "latencyMs" : 62875,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Be Sweet"
+    },
+    {
+      "artist" : "Fontaines D.C.",
+      "lang" : "en",
+      "latencyMs" : 247,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Favourite"
+    },
+    {
+      "artist" : "Wet Leg",
+      "lang" : "en",
+      "latencyMs" : 252,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Chaise Longue"
+    },
+    {
+      "artist" : "Black Country, New Road",
+      "lang" : "en",
+      "latencyMs" : 243,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Concorde"
+    },
+    {
+      "artist" : "Car Seat Headrest",
+      "lang" : "en",
+      "latencyMs" : 1001,
+      "outcome" : "synced",
+      "score" : 1,
+      "searchCandidates" : 2,
+      "step" : "search",
+      "tier" : "niche",
+      "title" : "Drunk Drivers/Killer Whales (Single Version)"
+    },
+    {
+      "artist" : "Alvvays",
+      "lang" : "en",
+      "latencyMs" : 77,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Archie, Marry Me"
+    },
+    {
+      "artist" : "Shakira",
+      "lang" : "es",
+      "latencyMs" : 264,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Ojos Así"
+    },
+    {
+      "artist" : "Luis Fonsi & Daddy Yankee",
+      "lang" : "es",
+      "latencyMs" : 257,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Despacito"
+    },
+    {
+      "artist" : "Karavana",
+      "lang" : "es",
+      "latencyMs" : 515,
+      "outcome" : "synced",
+      "score" : 1,
+      "searchCandidates" : 1,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "Tití me preguntó"
+    },
+    {
+      "artist" : "Yuridia",
+      "lang" : "es",
+      "latencyMs" : 253,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Malamente"
+    },
+    {
+      "artist" : "Juanes",
+      "lang" : "es",
+      "latencyMs" : 519,
+      "outcome" : "synced",
+      "step" : "getNormalized",
+      "tier" : "popular",
+      "title" : "La Camisa Negra (Live)"
+    },
+    {
+      "artist" : "Maná",
+      "lang" : "es",
+      "latencyMs" : 255,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Rayando el Sol"
+    },
+    {
+      "artist" : "Soda Stereo",
+      "lang" : "es",
+      "latencyMs" : 258,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "De Música Ligera"
+    },
+    {
+      "artist" : "Héroes del Silencio",
+      "lang" : "es",
+      "latencyMs" : 558,
+      "outcome" : "wordSync",
+      "score" : 1,
+      "searchCandidates" : 14,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "Entre Dos Tierras"
+    },
+    {
+      "artist" : "Enrique Iglesias",
+      "lang" : "es",
+      "latencyMs" : 220,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Bailando (feat. Descemer Bueno & Gente de Zona)"
+    },
+    {
+      "artist" : "J Balvin & Willy William",
+      "lang" : "es",
+      "latencyMs" : 261,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Mi Gente"
+    },
+    {
+      "artist" : "KAROL G & Maldy",
+      "lang" : "es",
+      "latencyMs" : 257,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "GATÚBELA"
+    },
+    {
+      "artist" : "Daddy Yankee",
+      "lang" : "es",
+      "latencyMs" : 261,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Gasolina"
+    },
+    {
+      "artist" : "Gloria Trevi",
+      "lang" : "es",
+      "latencyMs" : 260,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Pelo Suelto"
+    },
+    {
+      "artist" : "Natalia Lafourcade",
+      "lang" : "es",
+      "latencyMs" : 253,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Hasta la Raíz"
+    },
+    {
+      "artist" : "Café Tacvba",
+      "lang" : "es",
+      "latencyMs" : 254,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Eres"
+    },
+    {
+      "artist" : "Jesse & Joy",
+      "lang" : "es",
+      "latencyMs" : 263,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "¡Corre!"
+    },
+    {
+      "artist" : "Alejandro Sanz",
+      "lang" : "es",
+      "latencyMs" : 257,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Corazón partío"
+    },
+    {
+      "artist" : "Mecano",
+      "lang" : "es",
+      "latencyMs" : 254,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Hijo de la Luna"
+    },
+    {
+      "artist" : "La Oreja de Van Gogh",
+      "lang" : "es",
+      "latencyMs" : 540,
+      "outcome" : "synced",
+      "score" : 0.975,
+      "searchCandidates" : 2,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "Rosas"
+    },
+    {
+      "artist" : "Julieta Venegas",
+      "lang" : "es",
+      "latencyMs" : 218,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Me Voy"
+    },
+    {
+      "artist" : "Camilo",
+      "lang" : "es",
+      "latencyMs" : 261,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Vida de Rico"
+    },
+    {
+      "artist" : "Rauw Alejandro",
+      "lang" : "es",
+      "latencyMs" : 575,
+      "outcome" : "wordSync",
+      "score" : 1,
+      "searchCandidates" : 3,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "Todo De Ti"
+    },
+    {
+      "artist" : "Eslabon Armado & Peso Pluma",
+      "lang" : "es",
+      "latencyMs" : 190,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Ella Baila Sola"
+    },
+    {
+      "artist" : "Feid & Justin Quiles",
+      "lang" : "es",
+      "latencyMs" : 258,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "PORFA"
+    },
+    {
+      "artist" : "Quevedo",
+      "lang" : "es",
+      "latencyMs" : 263,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Columbia"
+    },
+    {
+      "artist" : "Los Fabulosos Cadillacs",
+      "lang" : "es",
+      "latencyMs" : 252,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Matador"
+    },
+    {
+      "artist" : "Manu Chao",
+      "lang" : "es",
+      "latencyMs" : 257,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Me Gustas Tú"
+    },
+    {
+      "artist" : "Selena",
+      "lang" : "es",
+      "latencyMs" : 64027,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Como La Flor (Remastered 2025)"
+    },
+    {
+      "artist" : "Juan Gabriel",
+      "lang" : "es",
+      "latencyMs" : 526,
+      "outcome" : "synced",
+      "score" : 1,
+      "searchCandidates" : 12,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "Querida"
+    },
+    {
+      "artist" : "Vicente Fernández",
+      "lang" : "es",
+      "latencyMs" : 209,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Volver Volver"
+    },
+    {
+      "artist" : "Luis Miguel",
+      "lang" : "es",
+      "latencyMs" : 311,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "La Incondicional"
+    },
+    {
+      "artist" : "Mon Laferte",
+      "lang" : "es",
+      "latencyMs" : 194,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Tu Falta De Querer"
+    },
+    {
+      "artist" : "Silvio Rodríguez",
+      "lang" : "es",
+      "latencyMs" : 328,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Ojalá"
+    },
+    {
+      "artist" : "Mercedes Sosa",
+      "lang" : "es",
+      "latencyMs" : 182,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Gracias A La Vida"
+    },
+    {
+      "artist" : "Bomba Estéreo",
+      "lang" : "es",
+      "latencyMs" : 341,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "To My Love"
+    },
+    {
+      "artist" : "Zoé",
+      "lang" : "es",
+      "latencyMs" : 172,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Labios Rotos"
+    },
+    {
+      "artist" : "Vetusta Morla",
+      "lang" : "es",
+      "latencyMs" : 563,
+      "outcome" : "wordSync",
+      "score" : 1,
+      "searchCandidates" : 12,
+      "step" : "search",
+      "tier" : "niche",
+      "title" : "Copenhague"
+    },
+    {
+      "artist" : "Love of Lesbian",
+      "lang" : "es",
+      "latencyMs" : 212,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Club de Fans de John Boy"
+    },
+    {
+      "artist" : "C. Tangana, Niño de Elche & La Húngara",
+      "lang" : "es",
+      "latencyMs" : 260,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Tú Me Dejaste De Querer"
+    },
+    {
+      "artist" : "Carla Morrison",
+      "lang" : "es",
+      "latencyMs" : 254,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Disfruto"
+    },
+    {
+      "artist" : "宇多田ヒカル",
+      "lang" : "ja",
+      "latencyMs" : 255,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "First Love"
+    },
+    {
+      "artist" : "YOASOBI",
+      "lang" : "ja",
+      "latencyMs" : 547,
+      "outcome" : "synced",
+      "score" : 1,
+      "searchCandidates" : 11,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "夜に駆ける"
+    },
+    {
+      "artist" : "米津玄師",
+      "lang" : "ja",
+      "latencyMs" : 227,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Lemon"
+    },
+    {
+      "artist" : "King Gnu",
+      "lang" : "ja",
+      "latencyMs" : 257,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "白日"
+    },
+    {
+      "artist" : "Official髭男dism",
+      "lang" : "ja",
+      "latencyMs" : 250,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Pretender"
+    },
+    {
+      "artist" : "あいみょん",
+      "lang" : "ja",
+      "latencyMs" : 534,
+      "outcome" : "synced",
+      "score" : 1,
+      "searchCandidates" : 1,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "マリーゴールド"
+    },
+    {
+      "artist" : "Ado",
+      "lang" : "ja",
+      "latencyMs" : 242,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "うっせぇわ"
+    },
+    {
+      "artist" : "back number",
+      "lang" : "ja",
+      "latencyMs" : 820,
+      "outcome" : "none",
+      "searchCandidates" : 0,
+      "tier" : "popular",
+      "title" : "高嶺の花子さん (Live at NISSAN STADIUM, 2026)"
+    },
+    {
+      "artist" : "Mr.Children",
+      "lang" : "ja",
+      "latencyMs" : 214,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "innocent world"
+    },
+    {
+      "artist" : "スピッツ",
+      "lang" : "ja",
+      "latencyMs" : 248,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "ロビンソン"
+    },
+    {
+      "artist" : "サザンオールスターズ",
+      "lang" : "ja",
+      "latencyMs" : 268,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "真夏の果実"
+    },
+    {
+      "artist" : "椎名林檎",
+      "lang" : "ja",
+      "latencyMs" : 248,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "丸ノ内サディスティック"
+    },
+    {
+      "artist" : "Vaundy",
+      "lang" : "ja",
+      "latencyMs" : 250,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "前前前世"
+    },
+    {
+      "artist" : "LiSA",
+      "lang" : "ja",
+      "latencyMs" : 259,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "紅蓮華"
+    },
+    {
+      "artist" : "Aimer",
+      "lang" : "ja",
+      "latencyMs" : 262,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "残響散歌"
+    },
+    {
+      "artist" : "Vaundy",
+      "lang" : "ja",
+      "latencyMs" : 261,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "怪獣の花唄"
+    },
+    {
+      "artist" : "藤井 風",
+      "lang" : "ja",
+      "latencyMs" : 514,
+      "outcome" : "none",
+      "searchCandidates" : 0,
+      "tier" : "popular",
+      "title" : "死ぬのがいいわ"
+    },
+    {
+      "artist" : "優里",
+      "lang" : "ja",
+      "latencyMs" : 272,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "ドライフラワー"
+    },
+    {
+      "artist" : "Creepy Nuts",
+      "lang" : "ja",
+      "latencyMs" : 251,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Bling-Bang-Bang-Born"
+    },
+    {
+      "artist" : "Mrs. GREEN APPLE",
+      "lang" : "ja",
+      "latencyMs" : 274,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "ライラック"
+    },
+    {
+      "artist" : "竹内まりや",
+      "lang" : "ja",
+      "latencyMs" : 61949,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "プラスティック・ラブ"
+    },
+    {
+      "artist" : "松原みき",
+      "lang" : "ja",
+      "latencyMs" : 253,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "真夜中のドア〜stay with me"
+    },
+    {
+      "artist" : "山下達郎",
+      "lang" : "ja",
+      "latencyMs" : 544,
+      "outcome" : "plainOnly",
+      "searchCandidates" : 9,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "クリスマス・イブ"
+    },
+    {
+      "artist" : "中島みゆき",
+      "lang" : "ja",
+      "latencyMs" : 231,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "糸"
+    },
+    {
+      "artist" : "X JAPAN",
+      "lang" : "ja",
+      "latencyMs" : 265,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "紅 - KURENAI (シングル・ロングバージョン - Single Long Version)"
+    },
+    {
+      "artist" : "L'Arc-en-Ciel",
+      "lang" : "ja",
+      "latencyMs" : 258,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "HONEY"
+    },
+    {
+      "artist" : "Perfume",
+      "lang" : "ja",
+      "latencyMs" : 259,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "ポリリズム"
+    },
+    {
+      "artist" : "きゃりーぱみゅぱみゅ",
+      "lang" : "ja",
+      "latencyMs" : 263,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "PONPONPON"
+    },
+    {
+      "artist" : "ずっと真夜中でいいのに。",
+      "lang" : "ja",
+      "latencyMs" : 246,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "秒針を噛む"
+    },
+    {
+      "artist" : "ヨルシカ",
+      "lang" : "ja",
+      "latencyMs" : 257,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "ただ君に晴れ"
+    },
+    {
+      "artist" : "tuki.",
+      "lang" : "ja",
+      "latencyMs" : 249,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "晩餐歌 - Live"
+    },
+    {
+      "artist" : "Eve",
+      "lang" : "ja",
+      "latencyMs" : 256,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "廻廻奇譚"
+    },
+    {
+      "artist" : "くるり",
+      "lang" : "ja",
+      "latencyMs" : 258,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "東京"
+    },
+    {
+      "artist" : "ASIAN KUNG-FU GENERATION",
+      "lang" : "ja",
+      "latencyMs" : 534,
+      "outcome" : "synced",
+      "score" : 1,
+      "searchCandidates" : 4,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "リライト"
+    },
+    {
+      "artist" : "羊文学",
+      "lang" : "ja",
+      "latencyMs" : 248,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "more than words"
+    },
+    {
+      "artist" : "坂本慎太郎",
+      "lang" : "ja",
+      "latencyMs" : 514,
+      "outcome" : "none",
+      "searchCandidates" : 0,
+      "tier" : "niche",
+      "title" : "君はそう決めた"
+    },
+    {
+      "artist" : "cero",
+      "lang" : "ja",
+      "latencyMs" : 534,
+      "outcome" : "plainOnly",
+      "searchCandidates" : 2,
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Orphans"
+    },
+    {
+      "artist" : "Suchmos",
+      "lang" : "ja",
+      "latencyMs" : 255,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "STAY TUNE"
+    },
+    {
+      "artist" : "星野源",
+      "lang" : "ja",
+      "latencyMs" : 260,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "恋"
+    },
+    {
+      "artist" : "中村佳穂",
+      "lang" : "ja",
+      "latencyMs" : 514,
+      "outcome" : "none",
+      "searchCandidates" : 0,
+      "tier" : "niche",
+      "title" : "さよならクレール"
+    },
+    {
+      "artist" : "BTS",
+      "lang" : "ko",
+      "latencyMs" : 268,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Spring Day"
+    },
+    {
+      "artist" : "모두의MR",
+      "lang" : "ko",
+      "latencyMs" : 513,
+      "outcome" : "none",
+      "searchCandidates" : 0,
+      "tier" : "popular",
+      "title" : "Ddu-Du Ddu-Du (MR)"
+    },
+    {
+      "artist" : "IU",
+      "lang" : "ko",
+      "latencyMs" : 265,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Good Day"
+    },
+    {
+      "artist" : "NewJeans",
+      "lang" : "ko",
+      "latencyMs" : 306,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Hype Boy"
+    },
+    {
+      "artist" : "aespa",
+      "lang" : "ko",
+      "latencyMs" : 213,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Supernova"
+    },
+    {
+      "artist" : "IVE",
+      "lang" : "ko",
+      "latencyMs" : 259,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "LOVE DIVE"
+    },
+    {
+      "artist" : "LE SSERAFIM",
+      "lang" : "ko",
+      "latencyMs" : 254,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "ANTIFRAGILE"
+    },
+    {
+      "artist" : "Stray Kids",
+      "lang" : "ko",
+      "latencyMs" : 258,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "S-Class"
+    },
+    {
+      "artist" : "TWICE",
+      "lang" : "ko",
+      "latencyMs" : 270,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "TT"
+    },
+    {
+      "artist" : "BIGBANG",
+      "lang" : "ko",
+      "latencyMs" : 249,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Lies"
+    },
+    {
+      "artist" : "PSY",
+      "lang" : "ko",
+      "latencyMs" : 312,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Gangnam Style"
+    },
+    {
+      "artist" : "IU",
+      "lang" : "ko",
+      "latencyMs" : 204,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Through the Night"
+    },
+    {
+      "artist" : "BOL4",
+      "lang" : "ko",
+      "latencyMs" : 273,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Galaxy"
+    },
+    {
+      "artist" : "AKMU",
+      "lang" : "ko",
+      "latencyMs" : 248,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "How can I love the heartbreak, you're the one I love"
+    },
+    {
+      "artist" : "10CM",
+      "lang" : "ko",
+      "latencyMs" : 63786,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "What The Spring??"
+    },
+    {
+      "artist" : "JANNABI",
+      "lang" : "ko",
+      "latencyMs" : 253,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "For Lovers Who Hesitate"
+    },
+    {
+      "artist" : "HYUKOH",
+      "lang" : "ko",
+      "latencyMs" : 258,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "TOMBOY"
+    },
+    {
+      "artist" : "The Black Skirts",
+      "lang" : "ko",
+      "latencyMs" : 255,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "EVERYTHING"
+    },
+    {
+      "artist" : "Jang Beom June",
+      "lang" : "ko",
+      "latencyMs" : 532,
+      "outcome" : "synced",
+      "score" : 1,
+      "searchCandidates" : 6,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "Your Shampoo Scent in the Flowers"
+    },
+    {
+      "artist" : "Sung Si Kyung",
+      "lang" : "ko",
+      "latencyMs" : 248,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "거리에서"
+    },
+    {
+      "artist" : "Lim Jae Beum",
+      "lang" : "ko",
+      "latencyMs" : 523,
+      "outcome" : "wordSync",
+      "score" : 1,
+      "searchCandidates" : 2,
+      "step" : "search",
+      "tier" : "popular",
+      "title" : "너를 위해"
+    },
+    {
+      "artist" : "Lee Moon Sae",
+      "lang" : "ko",
+      "latencyMs" : 516,
+      "outcome" : "synced",
+      "score" : 1,
+      "searchCandidates" : 2,
+      "step" : "search",
+      "tier" : "niche",
+      "title" : "광화문 연가"
+    },
+    {
+      "artist" : "Kim Kwang Seok",
+      "lang" : "ko",
+      "latencyMs" : 246,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "서른 즈음에"
+    },
+    {
+      "artist" : "Seotaiji and Boys",
+      "lang" : "ko",
+      "latencyMs" : 266,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "I Know (′92 TV Edit)"
+    },
+    {
+      "artist" : "Shin Seung Hun",
+      "lang" : "ko",
+      "latencyMs" : 517,
+      "outcome" : "plainOnly",
+      "searchCandidates" : 1,
+      "step" : "search",
+      "tier" : "niche",
+      "title" : "Invisible Love"
+    },
+    {
+      "artist" : "SEVENTEEN",
+      "lang" : "ko",
+      "latencyMs" : 261,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Super"
+    },
+    {
+      "artist" : "EXO",
+      "lang" : "ko",
+      "latencyMs" : 255,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Growl"
+    },
+    {
+      "artist" : "Red Velvet",
+      "lang" : "ko",
+      "latencyMs" : 256,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Red Flavor"
+    },
+    {
+      "artist" : "i-dle",
+      "lang" : "ko",
+      "latencyMs" : 302,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Queencard"
+    },
+    {
+      "artist" : "ZICO",
+      "lang" : "ko",
+      "latencyMs" : 218,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Any Song"
+    },
+    {
+      "artist" : "DEAN",
+      "lang" : "ko",
+      "latencyMs" : 254,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Instagram"
+    },
+    {
+      "artist" : "Crush",
+      "lang" : "ko",
+      "latencyMs" : 250,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Sometimes"
+    },
+    {
+      "artist" : "TAEYEON",
+      "lang" : "ko",
+      "latencyMs" : 268,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Four Seasons"
+    },
+    {
+      "artist" : "Yerin Baek",
+      "lang" : "ko",
+      "latencyMs" : 249,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Square (2017)"
+    },
+    {
+      "artist" : "Fatdoo",
+      "lang" : "ko",
+      "latencyMs" : 797,
+      "outcome" : "none",
+      "searchCandidates" : 0,
+      "tier" : "niche",
+      "title" : "꿈을 파는 가게, Vol. 2: 여친 꿈을 샀다 (feat. 낸시랭 & Kim Hyun Min)"
+    },
+    {
+      "artist" : "Silica Gel",
+      "lang" : "ko",
+      "latencyMs" : 238,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "NO PAIN"
+    },
+    {
+      "artist" : "SE SO NEON",
+      "lang" : "ko",
+      "latencyMs" : 283,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "Nan Chun"
+    },
+    {
+      "artist" : "Lang Lee",
+      "lang" : "ko",
+      "latencyMs" : 241,
+      "outcome" : "synced",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "세상 모든 사람들이 나를 미워하기 시작했다"
+    },
+    {
+      "artist" : "BIBI",
+      "lang" : "ko",
+      "latencyMs" : 283,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "popular",
+      "title" : "Bam Yang Gang"
+    },
+    {
+      "artist" : "Jaurim",
+      "lang" : "ko",
+      "latencyMs" : 227,
+      "outcome" : "wordSync",
+      "step" : "getRaw",
+      "tier" : "niche",
+      "title" : "스물다섯, 스물하나"
+    }
+  ],
+  "tool" : "LirevoBench lrclib"
+}
