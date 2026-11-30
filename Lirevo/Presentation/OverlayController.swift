@@ -49,7 +49,7 @@ final class OverlayController {
         self.defaults = defaults
         self.reduceMotion = reduceMotion
         health = RimLightHealth(state: renderer == nil ? .unavailable(reason: "metal") : .ok)
-        var makeScreen: (@MainActor (NSScreen) -> [OverlayWindowManager.Piece])?
+        var makeScreen: (@MainActor (ScreenDescriptor) -> [OverlayWindowManager.Piece])?
         rim = OverlayWindowManager(layer: .rim) { screen in makeScreen?(screen) ?? [] }
         makeScreen = { [weak self] screen in self?.makePieces(for: screen) ?? [] }
         rim.onScreenRemoved = { [weak self] id in
@@ -83,8 +83,12 @@ final class OverlayController {
         }
     }
 
-    private func makePieces(for screen: NSScreen) -> [OverlayWindowManager.Piece] {
-        guard let renderer, let id = screen.displayID else { return [] }
+    /// Yeni ya da değişen ekran (M4-T6): eski ışığın ekran saati durur, yenisi aynı `RimMotion`'ı kullandığı için
+    /// akış ve nabız kaldığı yerden sürer.
+    private func makePieces(for screen: ScreenDescriptor) -> [OverlayWindowManager.Piece] {
+        guard let renderer else { return [] }
+        let id = screen.id
+        screens.removeValue(forKey: id)?.invalidate()
         let light = RimLightScreen(screen: screen, renderer: renderer, params: params, motion: motion)
         screens[id] = light
         light.setActive(rim.isVisible)

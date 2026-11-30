@@ -57,13 +57,16 @@ public final class RimLightScreen {
     private let clock: () -> Double
     private let motion: RimMotion?
 
-    public init(screen: NSScreen, renderer: RimLightRenderer, params: RimParams, motion: RimMotion? = nil,
+    public let screen: ScreenDescriptor
+
+    public init(screen: ScreenDescriptor, renderer: RimLightRenderer, params: RimParams, motion: RimMotion? = nil,
                 clock: @escaping () -> Double = { HostTime.seconds(from: 0, to: HostTime.now()) }) {
         self.renderer = renderer
         self.motion = motion
         self.params = params
         self.clock = clock
-        scale = Double(screen.backingScaleFactor)
+        self.screen = screen
+        scale = screen.backingScale
         let size = screen.frame.size
         geometry = RimGeometry(screenSize: size, cornerRadius: Self.cornerRadius(for: screen), params: params)
         var pieces: [Piece] = []
@@ -71,7 +74,7 @@ public final class RimLightScreen {
         for strip in geometry.strips {
             // Ekran koordinatı (y aşağı) → AppKit (y yukarı), ekrana göre.
             let frame = CGRect(x: strip.rect.minX, y: size.height - strip.rect.maxY, width: strip.rect.width, height: strip.rect.height)
-            let view = MetalStripView(frame: CGRect(origin: .zero, size: frame.size), device: renderer.device, scale: screen.backingScaleFactor)
+            let view = MetalStripView(frame: CGRect(origin: .zero, size: frame.size), device: renderer.device, scale: CGFloat(screen.backingScale))
             pieces.append(Piece(frame: frame, view: view))
             layers.append((strip, view.metalLayer))
         }
@@ -80,9 +83,8 @@ public final class RimLightScreen {
     }
 
     /// Dahili ekranın yaklaşık köşe yarıçapı; harici ekranlarda 0 (docs/ui_ux_brief.md §7.1).
-    public static func cornerRadius(for screen: NSScreen) -> Double {
-        guard let id = screen.displayIDValue, CGDisplayIsBuiltin(id) != 0 else { return 0 }
-        return 10
+    public static func cornerRadius(for screen: ScreenDescriptor) -> Double {
+        screen.isBuiltin ? 10 : 0
     }
 
     /// Görünürken çizer; görünmezken ekran saatini durdurur.
@@ -125,10 +127,4 @@ public final class RimLightScreen {
     }
 
     public func invalidate() { setActive(false) }
-}
-
-extension NSScreen {
-    var displayIDValue: CGDirectDisplayID? {
-        (deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber).map { CGDirectDisplayID($0.uint32Value) }
-    }
 }

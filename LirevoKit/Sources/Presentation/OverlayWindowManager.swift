@@ -8,7 +8,9 @@ import Core
 /// - Her pencere tüm Space'lerde ve tam ekran uygulamaların yanında görünür, Mission Control'de ve ⌘` döngüsünde yer
 ///   almaz, fare olaylarını alttaki uygulamalara geçirir, odak almaz, ekran paylaşımından dışlanmaya çalışılır
 ///   (`sharingType = .none`; tüm yakalama yöntemlerinde garanti değildir).
-/// - Ekran yapılandırması değişince (`didChangeScreenParametersNotification`) pencereler yeniden kurulur.
+/// - Ekran yapılandırması değişince (`didChangeScreenParametersNotification`) pencereler yeniden kurulur (M4-T6):
+///   yeni ekrana pencere eklenir, çıkarılan ekranınkiler kapanır, çerçevesi veya ölçeği değişen ekranın pencereleri
+///   **önce yenisi açılıp sonra eskisi kapatılarak** değiştirilir (arada boş kare yok). Değişmeyen ekrana dokunulmaz.
 @MainActor
 public final class OverlayWindowManager {
     public enum Layer: Sendable {
@@ -37,13 +39,16 @@ public final class OverlayWindowManager {
 
     /// Ekran için parçalar. Tam ekran tek parça yerine yalnız gereken alanlar (ör. ışık şeritleri) önerilir:
     /// tam ekran pencere üçüncü taraf ekran görüntüsü araçlarında sorun çıkarıyor (docs/manual_tests/M4.md).
-    public typealias ContentFactory = @MainActor (NSScreen) -> [Piece]
+    public typealias ContentFactory = @MainActor (ScreenDescriptor) -> [Piece]
 
     public let layer: Layer
     public private(set) var isVisible = false
     /// Ekran kimliği (`CGDirectDisplayID`) → pencereler.
     public private(set) var panels: [CGDirectDisplayID: [OverlayPanel]] = [:]
-    /// Bir ekranın pencereleri kapandığında (ekran çıkarıldı, yeniden kurulum, `tearDown`).
+    /// Kurulu ekranlar (son yeniden kurulumdaki tanımlar).
+    public private(set) var screens: [CGDirectDisplayID: ScreenDescriptor] = [:]
+    /// Bir ekranın pencereleri kalıcı olarak kapandığında (ekran çıkarıldı, `tearDown`). Ekran değiştirilirken
+    /// çağrılmaz; içerik üretici aynı kimlik için yeniden çağrılır.
     public var onScreenRemoved: (@MainActor (CGDirectDisplayID) -> Void)?
 
     private let makeContent: ContentFactory
@@ -57,21 +62,26 @@ public final class OverlayWindowManager {
             observer = NotificationCenter.default.addObserver(
                 forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
             ) { [weak self] _ in
-                MainActor.assumeIsolated { self?.rebuild() }
+                MainActor.assumeIsolated {
+                    // Hiç gösterilmemişse kurulacak bir şey yok; ilk gösterimde güncel ekranlarla kurulur.
+                    guard let self, self.isVisible || !self.panels.isEmpty else { return }
+                    self.rebuild()
+                }
             }
         }
     }
 
-    /// Ekranlara göre pencereleri kurar: yeni ekranlara pencere eklenir, kaybolanlarınki kapanır, var olanların
-    /// çerçevesi güncellenir.
-    public func rebuild(for screens: [NSScreen] = NSScreen.screens) {
+    /// Ekranlara göre pencereleri kurar (bkz. tür açıklaması).
+    public func rebuild(for descriptors: [ScreenDescriptor] = ScreenDescriptor.current) {
         var seen = Set<CGDirectDisplayID>()
-        for screen in screens {
-            guard let id = screen.displayID else { continue }
-            seen.insert(id)
-            if let existing = panels[id], existing.first?.screenFrame == screen.frame { continue }
-            // Yeni ekran ya da çerçevesi değişmiş ekran: parçalar yeniden üretilir (şerit boyutları ekrana bağlı).
-            removePanels(for: id)
+        var added = 0, replaced = 0, removed = 0
+        for screen in descriptors {
+            let id = screen.id
+            guard seen.insert(id).inserted else { continue }
+            let old = panels[id]
+            if old != nil, screens[id] == screen { continue }
+            // Yeni ekran ya da çerçevesi/ölçeği değişmiş ekran: parçalar yeniden üretilir (şerit boyutları ekrana
+            // bağlı). Yeni pencereler önce öne alınır, eskiler sonra kapanır.
             let created = makeContent(screen).map { piece -> OverlayPanel in
                 let frame = piece.frame.offsetBy(dx: screen.frame.minX, dy: screen.frame.minY)
                 let panel = OverlayPanel(frame: frame, screenFrame: screen.frame, level: layer.level)
@@ -81,9 +91,16 @@ public final class OverlayWindowManager {
                 return panel
             }
             panels[id] = created
+            screens[id] = screen
+            old?.forEach { $0.close() }
+            if old == nil { added += 1 } else { replaced += 1 }
         }
-        for id in panels.keys where !seen.contains(id) { removePanels(for: id) }
-        logger.info("Katman pencereleri: \(self.panels.count, privacy: .public) ekran")
+        for id in panels.keys where !seen.contains(id) {
+            removePanels(for: id)
+            removed += 1
+        }
+        guard added + replaced + removed > 0 else { return }
+        logger.info("Katman pencereleri (\(String(describing: self.layer), privacy: .public)): \(self.panels.count, privacy: .public) ekran; +\(added, privacy: .public) ~\(replaced, privacy: .public) -\(removed, privacy: .public)")
     }
 
     public func setVisible(_ visible: Bool) {
@@ -108,6 +125,7 @@ public final class OverlayWindowManager {
     public var allPanels: [OverlayPanel] { Array(panels.values.joined()) }
 
     private func removePanels(for id: CGDirectDisplayID) {
+        screens.removeValue(forKey: id)
         guard let existing = panels.removeValue(forKey: id) else { return }
         for panel in existing { panel.close() }
         onScreenRemoved?(id)

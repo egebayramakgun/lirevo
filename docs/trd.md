@@ -269,7 +269,12 @@ struct SceneFrame: Sendable {
 **OverlayWindowManager**
 - Ekran başına `NSPanel`'ler: `rim` ve `content` (sözler + kart). **Tam ekran pencere kullanılmaz**: ışık kenar başına ince şerit pencerelerle (kalınlık + parıltı), sözler/kart kendi alanı boyutunda pencereyle çizilir; pencere sunucusu her karede tam ekranlık saydam pencere birleştirmez. (M4-T1'de Lightshot'taki siyah ekran sorunu sanılmıştı; Lirevo kapalıyken de oluyor, ilgisiz.)
 - Ortak ayarlar: `styleMask = [.borderless, .nonactivatingPanel]`, `isOpaque = false`, `backgroundColor = .clear`, `hasShadow = false`, `ignoresMouseEvents = true` (kart etkileşimli olduğunda kart bölgesi için ayrı küçük panel), `collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]`, `sharingType = .none` (ekran paylaşımı dışı bırakma girişimi; tüm yakalama yöntemlerinde garanti değildir).
-- Ekran değişimi: `NSApplication.didChangeScreenParametersNotification` → pencereleri yeniden kur.
+- Ekran değişimi (M4-T6): `NSApplication.didChangeScreenParametersNotification` → pencereleri yeniden kur.
+  - **Ekran tanımı:** ekran `ScreenDescriptor` (Core) ile tanımlanır: kimlik, çerçeve, ölçek, dahili mi. Yeniden kurulum yalnız bu tanım değişen ekranlara dokunur. Bildirim art arda gelse bile değişmeyen ekranlar için iş yapılmaz.
+  - **Tak / çıkar:** takılan ekrana pencereler eklenir. Çıkarılan ekranın pencereleri kapanır ve ışığı bırakılır (`onScreenRemoved`).
+  - **Çözünürlük, ölçek veya yerleşim değişimi:** önce yeni şerit pencereleri açılıp öne alınır, sonra eskiler kapanır; arada boş kare olmaz. Işık yeni geometriyle kurulur.
+  - **Sürekli animasyon:** tüm ekranlar aynı `RimMotion`'ı kullandığı için akış ve nabız ekran değişiminde kaldığı yerden sürer.
+  - **Hiç gösterilmemiş katman:** bildirimde kurulmaz; ilk gösterimde güncel ekranlarla kurulur.
 - Uygulama (`Presentation/OverlayWindowManager.swift`, M4-T1): katman başına yönetici; ekran kimliği (`CGDirectDisplayID`) başına bir `OverlayPanel` (`canBecomeKey/Main = false`, `isMovable = false`, `hidesOnDeactivate = false`, animasyonsuz). Yeniden kurulumda yeni ekranlara pencere eklenir, kaybolanlarınki kapanır, var olanların çerçevesi güncellenir. Pencereler ilk görünür olduğunda kurulur. `tearDown()` ile kapatılır (`isolated deinit` macOS 15.4+ ister). Geçici görünürlük (`OverlayController`): müzik çalarken görünür, duraklatma/durmadan 30 sn sonra gizlenir; tam `VisibilityPolicy` sonra.
 
 **PresentationHost protokolü**

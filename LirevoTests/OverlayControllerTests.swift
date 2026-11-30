@@ -109,6 +109,33 @@ import Testing
         #expect(lights.allSatisfy { $0.isTicking })
     }
 
+    /// M4-T6: ekran değişince eski ışık durur, yenisi aynı animasyonla sürer; çıkarılan ekranın ışığı bırakılır.
+    @Test func screenChangesReplaceLightsSeamlessly() throws {
+        let controller = OverlayController(eventBus: EventBus(), defaults: defaults([:]), reduceMotion: { false })
+        defer { controller.stop() }
+        let a = ScreenDescriptor(id: 9201, frame: CGRect(x: 0, y: 0, width: 1728, height: 1117), backingScale: 2, isBuiltin: true)
+        let b = ScreenDescriptor(id: 9202, frame: CGRect(x: 1728, y: 0, width: 2560, height: 1440), backingScale: 1, isBuiltin: false)
+        controller.rim.rebuild(for: [a])
+        controller.playbackChanged(.playing)
+        let first = try #require(controller.screens[a.id])
+        #expect(first.isActive && first.geometry.cornerRadius == 10)
+
+        controller.rim.rebuild(for: [a, b])                                   // tak
+        let external = try #require(controller.screens[b.id])
+        #expect(external.isActive && external.geometry.cornerRadius == 0 && external.geometry.screenSize == b.frame.size)
+        #expect(controller.screens[a.id] === first)
+
+        let resized = ScreenDescriptor(id: a.id, frame: CGRect(x: 0, y: 0, width: 1512, height: 982), backingScale: 2, isBuiltin: true)
+        controller.rim.rebuild(for: [resized, b])                             // çözünürlük
+        let second = try #require(controller.screens[a.id])
+        #expect(second !== first && !first.isActive && second.isActive)
+        #expect(second.geometry.screenSize == resized.frame.size)
+
+        controller.rim.rebuild(for: [resized])                                // çıkar
+        #expect(controller.screens[b.id] == nil && !external.isActive)
+        #expect(controller.screens.count == 1 && controller.rim.allPanels.count == 4)
+    }
+
     @Test func missingMetalDegradesWithoutCrashing() async {
         let controller = OverlayController(eventBus: EventBus(), renderer: nil)
         defer { controller.stop() }
