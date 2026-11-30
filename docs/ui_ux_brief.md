@@ -91,7 +91,7 @@ Genel: 720×520 pt, `NavigationSplitView`, sağda form. Her değişiklik **canl�
 - Gradient: 1 renk / 2 renk; oran kaydırıcısı (Primary %60 / Secondary %40).
 - Kalınlık (1–120 pt), Glow (0–100), Yoğunluk (0–100).
 - "Albüm rengini geçersiz kıl" + iki renk kuyusu.
-- Güvenlik: "Yumuşak flaş koruması" (varsayılan açık, kapatılırsa onay iletişim kutusu).
+- Güvenlik: "Yumuşak flaş koruması" (varsayılan açık, kapatılırsa onay iletişim kutusu). "Flaş sınırlayıcı" (saniyede en fazla 3 flaş; varsayılan açık, kapatılırsa ışığa duyarlılık uyarısı içeren onay iletişim kutusu; kullanıcı kararı, 2026-11-30).
 
 ### 6.4 Kart
 - Göster: Hiçbir zaman / Kilitliyken ve Sahne Modu'nda / Her zaman.
@@ -179,7 +179,7 @@ Genel: 720×520 pt, `NavigationSplitView`, sağda form. Her değişiklik **canl�
 
 ## 10. Erişilebilirlik ve güvenlik
 
-- Işığa duyarlılık: saniyede en fazla 3 büyük parlaklık değişimi; kırmızı doygun flaş sınırı (kırmızı kanal ağırlıklı değişimler ayrıca sınırlanır).
+- Işığa duyarlılık: saniyede en fazla 3 flaş (WCAG 2.3.1; bir flaş = iki zıt büyük parlaklık değişimi); doygun kırmızı renkte eşik yarıya iner. Sınırlayıcı ayarlardan kapatılabilir (onaylı); Hareketi Azalt her durumda ışığı sabitler.
 - VoiceOver: tüm menü ve ayar kontrolleri etiketli; overlay pencereleri erişilebilirlik ağacından gizli (`accessibilityHidden`).
 - Klavye: Ayarlar tamamen klavyeyle gezilebilir.
 - Dinamik tür: Ayarlar ve menü sistem metin boyutunu izler.

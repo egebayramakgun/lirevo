@@ -18,8 +18,9 @@ import SceneEngine
 /// Metal kullanılamazsa ışık çizilmez, `rimLight` sağlığı `unavailable(metal)` olur; uygulama çalışmayı sürdürür.
 ///
 /// Animasyon (M4-T4): `AnalysisFrame`'ler paylaşılan `RimMotion`'a gider; ekranlar her karede dinamikleri sorar.
-/// Mod, sahne ayarları (M7) gelene kadar `rim.animation`, `rim.softFlash`, `motion.beatWeight` tercihlerinden okunur;
-/// görünürken saniyede bir yeniden okunur. Hareketi Azalt açıkken mod `idle` olur (docs/ui_ux_brief.md §10).
+/// Mod, sahne ayarları (M7) gelene kadar `rim.animation`, `rim.softFlash`, `rim.flashLimit`, `motion.beatWeight`
+/// tercihlerinden okunur; görünürken saniyede bir yeniden okunur. Hareketi Azalt açıkken mod `idle` olur
+/// (docs/ui_ux_brief.md §8).
 @MainActor
 final class OverlayController {
     let rim: OverlayWindowManager
@@ -69,6 +70,11 @@ final class OverlayController {
 
     func reloadMotionPreferences() {
         motion.softFlash = (defaults.object(forKey: "rim.softFlash") as? Bool) ?? true
+        let flashLimit = (defaults.object(forKey: "rim.flashLimit") as? Bool) ?? true
+        if flashLimit != motion.flashLimit {
+            logger.info("Flaş sınırlayıcı: \(flashLimit ? "açık" : "kapalı", privacy: .public)")
+            motion.flashLimit = flashLimit
+        }
         motion.beatWeight = (defaults.object(forKey: "motion.beatWeight") as? NSNumber).map { min(max($0.doubleValue, 0), 1) } ?? 0.7
         let mode = preferredMode
         if mode != motion.mode {

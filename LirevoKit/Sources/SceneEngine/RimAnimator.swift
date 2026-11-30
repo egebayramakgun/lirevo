@@ -46,7 +46,7 @@ public struct RimDynamics: Sendable, Equatable {
 ///   `beatWeight × güven kazancı` (`softFlash` açıksa ×0,6 ve daha yavaş zarf).
 /// - Vuruştan sonra akış hızı en çok `flowBoost` katına çıkar, `flowBoostTau` ile normale döner.
 /// - `energyRatio > 1.3` iken yoğunluk hedefi ×1,2; `energyTau` ile yumuşatılır.
-/// - Sürekli modlarda sonuç `FlashLimiter`'dan geçer (saniyede en fazla 3 büyük parlaklık değişimi).
+/// - Sürekli modlarda sonuç `FlashLimiter`'dan geçer (saniyede en fazla 3 flaş; `flashLimit` ile kapatılabilir).
 public struct RimAnimator: Sendable {
     public var mode: RimAnimationMode
     /// 0…1 (`motion.beatWeight`).
@@ -81,8 +81,9 @@ public struct RimAnimator: Sendable {
     private var lastTime: Double?
     private var flowTime = 0.0
     private var last = RimDynamics.neutral
-    /// Her zaman açık yanıp sönme sınırlayıcı (M4-T5).
+    /// Yanıp sönme sınırlayıcı (M4-T5). Varsayılan açık; kullanıcı ayarlardan kapatabilir (`rim.flashLimit`).
     public private(set) var limiter = FlashLimiter()
+    public var flashLimit = true
 
     /// Işık renklerinden biri doygun kırmızıysa sınırlayıcı daha sıkı eşik kullanır.
     public var saturatedRed: Bool {
@@ -145,7 +146,7 @@ public struct RimAnimator: Sendable {
                 glowScale: 1 + (RimDynamics.maxGlowScale - 1) * pulse,
                 flowTime: flowTime, isContinuous: true)
         }
-        if last.isContinuous {
+        if last.isContinuous, flashLimit {
             let brightness = last.intensityScale * last.glowScale
             last = Self.distribute(last, brightness: limiter.limit(brightness, at: time, dt: dt))
         }
@@ -205,6 +206,11 @@ public final class RimMotion {
     public var saturatedRed: Bool {
         get { animator.saturatedRed }
         set { animator.saturatedRed = newValue }
+    }
+
+    public var flashLimit: Bool {
+        get { animator.flashLimit }
+        set { animator.flashLimit = newValue }
     }
 
     public var isContinuous: Bool { animator.mode != .idle }

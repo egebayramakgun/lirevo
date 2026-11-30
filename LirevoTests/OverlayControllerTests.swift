@@ -75,10 +75,13 @@ import Testing
         #expect(controller.motion.mode == .breathe)
         #expect(controller.motion.softFlash)
         #expect(controller.motion.beatWeight == 1)
+        let unlimited = OverlayController(eventBus: EventBus(), defaults: defaults(["rim.flashLimit": false]), reduceMotion: { false })
+        defer { unlimited.stop() }
+        #expect(!unlimited.motion.flashLimit)
         let fallback = OverlayController(eventBus: EventBus(), defaults: defaults(["rim.animation": "disco"]), reduceMotion: { false })
         defer { fallback.stop() }
         #expect(fallback.motion.mode == .musicSync && fallback.motion.beatWeight == 0.7)
-        #expect(fallback.motion.softFlash)          // varsayılan açık (docs/ui_ux_brief.md §6.3)
+        #expect(fallback.motion.softFlash && fallback.motion.flashLimit)          // varsayılan açık (docs/ui_ux_brief.md §6.3)
     }
 
     @Test func reduceMotionForcesIdle() {

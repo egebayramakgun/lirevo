@@ -40,15 +40,15 @@ struct FlashLimiterTests {
         return out
     }
 
-    /// Kabul ölçütü (M4-T5): 10 Hz kare dalga girişinde çıktı ≤ 3 büyük değişim/sn.
-    @Test func tenHertzSquareWaveIsLimitedToThreeChangesPerSecond() {
+    /// Kabul ölçütü (M4-T5): 10 Hz kare dalga (20 değişim/sn = 10 flaş/sn) girişinde çıktı ≤ 3 flaş/sn (≤ 6 değişim).
+    @Test func tenHertzSquareWaveIsLimitedToThreeFlashesPerSecond() {
         var limiter = FlashLimiter()
         let square: (Double) -> Double = { t in Int(t * 20) % 2 == 0 ? 1 : 1.75 }
         let output = Self.run(&limiter, seconds: 6, square)
         let inChanges = Self.changeTimes(output.map { ($0.0, square($0.0)) }, threshold: FlashLimiter.threshold)
         #expect(Self.maxPerSecond(inChanges) >= 19)                 // girdi gerçekten 20 değişim/sn
         let outChanges = Self.changeTimes(output, threshold: FlashLimiter.threshold)
-        #expect(Self.maxPerSecond(outChanges) <= FlashLimiter.maxChanges, "\(outChanges)")
+        #expect(Self.maxPerSecond(outChanges) <= 2 * FlashLimiter.maxFlashes, "\(outChanges)")
         #expect(output.allSatisfy { $0.1 >= 1 - 1e-9 && $0.1 <= 1.75 + 1e-9 })
     }
 
@@ -70,7 +70,7 @@ struct FlashLimiterTests {
         let ripple: (Double) -> Double = { t in Int(t * 20) % 2 == 0 ? 1 : 1.15 }
         let output = Self.run(&red, seconds: 4, ripple)
         let changes = Self.changeTimes(output, threshold: FlashLimiter.redThreshold)
-        #expect(Self.maxPerSecond(changes) <= FlashLimiter.maxChanges)
+        #expect(Self.maxPerSecond(changes) <= 2 * FlashLimiter.maxFlashes)
         #expect(output.contains { abs($0.1 - ripple($0.0)) > 0.01 })   // gerçekten sınırladı
     }
 
@@ -81,8 +81,8 @@ struct FlashLimiterTests {
         #expect(abs(output.last!.1 - 1.3) < 1e-3)
     }
 
-    /// Gerçek nabız dizisi: tam güvenle 180 BPM (3 vuruş/sn = 6 değişim/sn) sınırlanır. Her nabız iki değişim
-    /// (yükseliş + sönüş) olduğundan 1 sn pencereye iki nabız sığan tempolar (≳ 60 BPM) da kısılır; 50 BPM serbest.
+    /// Gerçek nabız dizisi: her nabız bir flaştır (yükseliş + sönüş). Tam güvenle 300 BPM (5 flaş/sn) sınırlanır;
+    /// 120 BPM (2 flaş/sn) hiç değişmeden geçer. (Vuruş izleyici 70–180 BPM üretir; 300 yalnız sınama için.)
     @Test func animatorLimitsFastFullPulses() {
         func brightness(bpm: Double) -> (limited: [(Double, Double)], raw: [(Double, Double)]) {
             var a = RimAnimator(beatWeight: 1, softFlash: false)
@@ -99,11 +99,31 @@ struct FlashLimiterTests {
             }
             return (limited, raw)
         }
-        let fast = brightness(bpm: 180)
-        #expect(Self.maxPerSecond(Self.changeTimes(fast.raw, threshold: FlashLimiter.threshold)) >= 5)
-        #expect(Self.maxPerSecond(Self.changeTimes(fast.limited, threshold: FlashLimiter.threshold)) <= 3)
-        let slow = brightness(bpm: 50)
+        let fast = brightness(bpm: 300)
+        #expect(Self.maxPerSecond(Self.changeTimes(fast.raw, threshold: FlashLimiter.threshold)) >= 9)
+        #expect(Self.maxPerSecond(Self.changeTimes(fast.limited, threshold: FlashLimiter.threshold)) <= 6)
+        let slow = brightness(bpm: 120)
         #expect(zip(slow.limited, slow.raw).allSatisfy { abs($0.1 - $1.1) < 1e-9 })
+    }
+
+    @Test func limiterCanBeTurnedOff() {
+        func run(_ limit: Bool) -> [Double] {
+            var a = RimAnimator(beatWeight: 1, softFlash: false)
+            a.flashLimit = limit
+            var out: [Double] = []
+            var t = 0.0, nextBeat = 0.0
+            while t < 3 {
+                let beat = t >= nextBeat
+                if beat { nextBeat += 0.2 }
+                a.ingest(AnalysisFrame(time: t, rms: 0.1, bands: [], flux: 0, beat: beat, beatConfidence: 1))
+                let d = a.dynamics(at: t)
+                out.append(d.intensityScale * d.glowScale)
+                t += Self.step
+            }
+            return out
+        }
+        let on = run(true), off = run(false)
+        #expect(zip(on, off).contains { abs($0 - $1) > 0.1 })
     }
 
     @Test func distributeKeepsProductAndGlowRange() {

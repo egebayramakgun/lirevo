@@ -3,7 +3,8 @@
 import Foundation
 
 /// Yanıp sönme güvenliği (M4-T5; docs/prd.md R6, docs/ui_ux_brief.md §10, WCAG 2.3.1): ışığın parlaklığında
-/// herhangi bir 1 sn içinde en fazla `maxChanges` büyük değişime izin verir.
+/// herhangi bir 1 sn içinde en fazla 3 flaşa izin verir. WCAG'daki gibi bir flaş iki zıt büyük değişimdir
+/// (yükseliş + sönüş); sınır saniyede `maxChanges` = 6 değişim olarak uygulanır.
 ///
 /// Parlaklık, ışığın göreli toplam miktarıdır (`yoğunluk çarpanı × parıltı çarpanı`, durağanken 1).
 /// - **Büyük değişim:** son dönüm noktasından `threshold`'dan fazla sapma. Dönüm noktası, aynı yönde ilerleyen
@@ -15,7 +16,10 @@ public struct FlashLimiter: Sendable {
     public static let threshold = 0.2
     /// Işık renklerinden biri doygun kırmızıysa (WCAG kırmızı flaş) eşik.
     public static let redThreshold = 0.1
-    public static let maxChanges = 3
+    /// WCAG 2.3.1: herhangi bir 1 sn'de en fazla 3 flaş.
+    public static let maxFlashes = 3
+    /// Bir flaş iki zıt değişim olduğundan pencere başına değişim sınırı.
+    public static let maxChanges = maxFlashes * 2
     public static let window = 1.0
     /// Sınırdayken uygulanan düşük geçiren filtrenin zaman sabiti (sn).
     public static let smoothingTau = 0.25

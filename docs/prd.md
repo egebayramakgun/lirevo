@@ -113,7 +113,7 @@ P0 = v1 için zorunlu · P1 = v1'de olması beklenen · P2 = v1.5 · P3 = v2
 ### F-07 Işık çerçevesi
 - Kalınlık 1–120 pt, glow 0–100, gradient oranı %0–100, renk albümden ya da elle.
 - Notch'lu ekranlarda ışık notch'u dikkate almaz; ekran kenarı boyunca çizilir (kullanıcı kararı, 2026-11-30: notch'a özel davranış kaldırıldı).
-- Yanıp sönme güvenliği: parlaklık değişimi saniyede 3 flaştan fazla olamaz (WCAG 2.3.1). "Yumuşak" varsayılan.
+- Yanıp sönme güvenliği: parlaklık değişimi saniyede 3 flaştan fazla olamaz (WCAG 2.3.1; bir flaş = iki zıt büyük değişim). "Yumuşak" varsayılan. Sınırlayıcı varsayılan açık; isteyen kullanıcı ayarlardan onayla kapatabilir (kullanıcı kararı, 2026-11-30).
 
 ### F-14 / N-07 Görünürlük ve sunum hedefleri
 Uygulama üç sunum hedefi tanımlar:
@@ -145,7 +145,7 @@ Uygulama üç sunum hedefi tanımlar:
 | R3 | MediaRemote özel API'si yeni macOS'larda kısıtlı | Kullanılmaz. Spotify/Music için dağıtık bildirimler + AppleScript (ScriptingBridge). |
 | R4 | Sistem sesi izni reddedilebilir | Işık, sözlerin kelime zamanlarından ve parça temposundan türetilen sentetik nabızla çalışmaya devam eder. |
 | R5 | Ekran paylaşımında/toplantıda istenmeyen görüntü | `sharingType = .none` + ön plandaki uygulamaya göre otomatik gizleme + tek kısayolla "panik gizle". |
-| R6 | Yanıp sönen ışığın ışığa duyarlı kullanıcılar için tehlikesi | Flaş sınırlayıcı, Hareketi Azalt'ta otomatik "Sabit" mod. |
+| R6 | Yanıp sönen ışığın ışığa duyarlı kullanıcılar için tehlikesi | Flaş sınırlayıcı (varsayılan açık; kapatmak onay ister), Hareketi Azalt'ta otomatik "Sabit" mod (sınırlayıcı kapalı olsa da). |
 | R7 | Pil tüketimi | Güç yöneticisi; render yalnızca görünür hedef varken çalışır. |
 
 ## 10. Başarı ölçütleri
