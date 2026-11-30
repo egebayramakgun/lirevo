@@ -29,7 +29,7 @@ struct RimAnimatorTests {
     }
 
     @Test func beatPulsePeaksAfterAttackAndIsGoneAfterDecay() {
-        var a = RimAnimator(mode: .musicSync, beatWeight: 0.7)
+        var a = RimAnimator(mode: .musicSync, beatWeight: 0.7, softFlash: false)
         _ = a.dynamics(at: 9.9)
         a.ingest(frame(10, beat: true, confidence: 1))
         let peak = a.dynamics(at: 10 + RimAnimator.attack)
@@ -44,16 +44,16 @@ struct RimAnimatorTests {
     @Test func pulseAmplitudeFollowsConfidenceAndWeight() {
         #expect(RimAnimator.confidenceGain(0.13) > 0.25 && RimAnimator.confidenceGain(0.13) < 0.27)
         #expect(RimAnimator.confidenceGain(0.8) == 1)
-        var low = RimAnimator(beatWeight: 0.7)
+        var low = RimAnimator(beatWeight: 0.7, softFlash: false)
         low.ingest(frame(1, beat: true, confidence: 0.1))
-        var none = RimAnimator(beatWeight: 0)
+        var none = RimAnimator(beatWeight: 0, softFlash: false)
         none.ingest(frame(1, beat: true, confidence: 1))
         #expect(abs(low.pulse(at: 1 + RimAnimator.attack) - 0.7 * 0.2) < 1e-6)
         #expect(none.pulse(at: 1 + RimAnimator.attack) == 0)
     }
 
     @Test func softFlashIsSlowerAndWeaker() {
-        var hard = RimAnimator(beatWeight: 1)
+        var hard = RimAnimator(beatWeight: 1, softFlash: false)
         var soft = RimAnimator(beatWeight: 1, softFlash: true)
         hard.ingest(frame(0, beat: true))
         soft.ingest(frame(0, beat: true))
@@ -154,6 +154,10 @@ struct RimAnimatorTests {
         var l = RimAnimator(mode: .lyricReactive)
         for a in [0.0, 0.5] { m.ingest(frame(a, beat: true)); l.ingest(frame(a, beat: true)) }
         #expect(run(&m, from: 0, to: 1).map(\.1) == run(&l, from: 0, to: 1).map(\.1))
+    }
+
+    @Test func softFlashIsTheDefault() {
+        #expect(RimAnimator().softFlash)
     }
 
     @Test func modeRawValuesMatchSchema() {

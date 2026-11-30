@@ -227,8 +227,17 @@ struct SceneFrame: Sendable {
   - `breathe` ("Nefes"): müzikten bağımsız 6 sn'lik kosinüs dalgası (yoğunluk 0,65–1); akış sürer.
   - `lyricReactive`: kelime vurgusu M6'da eklenecek; o zamana kadar `musicSync` ile aynı.
   - Hareketi Azalt açıkken mod `idle` olur (`ui_ux_brief.md` §8).
-  - Sahne ayarları (M7) gelene kadar mod `rim.animation`, `rim.softFlash` ve `motion.beatWeight` tercihlerinden okunur; ayar yoksa `musicSync`, yumuşak flaş kapalı, 0,7. Işık görünürken tercihler saniyede bir yeniden okunur (geçici; M7'de ayar değişim olayıyla değişecek).
-- Flaş sınırlayıcı: `intensity` için saniyedeki büyük (> %20 parlaklık) değişim sayısı 3'ü aşamaz; aşarsa düşük geçiren filtre.
+  - Sahne ayarları (M7) gelene kadar mod `rim.animation`, `rim.softFlash` ve `motion.beatWeight` tercihlerinden okunur; ayar yoksa `musicSync`, yumuşak flaş **açık** (`ui_ux_brief.md` §6.3; M4-T4'te yanlışlıkla kapalıydı, M4-T5'te düzeltildi), 0,7. Işık görünürken tercihler saniyede bir yeniden okunur (geçici; M7'de ayar değişim olayıyla değişecek).
+- Flaş sınırlayıcı (M4-T5, `SceneEngine/FlashLimiter.swift`, her zaman açık): herhangi bir 1 sn içinde ışığın göreli parlaklığında en fazla 3 büyük değişim olabilir.
+  - **Parlaklık:** `yoğunluk çarpanı × parıltı çarpanı`; durağan hâlde 1.
+  - **Büyük değişim:** son dönüm noktasından %20'den fazla sapma. Dönüm noktası aynı yöndeki hareketle uç değere kayar, böylece bir nabzın yükselişi ve sönüşü iki ayrı değişim sayılır.
+  - **Doygun kırmızı:** ışık renklerinden biri doygun kırmızıysa (doğrusal sRGB'de R/(R+G+B) ≥ 0,8) eşik %10 olur (`ui_ux_brief.md` §10).
+  - **Sınıra gelince:**
+    - ters yöndeki hareket eşiğin hemen altında tutulur;
+    - sinyal düşük geçiren filtreden geçer (τ 250 ms);
+    - aynı yöndeki ilerleme serbesttir.
+  - **Uygulama:** sınırlanan parlaklık iki çarpana eşit oranda (karekök) dağıtılır, parıltı `1…1,3` içinde kalır. Akış zamanına dokunulmaz. Sabit modda sınırlayıcı devrede değildir (sürekli çizim yok).
+  - **Sonuç:** her nabız iki değişim sayıldığı için, tam genlikli nabızlarda 1 sn'ye iki vuruş sığan tempolar (≳ 60 BPM) kısılır. Bu WCAG 2.3.1'den sıkıdır: WCAG bir flaşı iki zıt değişimden oluşan bir çift sayar, yani saniyede 6 değişime izin verir. Gerçek müzikte güven çoğu zaman düşük olduğundan, varsayılan yumuşak flaşla nabızların çoğu eşiğin altında kalır.
 - `FrameClock`: `NSScreen.displayLink(target:selector:)` (macOS 14+), ekran başına. Hedef fps PowerGovernor'dan (`preferredFrameRateRange`). Metal görünümleri bu saatle elle sürülür; `MTKView`'ın kendi zamanlayıcısı kullanılmaz: ProMotion'da 60 fps isteğinde 16,7/25 ms düzensiz aralık verdi (`docs/spikes/S6.md`).
 
 ### 4.6 Rendering

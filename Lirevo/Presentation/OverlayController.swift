@@ -68,7 +68,7 @@ final class OverlayController {
     }
 
     func reloadMotionPreferences() {
-        motion.softFlash = defaults.bool(forKey: "rim.softFlash")
+        motion.softFlash = (defaults.object(forKey: "rim.softFlash") as? Bool) ?? true
         motion.beatWeight = (defaults.object(forKey: "motion.beatWeight") as? NSNumber).map { min(max($0.doubleValue, 0), 1) } ?? 0.7
         let mode = preferredMode
         if mode != motion.mode {
@@ -116,6 +116,7 @@ final class OverlayController {
     func apply(_ palette: ResolvedPalette) {
         params.primary = Self.linear(palette.rimPrimary)
         params.secondary = Self.linear(palette.rimSecondary)
+        motion.saturatedRed = FlashLimiter.isSaturatedRed(params.primary) || FlashLimiter.isSaturatedRed(params.secondary)
         for light in screens.values { light.params = params }
     }
 

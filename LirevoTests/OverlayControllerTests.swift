@@ -57,6 +57,7 @@ import Testing
         controller.apply(palette)
         #expect(controller.params.primary.x > 0.99 && controller.params.primary.y < 0.01)
         #expect(controller.params.secondary.z > 0.99)
+        #expect(controller.motion.saturatedRed)     // #FF0000 doygun kırmızı → sıkı flaş eşiği
         #expect(controller.screens.values.allSatisfy { $0.params == controller.params })
     }
 
@@ -77,6 +78,7 @@ import Testing
         let fallback = OverlayController(eventBus: EventBus(), defaults: defaults(["rim.animation": "disco"]), reduceMotion: { false })
         defer { fallback.stop() }
         #expect(fallback.motion.mode == .musicSync && fallback.motion.beatWeight == 0.7)
+        #expect(fallback.motion.softFlash)          // varsayılan açık (docs/ui_ux_brief.md §6.3)
     }
 
     @Test func reduceMotionForcesIdle() {

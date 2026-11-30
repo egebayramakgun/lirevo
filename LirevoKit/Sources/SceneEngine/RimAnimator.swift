@@ -46,6 +46,7 @@ public struct RimDynamics: Sendable, Equatable {
 ///   `beatWeight × güven kazancı` (`softFlash` açıksa ×0,6 ve daha yavaş zarf).
 /// - Vuruştan sonra akış hızı en çok `flowBoost` katına çıkar, `flowBoostTau` ile normale döner.
 /// - `energyRatio > 1.3` iken yoğunluk hedefi ×1,2; `energyTau` ile yumuşatılır.
+/// - Sürekli modlarda sonuç `FlashLimiter`'dan geçer (saniyede en fazla 3 büyük parlaklık değişimi).
 public struct RimAnimator: Sendable {
     public var mode: RimAnimationMode
     /// 0…1 (`motion.beatWeight`).
@@ -80,8 +81,16 @@ public struct RimAnimator: Sendable {
     private var lastTime: Double?
     private var flowTime = 0.0
     private var last = RimDynamics.neutral
+    /// Her zaman açık yanıp sönme sınırlayıcı (M4-T5).
+    public private(set) var limiter = FlashLimiter()
 
-    public init(mode: RimAnimationMode = .musicSync, beatWeight: Double = 0.7, softFlash: Bool = false) {
+    /// Işık renklerinden biri doygun kırmızıysa sınırlayıcı daha sıkı eşik kullanır.
+    public var saturatedRed: Bool {
+        get { limiter.saturatedRed }
+        set { limiter.saturatedRed = newValue }
+    }
+
+    public init(mode: RimAnimationMode = .musicSync, beatWeight: Double = 0.7, softFlash: Bool = true) {
         self.mode = mode
         self.beatWeight = beatWeight
         self.softFlash = softFlash
@@ -136,7 +145,22 @@ public struct RimAnimator: Sendable {
                 glowScale: 1 + (RimDynamics.maxGlowScale - 1) * pulse,
                 flowTime: flowTime, isContinuous: true)
         }
+        if last.isContinuous {
+            let brightness = last.intensityScale * last.glowScale
+            last = Self.distribute(last, brightness: limiter.limit(brightness, at: time, dt: dt))
+        }
         return last
+    }
+
+    /// Sınırlanmış parlaklığı (`yoğunluk × parıltı`) çarpanlara dağıtır: oran ikisine eşit (karekök) bölünür,
+    /// parıltı `1…maxGlowScale` aralığında kalır, çarpım korunur.
+    public static func distribute(_ d: RimDynamics, brightness: Double) -> RimDynamics {
+        let current = d.intensityScale * d.glowScale
+        guard current > 0, abs(brightness - current) > 1e-12 else { return d }
+        var out = d
+        out.glowScale = min(max(d.glowScale * (brightness / current).squareRoot(), 1), RimDynamics.maxGlowScale)
+        out.intensityScale = brightness / out.glowScale
+        return out
     }
 
     /// Anlık nabız değeri 0…1 (genlik dahil).
@@ -176,6 +200,11 @@ public final class RimMotion {
     public var beatWeight: Double {
         get { animator.beatWeight }
         set { animator.beatWeight = newValue }
+    }
+
+    public var saturatedRed: Bool {
+        get { animator.saturatedRed }
+        set { animator.saturatedRed = newValue }
     }
 
     public var isContinuous: Bool { animator.mode != .idle }
