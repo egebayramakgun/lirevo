@@ -23,6 +23,8 @@ struct RimUniforms {
     var pad2: Float = 0
     var colorA: SIMD4<Float>
     var colorB: SIMD4<Float>
+    var notch: SIMD4<Float>
+    var notchParams: SIMD4<Float>
 }
 
 public enum RimLightError: Error {
@@ -89,7 +91,9 @@ public final class RimLightRenderer: @unchecked Sendable {
                 time: Float(time.truncatingRemainder(dividingBy: params.flowPeriod * 1000)),
                 flowPeriod: Float(params.flowPeriod), stops: Float(params.stops), ratio: Float(params.ratio),
                 bandEnd: Float(geometry.band),
-                colorA: SIMD4(params.primary, 1), colorB: SIMD4(params.secondary, 1))
+                colorA: SIMD4(params.primary, 1), colorB: SIMD4(params.secondary, 1),
+                notch: geometry.notch.map { SIMD4(Float($0.minX), Float($0.minY), Float($0.width), Float($0.height)) } ?? .zero,
+                notchParams: SIMD4(geometry.notchMode == .wrap ? 1 : 2, Float(NotchGeometry.gap), Float(NotchGeometry.cornerRadius), 0))
             encoder.setRenderPipelineState(pipeline)
             encoder.setFragmentBytes(&u, length: MemoryLayout<RimUniforms>.stride, index: 0)
             encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)

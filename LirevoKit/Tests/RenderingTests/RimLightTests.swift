@@ -8,7 +8,7 @@ import Testing
 
 @Suite struct RimGeometryTests {
     @Test func uniformsMatchShaderLayout() {
-        #expect(MemoryLayout<RimUniforms>.stride == 96)
+        #expect(MemoryLayout<RimUniforms>.stride == 128)   // notch alanlarıyla (NotchTests)
         #expect(MemoryLayout<RimUniforms>.offset(of: \.colorA) == 64)
         #expect(MemoryLayout<RimUniforms>.offset(of: \.colorB) == 80)
     }
