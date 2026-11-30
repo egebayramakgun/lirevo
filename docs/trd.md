@@ -153,8 +153,12 @@ protocol LyricsProvider: Sendable {
 Ticari sağlayıcı uygulanmaz. `LyricsProvider` protokolü, ileride eklenecek sağlayıcılar için genişletmeye açık tutulur.
 
 **Eşleştirme normalizasyonu**
-- Başlıktan temizle: `- Remastered 2011`, `(feat. …)`, `[Live]`, `- Radio Edit` vb. (regex listesi testli).
-- Sanatçı: ilk sanatçı, `&`/`,`/`feat` ayrımı.
+- Başlıktan temizle (M5-T2, `Core/TrackIdentity.swift`, 100 vakalık tablo testi `NormalizationTableTests`): yalnız **aynı kaydı** gösteren süsler silinir.
+  - Silinenler: remaster, radyo/tekli/albüm sürümü, mono/stereo, explicit/clean, bonus/deluxe, canlı, film/dizi kaynağı (`(From "Frozen")`, ` - From …`), konuk sanatçı (`feat.`/`ft.`/`with`), yapımcı (`prod.`). Hem `( )` hem `[ ]` hem tam genişlikli `（ ）` parantezler.
+  - **Korunanlar** (farklı kayıt ya da adın parçası): remix, akustik, enstrümantal, `(Taylor's Version)`, `Square (2017)`, `사계 (Four Seasons)`; `Live`, `Clean`, `From the Start` gibi adın kendisi olan kelimeler.
+  - Aynı adlı versiyonları süre (±2 sn) ayırır.
+- Sanatçı: ilk sanatçı. Ayraçlar `feat`/`ft`/`featuring`, `&`, `,`, `x`/`×`, `with`, `vs.`, `;`, `、`, `/`. Grup adları da bölünür (`Simon & Garfunkel` → `Simon`). Kimlik için tutarlılık yeter: Spotify `A, B`, Müzik `A & B` verir ve ikisi aynı kimliğe düşer.
+- Arama puanlaması için biçimler: `titleVariants` (temizlenmiş, parantez dışı, parantez içi) ve `artistVariants` (tam ad, ilk sanatçı, parantez dışı/içi). Böylece `Jesse & Joy` aday sanatçısı tam adla da karşılaştırılır.
 - Parça kimliği süreden bağımsızdır: `sha1(norm_artist|norm_title)` (bkz. `backend_schema.md` §2). Süre ayrı alan olarak tutulur.
 - Süre toleransı ±2 sn (önbellek ve sağlayıcı eşleştirmesinde). Arama adaylarında |Δsüre| > 3 sn (tolerans + yuvarlama payı) olan aday puanlanmadan elenir; aksi halde başlık ve sanatçı tam eşleşen farklı bir versiyonun (ör. canlı kayıt) sözleri kabul edilir (`docs/spikes/S3.md`).
 - Kalan adaylar için puan = başlık benzerliği (0.5) + sanatçı (0.3) + süre yakınlığı (0.2), eşik 0.75. Benzerlik tam metin, parantez dışı ve parantez içi parçalardan en yükseğiyle hesaplanır (`IU (아이유)`, `Through the Night (밤편지)` gibi alternatif yazımlar için).
