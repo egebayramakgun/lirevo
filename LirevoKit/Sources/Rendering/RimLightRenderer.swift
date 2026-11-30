@@ -18,7 +18,7 @@ struct RimUniforms {
     var flowPeriod: Float
     var stops: Float
     var ratio: Float
-    var pad0: Float = 0
+    var bandEnd: Float
     var pad1: Float = 0
     var pad2: Float = 0
     var colorA: SIMD4<Float>
@@ -33,7 +33,8 @@ public enum RimLightError: Error {
 /// Çerçeve ışığını çizer (docs/trd.md §4.6). Bir ekranın tüm şeritleri tek komut arabelleğinde çizilir.
 /// Ana iş parçacığında kullanılır; GPU süresi tamamlanma işleyicisinden ölçülür.
 public final class RimLightRenderer: @unchecked Sendable {
-    public static let pixelFormat = MTLPixelFormat.bgra8Unorm_srgb
+    /// Gama kodlu çıktı (shader sRGB'yi kendisi kodlar; önceden çarpılmış alfa gama uzayında).
+    public static let pixelFormat = MTLPixelFormat.bgra8Unorm
 
     public let device: MTLDevice
     private let queue: MTLCommandQueue
@@ -87,6 +88,7 @@ public final class RimLightRenderer: @unchecked Sendable {
                 intensity: Float(min(max(params.intensity, 0), 1)),
                 time: Float(time.truncatingRemainder(dividingBy: params.flowPeriod * 1000)),
                 flowPeriod: Float(params.flowPeriod), stops: Float(params.stops), ratio: Float(params.ratio),
+                bandEnd: Float(geometry.band),
                 colorA: SIMD4(params.primary, 1), colorB: SIMD4(params.secondary, 1))
             encoder.setRenderPipelineState(pipeline)
             encoder.setFragmentBytes(&u, length: MemoryLayout<RimUniforms>.stride, index: 0)

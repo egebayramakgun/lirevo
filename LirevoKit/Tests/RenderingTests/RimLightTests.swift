@@ -64,13 +64,53 @@ import Testing
         let edge = try #require(pixel(CGPoint(x: 200, y: 2), in: result, geometry: geometry))
         #expect(abs(Int(edge.w) - 204) <= 2, "kenar alfa \(edge.w)")          // 0,8 yoğunluk
         let inner = try #require(pixel(CGPoint(x: 200, y: 60), in: result, geometry: geometry))
-        let expected = 0.8 * exp(-(60.5 - 10) / 16) * 255
+        // Düşüş × şerit sonuna doğru yumuşak sönüş (smoothstep(0,7·band, band)).
+        func smoothstep(_ a: Double, _ b: Double, _ x: Double) -> Double { let t = min(max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t) }
+        let band = geometry.band
+        let expected = 0.8 * exp(-(60.5 - 10) / 16) * (1 - smoothstep(band * 0.7, band, 60.5)) * 255
         #expect(abs(Double(inner.w) - expected) <= 2, "iç alfa \(inner.w), beklenen \(expected)")
         let corner = try #require(pixel(CGPoint(x: 1, y: 1), in: result, geometry: geometry))
         #expect(corner.w == 0, "köşe dışı \(corner.w)")
         // Sol kenar da aynı yoğunlukta.
         let left = try #require(pixel(CGPoint(x: 2, y: 150), in: result, geometry: geometry))
         #expect(abs(Int(left.w) - 204) <= 2)
+    }
+
+    @Test func outputIsPremultipliedAndFadesToZeroAtStripEnd() throws {
+        let renderer = try RimLightRenderer()
+        let geometry = RimGeometry(screenSize: size, cornerRadius: 20, params: params)
+        let result = renderer.renderOffscreen(geometry: geometry, params: params, scale: 1, time: 0)
+        // Önceden çarpılmış alfa: hiçbir kanal alfayı aşmaz (ilk sürümde sRGB kodlama bunu bozuyordu).
+        for (index, strip) in geometry.strips.enumerated() {
+            let texture = result.textures[index]
+            var bytes = [UInt8](repeating: 0, count: texture.width * texture.height * 4)
+            texture.getBytes(&bytes, bytesPerRow: texture.width * 4, from: MTLRegionMake2D(0, 0, texture.width, texture.height), mipmapLevel: 0)
+            var worst = 0
+            for i in stride(from: 0, to: bytes.count, by: 4) {
+                worst = max(worst, Int(max(bytes[i], bytes[i + 1], bytes[i + 2])) - Int(bytes[i + 3]))
+            }
+            #expect(worst <= 1, "\(strip.edge): renk alfayı \(worst) aşıyor")
+        }
+        // Şeridin iç kenarında ışık tam sönmüş (şerit sınırı görünmez).
+        let b = geometry.band
+        let last = try #require(pixel(CGPoint(x: 200, y: b - 1), in: result, geometry: geometry))
+        #expect(last.w <= 1, "şerit sonu alfa \(last.w)")
+    }
+
+    @Test func cornersCombineBothEdgesSmoothly() throws {
+        let renderer = try RimLightRenderer()
+        let geometry = RimGeometry(screenSize: size, cornerRadius: 20, params: params)
+        let result = renderer.renderOffscreen(geometry: geometry, params: params, scale: 1, time: 0)
+        // Köşeye yakın nokta iki kenardan da ışık alır: yalnız bir kenara aynı uzaklıktaki noktadan parlak.
+        let corner = try #require(pixel(CGPoint(x: 30, y: 30), in: result, geometry: geometry))
+        let edgeOnly = try #require(pixel(CGPoint(x: 200, y: 30), in: result, geometry: geometry))
+        #expect(corner.w > edgeOnly.w)
+        // Köşegen boyunca komşu pikseller arasında sıçrama yok (çapraz "çerçeve" çizgisi).
+        for d in stride(from: 15.0, to: 60, by: 5) {
+            let onDiagonal = try #require(pixel(CGPoint(x: d, y: d), in: result, geometry: geometry))
+            let beside = try #require(pixel(CGPoint(x: d + 1, y: d), in: result, geometry: geometry))
+            #expect(abs(Int(onDiagonal.w) - Int(beside.w)) <= 6, "d=\(d): \(onDiagonal.w) / \(beside.w)")
+        }
     }
 
     @Test func stripsJoinSeamlessly() throws {
