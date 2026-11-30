@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import Analysis
 import AppKit
 import Core
 import NowPlaying
@@ -7,6 +8,7 @@ import os
 import Palette
 import Presentation
 import Rendering
+import SceneEngine
 
 /// Masaüstü katmanının sahibi (M4). Şimdilik görünürlük: müzik çalarken görünür, duraklatma/durmadan
 /// `idleDelay` (30 sn) sonra gizlenir (docs/app_flow.md §6 `Playing → Idle`). Tam `VisibilityPolicy` (kilit, mod,
@@ -14,24 +16,37 @@ import Rendering
 ///
 /// Işık: ekran başına `RimLightScreen` (dört şerit pencere, Metal). Renk paletten (`rimPrimary`, `rimSecondary`).
 /// Metal kullanılamazsa ışık çizilmez, `rimLight` sağlığı `unavailable(metal)` olur; uygulama çalışmayı sürdürür.
+///
+/// Animasyon (M4-T4): `AnalysisFrame`'ler paylaşılan `RimMotion`'a gider; ekranlar her karede dinamikleri sorar.
+/// Mod, sahne ayarları (M7) gelene kadar `rim.animation`, `rim.softFlash`, `motion.beatWeight` tercihlerinden okunur;
+/// görünürken saniyede bir yeniden okunur. Hareketi Azalt açıkken mod `idle` olur (docs/ui_ux_brief.md §10).
 @MainActor
 final class OverlayController {
     let rim: OverlayWindowManager
     let health: RimLightHealth
     private(set) var screens: [CGDirectDisplayID: RimLightScreen] = [:]
     private(set) var params = RimParams()
+    let motion = RimMotion()
     private let renderer: RimLightRenderer?
     private let eventBus: EventBus
+    private let defaults: UserDefaults
+    private let reduceMotion: @MainActor () -> Bool
+    private var prefsTask: Task<Void, Never>?
+    private var reduceMotionObserver: NSObjectProtocol?
     private let idleDelay: Duration
     private var tasks: [Task<Void, Never>] = []
     private var hideTask: Task<Void, Never>?
     private var statsTask: Task<Void, Never>?
     private let logger = Log.logger(.rendering)
 
-    init(eventBus: EventBus, idleDelay: Duration = .seconds(30), renderer: RimLightRenderer? = try? RimLightRenderer()) {
+    init(eventBus: EventBus, idleDelay: Duration = .seconds(30), renderer: RimLightRenderer? = try? RimLightRenderer(),
+         defaults: UserDefaults = .standard,
+         reduceMotion: @escaping @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }) {
         self.eventBus = eventBus
         self.idleDelay = idleDelay
         self.renderer = renderer
+        self.defaults = defaults
+        self.reduceMotion = reduceMotion
         health = RimLightHealth(state: renderer == nil ? .unavailable(reason: "metal") : .ok)
         var makeScreen: (@MainActor (NSScreen) -> [OverlayWindowManager.Piece])?
         rim = OverlayWindowManager(layer: .rim) { screen in makeScreen?(screen) ?? [] }
@@ -39,11 +54,32 @@ final class OverlayController {
         rim.onScreenRemoved = { [weak self] id in
             self?.screens.removeValue(forKey: id)?.invalidate()
         }
+        motion.onContinuityChange = { [weak self] in
+            guard let self else { return }
+            for light in self.screens.values { light.motionChanged() }
+        }
+        reloadMotionPreferences()
+    }
+
+    /// Geçerli animasyon modu: Hareketi Azalt açıksa `idle`, değilse `rim.animation` (bilinmeyen değer → `musicSync`).
+    var preferredMode: RimAnimationMode {
+        if reduceMotion() { return .idle }
+        return defaults.string(forKey: "rim.animation").flatMap(RimAnimationMode.init(rawValue:)) ?? .musicSync
+    }
+
+    func reloadMotionPreferences() {
+        motion.softFlash = defaults.bool(forKey: "rim.softFlash")
+        motion.beatWeight = (defaults.object(forKey: "motion.beatWeight") as? NSNumber).map { min(max($0.doubleValue, 0), 1) } ?? 0.7
+        let mode = preferredMode
+        if mode != motion.mode {
+            logger.info("Işık animasyonu: \(mode.rawValue, privacy: .public)")
+            motion.mode = mode
+        }
     }
 
     private func makePieces(for screen: NSScreen) -> [OverlayWindowManager.Piece] {
         guard let renderer, let id = screen.displayID else { return [] }
-        let light = RimLightScreen(screen: screen, renderer: renderer, params: params)
+        let light = RimLightScreen(screen: screen, renderer: renderer, params: params, motion: motion)
         screens[id] = light
         light.setActive(rim.isVisible)
         return light.pieces.map { OverlayWindowManager.Piece(frame: $0.frame, view: $0.view) }
@@ -53,10 +89,17 @@ final class OverlayController {
         guard tasks.isEmpty else { return }
         let playback = eventBus.subscribe(to: PlaybackChanged.self)
         let palettes = eventBus.subscribe(to: PaletteReady.self)
+        let frames = eventBus.subscribe(to: AnalysisFrame.self)
         tasks = [
             Task { [weak self] in for await change in playback { self?.playbackChanged(change.sample.state) } },
             Task { [weak self] in for await event in palettes { self?.apply(event.palette) } },
+            Task { [weak self] in for await frame in frames { self?.motion.ingest(frame) } },
         ]
+        reduceMotionObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.reloadMotionPreferences() }
+        }
     }
 
     func stop() {
@@ -64,6 +107,9 @@ final class OverlayController {
         tasks = []
         hideTask?.cancel()
         statsTask?.cancel()
+        prefsTask?.cancel()
+        if let reduceMotionObserver { NSWorkspace.shared.notificationCenter.removeObserver(reduceMotionObserver) }
+        reduceMotionObserver = nil
         rim.tearDown()
     }
 
@@ -99,7 +145,18 @@ final class OverlayController {
         for light in screens.values { light.setActive(visible) }
         statsTask?.cancel()
         statsTask = nil
-        guard visible, let renderer else { return }
+        prefsTask?.cancel()
+        prefsTask = nil
+        guard visible else { return }
+        reloadMotionPreferences()
+        // Ayar arayüzü (M7) gelene kadar: `defaults write` ile yapılan değişiklikler görünürken 1 sn içinde uygulanır.
+        prefsTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                self?.reloadMotionPreferences()
+            }
+        }
+        guard let renderer else { return }
         // Görünürken 10 sn'de bir GPU süresi (teşhis; docs/manual_tests/M4.md).
         statsTask = Task { [weak self] in
             while !Task.isCancelled {

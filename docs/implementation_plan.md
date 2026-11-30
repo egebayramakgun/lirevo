@@ -128,7 +128,7 @@ Toplam v1.0 (M0–M9): ~7–9 hafta.
 | M4-T1 | `OverlayWindowManager`: ekran başına `NSPanel`, tıklanamaz, tüm Space'ler, tam ekran yardımcı, `sharingType = .none` | Space değiştirince ve tam ekran uygulamada görünür |
 | M4-T2 | `RimLight.metal`: kenar bandı mesh'i, yuvarlak dikdörtgen SDF, düşüş, gradient akışı | 5K ekranda GPU ≤ 1 ms |
 | ~~M4-T3~~ | ~~Notch geometrisi (`safeAreaInsets`, `auxiliaryTop*Area`), sar/atla~~ Kaldırıldı (kullanıcı kararı, 2026-11-30: notch'a özel davranış kaldırıldı); uygulanıp denendi, geri alındı | — |
-| M4-T4 | Animasyon modları: musicSync, idle, breathe (lyricReactive M6'da) | — |
+| M4-T4 | Animasyon modları: musicSync, idle, breathe (lyricReactive M6'da) | — (birim testler: nabız zarfı, akış hızlanması, enerji, sabit modda sıfır sürekli çizim, nefes periyodu) |
 | M4-T5 | Flaş sınırlayıcı | Birim test: 10 Hz kare dalga girişinde çıktı ≤ 3 büyük değişim/sn |
 | M4-T6 | Ekran tak/çıkar, çözünürlük değişimi | Kesintisiz yeniden kurulum |
 | M4-T7 | `PowerGovernor` + `FrameClock` (`NSScreen.displayLink`) entegrasyonu | Pilde 30 fps, ekran uyurken 0 render |

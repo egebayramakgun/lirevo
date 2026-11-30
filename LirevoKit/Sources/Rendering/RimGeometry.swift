@@ -2,6 +2,7 @@
 
 import CoreGraphics
 import Foundation
+import SceneEngine
 
 /// Çerçeve ışığının parametreleri (docs/backend_schema.md §4 `rim`, docs/ui_ux_brief.md §7.1).
 public struct RimParams: Sendable, Equatable {
@@ -40,6 +41,10 @@ public struct RimParams: Sendable, Equatable {
 
     /// Işığın içeri doğru uzandığı toplam mesafe: yoğunluğun %1'e indiği yer (pt).
     public var reach: Double { thickness + log(100) * falloff }
+
+    /// Nabız parıltıyı en çok `RimDynamics.maxGlowScale` katına çıkardığında ulaşılan mesafe; şerit bununla
+    /// boyutlanır, ışık şerit sınırında kesilmez.
+    public var peakReach: Double { thickness + log(100) * falloff * RimDynamics.maxGlowScale }
 }
 
 /// Bir şerit pencerenin konumu.
@@ -63,7 +68,7 @@ public struct RimGeometry: Sendable, Equatable {
         self.screenSize = screenSize
         self.cornerRadius = cornerRadius
         let w = screenSize.width, h = screenSize.height
-        let band = min(params.reach, Double(min(w, h)) * maxBandFraction).rounded(.up)
+        let band = min(params.peakReach, Double(min(w, h)) * maxBandFraction).rounded(.up)
         self.band = band
         let b = CGFloat(band)
         strips = [

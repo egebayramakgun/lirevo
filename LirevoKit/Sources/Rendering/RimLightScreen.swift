@@ -4,6 +4,7 @@ import AppKit
 import Core
 import Metal
 import QuartzCore
+import SceneEngine
 
 /// Bir şerit penceresinin içeriği: saydam `CAMetalLayer`.
 public final class MetalStripView: NSView {
@@ -30,7 +31,8 @@ public final class MetalStripView: NSView {
 }
 
 /// Bir ekranın çerçeve ışığı: dört şerit görünüm, ekranın kendi `displayLink`'iyle çizim (M4-T2; güç ve kare hızı
-/// yönetimi M4-T7'de `FrameClock`/`PowerGovernor` ile).
+/// yönetimi M4-T7'de `FrameClock`/`PowerGovernor` ile). Animasyon `RimMotion`'dan (M4-T4); sürekli olmayan modda
+/// (`idle`) ekran saati durur, yalnız parametre değişince bir kare çizilir.
 @MainActor
 public final class RimLightScreen {
     public struct Piece {
@@ -41,18 +43,24 @@ public final class RimLightScreen {
 
     public let geometry: RimGeometry
     public let pieces: [Piece]
-    public var params: RimParams
+    public var params: RimParams {
+        didSet { if isActive, params != oldValue, link == nil { draw() } }
+    }
     public private(set) var isActive = false
+    /// Çizilen kare sayısı (teşhis ve testler).
+    public private(set) var frameCount = 0
 
     private let renderer: RimLightRenderer
     private let scale: Double
     private let layers: [(strip: RimStrip, layer: CAMetalLayer)]
     private var link: CADisplayLink?
     private let clock: () -> Double
+    private let motion: RimMotion?
 
-    public init(screen: NSScreen, renderer: RimLightRenderer, params: RimParams,
+    public init(screen: NSScreen, renderer: RimLightRenderer, params: RimParams, motion: RimMotion? = nil,
                 clock: @escaping () -> Double = { HostTime.seconds(from: 0, to: HostTime.now()) }) {
         self.renderer = renderer
+        self.motion = motion
         self.params = params
         self.clock = clock
         scale = Double(screen.backingScaleFactor)
@@ -81,22 +89,39 @@ public final class RimLightScreen {
     public func setActive(_ active: Bool) {
         guard active != isActive else { return }
         isActive = active
-        if active {
-            guard let first = pieces.first?.view else { return }
+        updateLink()
+        if active { draw() }
+    }
+
+    /// Animasyon modu değişince: sürekliyse ekran saatini başlatır, değilse durdurup son kareyi çizer.
+    public func motionChanged() {
+        updateLink()
+        if isActive { draw() }
+    }
+
+    /// Ekran saati var mı (testler).
+    public var isTicking: Bool { link != nil }
+
+    private func updateLink() {
+        let wantsLink = isActive && (motion?.isContinuous ?? true)
+        if wantsLink, link == nil, let first = pieces.first?.view {
             let link = first.displayLink(target: self, selector: #selector(tick(_:)))
             link.add(to: .main, forMode: .common)
             self.link = link
-            draw()
-        } else {
-            link?.invalidate()
-            link = nil
+        } else if !wantsLink, let link {
+            link.invalidate()
+            self.link = nil
         }
     }
 
     @objc private func tick(_ link: CADisplayLink) { draw() }
 
     public func draw() {
-        renderer.render(layers: layers, geometry: geometry, params: params, scale: scale, time: clock())
+        let now = clock()
+        let dynamics = motion?.dynamics(at: now) ?? RimDynamics(intensityScale: 1, glowScale: 1, flowTime: now, isContinuous: true)
+        renderer.render(layers: layers, geometry: geometry, params: params, scale: scale, time: dynamics.flowTime,
+                        dynamics: dynamics)
+        frameCount += 1
     }
 
     public func invalidate() { setActive(false) }

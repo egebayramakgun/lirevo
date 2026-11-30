@@ -5,6 +5,7 @@ import Foundation
 import Metal
 import Testing
 @testable import Rendering
+import SceneEngine
 
 @Suite struct RimGeometryTests {
     @Test func uniformsMatchShaderLayout() {
@@ -18,7 +19,7 @@ import Testing
         let geometry = RimGeometry(screenSize: size, cornerRadius: 10, params: RimParams())
         #expect(geometry.strips.map(\.edge) == [.top, .bottom, .left, .right])
         let b = CGFloat(geometry.band)
-        #expect(geometry.band == RimParams().reach.rounded(.up))
+        #expect(geometry.band == RimParams().peakReach.rounded(.up))
         for (i, a) in geometry.strips.enumerated() {
             for other in geometry.strips[(i + 1)...] { #expect(a.rect.intersection(other.rect).isEmpty) }
         }
@@ -138,6 +139,30 @@ import Testing
         // Tekrarlanabilir.
         let again = renderer.renderOffscreen(geometry: geometry, params: params, scale: 1, time: 0)
         #expect(pixel(point, in: again, geometry: geometry) == p0)
+    }
+
+    /// M4-T4: nabız yoğunluğu ve parıltıyı büyütür; en geniş parıltıda da ışık şerit sonunda sönmüş olur.
+    @Test func pulseDynamicsBrightenAndWidenWithinStrip() throws {
+        let renderer = try RimLightRenderer()
+        let geometry = RimGeometry(screenSize: size, cornerRadius: 20, params: params)
+        let base = renderer.renderOffscreen(geometry: geometry, params: params, scale: 1, time: 0)
+        let peak = RimDynamics(intensityScale: 1.35, glowScale: RimDynamics.maxGlowScale, flowTime: 0, isContinuous: true)
+        let pulsed = renderer.renderOffscreen(geometry: geometry, params: params, scale: 1, time: 0, dynamics: peak)
+        let edge0 = try #require(pixel(CGPoint(x: 200, y: 2), in: base, geometry: geometry))
+        let edge1 = try #require(pixel(CGPoint(x: 200, y: 2), in: pulsed, geometry: geometry))
+        #expect(edge1.w > edge0.w)
+        let in0 = try #require(pixel(CGPoint(x: 200, y: 40), in: base, geometry: geometry))
+        let in1 = try #require(pixel(CGPoint(x: 200, y: 40), in: pulsed, geometry: geometry))
+        #expect(Double(in1.w) > Double(in0.w) * 1.5, "parıltı genişlemeli: \(in0.w) → \(in1.w)")
+        let last = try #require(pixel(CGPoint(x: 200, y: geometry.band - 1), in: pulsed, geometry: geometry))
+        #expect(last.w <= 1)
+        // Aşırı parıltı çarpanı `maxGlowScale`'e kırpılır.
+        func inner(_ glow: Double) throws -> UInt8 {
+            let d = RimDynamics(intensityScale: 1, glowScale: glow, flowTime: 0, isContinuous: true)
+            let r = renderer.renderOffscreen(geometry: geometry, params: params, scale: 1, time: 0, dynamics: d)
+            return try #require(pixel(CGPoint(x: 200, y: 40), in: r, geometry: geometry)).w
+        }
+        #expect(try inner(5) == inner(RimDynamics.maxGlowScale))
     }
 
     @Test func zeroIntensityDrawsNothing() throws {

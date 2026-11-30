@@ -3,6 +3,7 @@
 import Foundation
 import Metal
 import QuartzCore
+import SceneEngine
 import os
 
 /// MSL `RimUniforms` ile birebir (bkz. `RimLightShader`).
@@ -69,11 +70,14 @@ public final class RimLightRenderer: @unchecked Sendable {
         }
     }
 
-    /// Hedefler: her şerit için bir doku (aynı sırada). `time`: akış zamanı (sn).
+    /// Hedefler: her şerit için bir doku (aynı sırada). `time`: akış zamanı (sn). `dynamics`: animasyon çarpanları
+    /// (yoğunluk, parıltı; M4-T4).
     public func encode(
         into buffer: MTLCommandBuffer, targets: [(strip: RimStrip, texture: MTLTexture)],
-        geometry: RimGeometry, params: RimParams, scale: Double, time: Double
+        geometry: RimGeometry, params: RimParams, scale: Double, time: Double, dynamics: RimDynamics = .neutral
     ) {
+        let glowScale = min(max(dynamics.glowScale, 1), RimDynamics.maxGlowScale)
+        let intensity = min(max(params.intensity, 0), 1) * max(dynamics.intensityScale, 0)
         for (strip, texture) in targets {
             let pass = MTLRenderPassDescriptor()
             pass.colorAttachments[0].texture = texture
@@ -84,8 +88,8 @@ public final class RimLightRenderer: @unchecked Sendable {
                 screenSize: SIMD2(Float(geometry.screenSize.width), Float(geometry.screenSize.height)),
                 stripOrigin: SIMD2(Float(strip.rect.minX), Float(strip.rect.minY)),
                 scale: Float(scale), cornerRadius: Float(geometry.cornerRadius),
-                thickness: Float(params.thickness), falloff: Float(params.falloff),
-                intensity: Float(min(max(params.intensity, 0), 1)),
+                thickness: Float(params.thickness), falloff: Float(params.falloff * glowScale),
+                intensity: Float(intensity),
                 time: Float(time.truncatingRemainder(dividingBy: params.flowPeriod * 1000)),
                 flowPeriod: Float(params.flowPeriod), stops: Float(params.stops), ratio: Float(params.ratio),
                 bandEnd: Float(geometry.band),
@@ -100,7 +104,7 @@ public final class RimLightRenderer: @unchecked Sendable {
     /// Bir ekranın şerit katmanlarını çizip sunar.
     public func render(
         layers: [(strip: RimStrip, layer: CAMetalLayer)], geometry: RimGeometry, params: RimParams,
-        scale: Double, time: Double
+        scale: Double, time: Double, dynamics: RimDynamics = .neutral
     ) {
         guard let buffer = queue.makeCommandBuffer() else { return }
         var drawables: [CAMetalDrawable] = []
@@ -110,7 +114,8 @@ public final class RimLightRenderer: @unchecked Sendable {
             drawables.append(drawable)
             targets.append((strip, drawable.texture))
         }
-        encode(into: buffer, targets: targets, geometry: geometry, params: params, scale: scale, time: time)
+        encode(into: buffer, targets: targets, geometry: geometry, params: params, scale: scale, time: time,
+               dynamics: dynamics)
         for drawable in drawables { buffer.present(drawable) }
         let timings = timings
         buffer.addCompletedHandler { b in
@@ -125,7 +130,7 @@ public final class RimLightRenderer: @unchecked Sendable {
 
     /// Çevrimdışı çizim (testler, ölçüm): şerit başına doku döndürür, tamamlanmayı bekler.
     public func renderOffscreen(geometry: RimGeometry, params: RimParams, scale: Double, time: Double,
-                                storage: MTLStorageMode = .shared) -> (textures: [MTLTexture], gpuSeconds: Double) {
+                                dynamics: RimDynamics = .neutral, storage: MTLStorageMode = .shared) -> (textures: [MTLTexture], gpuSeconds: Double) {
         var targets: [(RimStrip, MTLTexture)] = []
         for strip in geometry.strips {
             let descriptor = MTLTextureDescriptor.texture2DDescriptor(
@@ -136,7 +141,8 @@ public final class RimLightRenderer: @unchecked Sendable {
             if let texture = device.makeTexture(descriptor: descriptor) { targets.append((strip, texture)) }
         }
         guard let buffer = queue.makeCommandBuffer() else { return ([], 0) }
-        encode(into: buffer, targets: targets, geometry: geometry, params: params, scale: scale, time: time)
+        encode(into: buffer, targets: targets, geometry: geometry, params: params, scale: scale, time: time,
+               dynamics: dynamics)
         buffer.commit()
         buffer.waitUntilCompleted()
         return (targets.map(\.1), max(0, buffer.gpuEndTime - buffer.gpuStartTime))

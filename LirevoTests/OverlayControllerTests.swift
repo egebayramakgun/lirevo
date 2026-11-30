@@ -4,6 +4,7 @@ import AppKit
 import Core
 import Palette
 import Rendering
+import SceneEngine
 import NowPlaying
 import Presentation
 import Testing
@@ -57,6 +58,50 @@ import Testing
         #expect(controller.params.primary.x > 0.99 && controller.params.primary.y < 0.01)
         #expect(controller.params.secondary.z > 0.99)
         #expect(controller.screens.values.allSatisfy { $0.params == controller.params })
+    }
+
+    private func defaults(_ values: [String: Any]) -> UserDefaults {
+        let name = "OverlayControllerTests.\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: name)!
+        d.removePersistentDomain(forName: name)
+        for (k, v) in values { d.set(v, forKey: k) }
+        return d
+    }
+
+    @Test func animationPreferenceSelectsMode() {
+        let controller = OverlayController(eventBus: EventBus(), defaults: defaults(["rim.animation": "breathe", "rim.softFlash": true, "motion.beatWeight": 3.0]), reduceMotion: { false })
+        defer { controller.stop() }
+        #expect(controller.motion.mode == .breathe)
+        #expect(controller.motion.softFlash)
+        #expect(controller.motion.beatWeight == 1)
+        let fallback = OverlayController(eventBus: EventBus(), defaults: defaults(["rim.animation": "disco"]), reduceMotion: { false })
+        defer { fallback.stop() }
+        #expect(fallback.motion.mode == .musicSync && fallback.motion.beatWeight == 0.7)
+    }
+
+    @Test func reduceMotionForcesIdle() {
+        let controller = OverlayController(eventBus: EventBus(), defaults: defaults(["rim.animation": "musicSync"]), reduceMotion: { true })
+        defer { controller.stop() }
+        #expect(controller.motion.mode == .idle)
+    }
+
+    /// Sabit modda ekran saati çalışmaz; yalnız renk değişince bir kare çizilir. Moda geri dönünce saat başlar.
+    @Test func idleModeDrawsOnlyOnChange() {
+        let prefs = defaults(["rim.animation": "idle"])
+        let controller = OverlayController(eventBus: EventBus(), defaults: prefs, reduceMotion: { false })
+        defer { controller.stop() }
+        controller.playbackChanged(.playing)
+        let lights = Array(controller.screens.values)
+        #expect(!lights.isEmpty)
+        #expect(lights.allSatisfy { $0.isActive && !$0.isTicking })
+        let before = lights.map(\.frameCount)
+        controller.apply(ResolvedPalette(
+            lyric: OKLab(hex: "#FFFFFF")!, highlight: OKLab(hex: "#00FF00")!, secondary: OKLab(hex: "#888888")!,
+            rimPrimary: OKLab(hex: "#00FF00")!, rimSecondary: OKLab(hex: "#FF00FF")!))
+        #expect(zip(lights.map(\.frameCount), before).allSatisfy { $0 == $1 + 1 })
+        prefs.set("musicSync", forKey: "rim.animation")
+        controller.reloadMotionPreferences()
+        #expect(lights.allSatisfy { $0.isTicking })
     }
 
     @Test func missingMetalDegradesWithoutCrashing() async {

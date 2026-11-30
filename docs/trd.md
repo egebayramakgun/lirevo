@@ -217,17 +217,28 @@ struct SceneFrame: Sendable {
 }
 ```
 - Söze duyarlı ışık (N-02): `rim.pulse = max(beatPulse × beatWeight, wordOnsetPulse × wordWeight)`; enerji yükselişinde `intensity` +%20.
+- Işık animasyonu (M4-T4, `SceneEngine/RimAnimator.swift`): saf `RimAnimator` `AnalysisFrame`'leri alır ve her karede `RimDynamics` üretir: yoğunluk çarpanı, parıltı çarpanı, akış zamanı, sürekli çizim gereksinimi. Ana iş parçacığında paylaşılan `RimMotion` bunu tüm ekranlara dağıtır; aynı zamanla tekrar sorulursa durum ilerlemez.
+  - `musicSync`: vuruşta nabız (40 ms doğrusal yükseliş, 280 ms `(1−u)²` sönüm). Genlik `beatWeight × min(1, 2 × beatConfidence)`: gerçek müzikte güven çoğu zaman 0,1–0,4 (M3) olduğu için güven ikiyle çarpılır, 0,5 ve üstü tam genlik.
+    - Nabız yoğunluğu `1 + 0,5·p`, parıltıyı (düşüş uzunluğu) `1 + 0,3·p` katına çıkarır. Parıltı çarpanı en çok `RimDynamics.maxGlowScale` = 1,3; şerit kalınlığı (`RimParams.peakReach`) buna göre ayrılır, böylece ışık kesilmez.
+    - Vuruştan sonra akış hızı en çok 1,6 katına çıkar (τ 350 ms). Akış zamanı birikimlidir; hız değişse de renk sıçramaz, geri gitmez.
+    - `energyRatio > 1,3` → yoğunluk hedefi ×1,2 (τ 0,5 sn). 1 sn kare gelmezse hedef nötre döner.
+  - `rim.softFlash`: 90 ms yükseliş, 450 ms sönüm, ×0,6.
+  - `idle` ("Sabit"): akış ve nabız yok, akış konumu korunur. Ekran saati durur; yalnız renk/parametre değişince tek kare çizilir.
+  - `breathe` ("Nefes"): müzikten bağımsız 6 sn'lik kosinüs dalgası (yoğunluk 0,65–1); akış sürer.
+  - `lyricReactive`: kelime vurgusu M6'da eklenecek; o zamana kadar `musicSync` ile aynı.
+  - Hareketi Azalt açıkken mod `idle` olur (`ui_ux_brief.md` §8).
+  - Sahne ayarları (M7) gelene kadar mod `rim.animation`, `rim.softFlash` ve `motion.beatWeight` tercihlerinden okunur; ayar yoksa `musicSync`, yumuşak flaş kapalı, 0,7. Işık görünürken tercihler saniyede bir yeniden okunur (geçici; M7'de ayar değişim olayıyla değişecek).
 - Flaş sınırlayıcı: `intensity` için saniyedeki büyük (> %20 parlaklık) değişim sayısı 3'ü aşamaz; aşarsa düşük geçiren filtre.
 - `FrameClock`: `NSScreen.displayLink(target:selector:)` (macOS 14+), ekran başına. Hedef fps PowerGovernor'dan (`preferredFrameRateRange`). Metal görünümleri bu saatle elle sürülür; `MTKView`'ın kendi zamanlayıcısı kullanılmaz: ProMotion'da 60 fps isteğinde 16,7/25 ms düzensiz aralık verdi (`docs/spikes/S6.md`).
 
 ### 4.6 Rendering
 
 **RimLightRenderer (Metal)**
-- Ekran başına dört şerit pencere, her birinde bir `CAMetalLayer` (`bgra8Unorm`, saydam; renk shader'da sRGB'ye kodlanır ve alfa **gama uzayında** önceden çarpılır — doğrusal rengi `_srgb` biçime yazmak sönük parıltıyı geniş ve opak gösteriyordu, M4-T2 bulgusu). Şerit kalınlığı = ışığın %1'e söndüğü mesafe (`thickness + ln(100)·(glow·0,6+4)`), ekranın kısa kenarının en fazla ¼'ü; varsayılan parametrelerle 1728×1117 ekranda 183 pt, ekranın %36'sı (`RimGeometry`). Her şerit pikselini ekran koordinatına çevirir, şeritler kesintisiz birleşir. Bir ekranın dört şeridi tek komut arabelleğinde, ekranın `displayLink`'iyle çizilir (`RimLightScreen`; kare hızı/güç M4-T7).
+- Ekran başına dört şerit pencere, her birinde bir `CAMetalLayer` (`bgra8Unorm`, saydam; renk shader'da sRGB'ye kodlanır ve alfa **gama uzayında** önceden çarpılır — doğrusal rengi `_srgb` biçime yazmak sönük parıltıyı geniş ve opak gösteriyordu, M4-T2 bulgusu). Şerit kalınlığı = en geniş nabızda ışığın %1'e söndüğü mesafe (`thickness + ln(100)·(glow·0,6+4)·1,3`, `peakReach`; M4-T4), ekranın kısa kenarının en fazla ¼'ü; varsayılan parametrelerle 1728×1117 ekranda 234 pt, ekranın %58'i (`RimGeometry`). Nabız payından önce (M4-T2) bu değer 183 pt / %36'ydı; pencereler saydam ve tıklanamaz, ama doldurulan piksel arttı (GPU etkisi M4-T7 ölçümünde). Her şerit pikselini ekran koordinatına çevirir, şeritler kesintisiz birleşir. Bir ekranın dört şeridi tek komut arabelleğinde, ekranın `displayLink`'iyle çizilir (`RimLightScreen`; kare hızı/güç M4-T7).
 - Ölçüm: 5K (5120×2880) çevrimdışı GPU medyan 0,55 ms (hedef ≤ 1 ms); dahili ekranda canlı medyan 0,53 ms, p95 5,7 ms (sıçramalar M4-T7'de incelenecek).
 - Fragment shader (`Rendering/RimLightShader.swift`, çalışma zamanında derlenir): yuvarlatılmış dikdörtgen SDF (dahili ekranda ~10 pt, harici 0), kenardan içeri uzaklık `d`; `d ≤ thickness` tam, sonra `exp(-(d − thickness)/(glow·0,6+4))`, şerit sınırına doğru (bandın son %30'u) yumuşakça 0; yatay ve dikey kenarların ışığı köşede `1 − (1−a)(1−b)` ile birleşir (çapraz çizgi yok); ekran köşesinde 1 piksel kenar yumuşatma; gradient konumu merkeze göre açıdan, saat yönünde `flowPeriod` (12 sn) turla akar, `stops`/`ratio` uygulanır; renkler doğrusal sRGB, `intensity` ile ölçeklenir.
 - Notch: ışık notch'u dikkate almaz, ekran kenarı boyunca çizilir; notch bölgesindeki ışık donanım kesitinde görünmez (kullanıcı kararı, 2026-11-30: notch'a özel davranış kaldırıldı). M4-T3'te "sar/atla" modları uygulanıp denendi; "atla" kesinti gibi görünüyordu ve yeni MacBook modellerinde notch kalktığı için özellik gereksiz bulundu (`docs/manual_tests/M4.md`).
-- Parametre değişmiyorsa ve mod `Sabit` ise render durur (tek kare, `presentsWithTransaction`).
+- Mod `Sabit` (`idle`) ise ekran saati durur; parametre/renk değişince tek kare çizilir (`RimLightScreen.motionChanged`, `params` değişimi; M4-T4). `presentsWithTransaction` gerekmedi.
 
 **LyricsRenderer (SwiftUI + Metal shader)**
 - Ortak görünüm modeli: `LyricsFrame`. Her stil ayrı `View`.
