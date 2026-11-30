@@ -145,10 +145,20 @@ protocol LyricsProvider: Sendable {
 ```
 
 **Zincir (sırayla, ilk başarılı kazanır)**
-1. `CacheProvider` (SQLite, pozitif sonuç 90 gün, negatif sonuç 3 gün TTL)
-2. `LocalFileProvider` — `~/Music/Lyrics` ve kullanıcının seçtiği klasör; `.lrc`, Enhanced LRC (`<mm:ss.xx>` kelime etiketleri), `.ttml` (kelime `span` zamanları)
+1. `LocalFileProvider` — `~/Music/Lyrics` ve kullanıcının seçtiği klasör; `.lrc`, Enhanced LRC (`<mm:ss.xx>` kelime etiketleri), `.ttml` (kelime `span` zamanları). M5-T4: önbellekten **önce** sorulur ve sonucu önbelleğe yazılmaz (`skipsCache`). Böylece eklenen ya da düzenlenen dosya hemen geçerli olur. İlk tasarımda önbellek öndeydi; o sırayla, önbellekte LRCLIB sözü olan bir şarkıya eklenen dosya 90 gün görünmezdi.
+2. `CacheProvider` (SQLite, pozitif sonuç 90 gün, negatif sonuç 3 gün TTL)
 3. `LRCLIBProvider` — `GET /api/get` (sanatçı, parça, albüm, süre) → yoksa `GET /api/search` + puanlama
 4. Sonuç yok → `.none` (söz katmanı gizlenir)
+
+Yerel dosyalar (M5-T4, `Lyrics/LocalFileProvider.swift`):
+- Klasörler: seçilen klasör (`lyrics.localFolder`, yer imi; sandbox kapalı olduğu için güvenlik kapsamı gerekmez, yer imi taşınan klasörü de bulur) ve `~/Music/Lyrics`; yalnız var olanlar.
+- Uzantılar `.lrc`, `.elrc`, `.ttml`, `.xml`. Biçim uzantıdan belirlenir: zamansız `.lrc` bozuk sayılır.
+- Tarama sınırları: en çok 4 alt düzey, 5000 dosya, dosya başına 1 MB. Gizli klasörler atlanır.
+- Eşleşme dosya adından (normalize): `Sanatçı - Başlık`, `Başlık - Sanatçı`, `Başlık`; baştaki parça numarası yok sayılır.
+  - Sanatçı dosya adında, `[ar:]` etiketinde ya da üst klasör adında varsa eşit olmalı.
+  - `[length:]` varsa süre ±3 sn.
+- Birden çok aday: kelime zamanlı > satır zamanlı; sanatçısı doğrulanmış > doğrulanmamış; daha sığ yol.
+- Kodlama: UTF-8, BOM'lu UTF-16, değilse Windows-1252.
 
 Zincir kuralları (M5-T3, `Lyrics/LyricsChain.swift`, `CacheProvider`):
 - İlk **zamanlı** sonuç (ya da enstrümantal parça) kazanır. Senkronsuz sonuç akılda tutulur; sonraki sağlayıcılar zamanlı söz için yine denenir. Hiçbiri yoksa sonuç `unsyncedOnly`.

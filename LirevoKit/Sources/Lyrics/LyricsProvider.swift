@@ -77,6 +77,12 @@ public protocol LyricsProvider: Sendable {
     var priority: Int { get }
     /// `nil`: bu kaynakta yok (kesin). Hata: denenemedi (ağ, sunucu); `LyricsProviderError` önerilir.
     func fetch(_ query: TrackQuery) async throws -> LyricsResult?
+    /// `true`: önbellekten **önce** sorulur ve sonucu önbelleğe yazılmaz (yerel dosyalar: eklenen dosya hemen geçerli).
+    var skipsCache: Bool { get }
+}
+
+extension LyricsProvider {
+    public var skipsCache: Bool { false }
 }
 
 /// HTTP GET soyutlaması: testlerde sahte yanıt verilir. Yalnız HTTPS.

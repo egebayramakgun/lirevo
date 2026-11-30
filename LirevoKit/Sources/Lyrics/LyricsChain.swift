@@ -58,11 +58,31 @@ public struct LyricsChain: Sendable {
     }
 
     public func resolve(_ query: TrackQuery) async throws -> LyricsResolution {
+        var failures: [ProviderID: LyricsProviderError] = [:]
+        var unsynced: LyricsResult?
+        // Önbelleği atlayan sağlayıcılar (yerel dosya) önce: sonuçları önbelleğe yazılmaz.
+        for provider in providers where provider.skipsCache {
+            switch try await attempt(provider, query) {
+            case let .usable(result):
+                return LyricsResolution(outcome: .found(result), source: .provider(provider.id), failures: [:], cached: false)
+            case let .unsynced(result):
+                if unsynced == nil { unsynced = result }
+            case let .failed(error):
+                failures[provider.id] = error
+            case .none:
+                break
+            }
+        }
+
         var stale: LyricsOutcome?
         if let cache {
             switch await cache.lookup(query, now: now()) {
             case let .hit(outcome):
-                return LyricsResolution(outcome: outcome, source: .cache, failures: [:], cached: false)
+                // Önbellekte yalnız senkronsuz ya da "yok" var, ama yerel senkronsuz dosya varsa o tercih edilir.
+                if let unsynced, outcome == .notFound {
+                    return LyricsResolution(outcome: .unsyncedOnly(unsynced), source: .provider(unsynced.provider), failures: failures, cached: false)
+                }
+                return LyricsResolution(outcome: outcome, source: .cache, failures: failures, cached: false)
             case let .expired(outcome):
                 stale = outcome
             case .miss:
@@ -70,37 +90,60 @@ public struct LyricsChain: Sendable {
             }
         }
 
-        var failures: [ProviderID: LyricsProviderError] = [:]
-        var unsynced: LyricsResult?
-        for provider in providers {
-            try Task.checkCancellation()
-            do {
-                guard let result = try await provider.fetch(query) else { continue }
-                if result.isUsable {
-                    try Task.checkCancellation()
-                    let cached = await cache?.store(.found(result), for: query, now: now()) ?? false
-                    return LyricsResolution(outcome: .found(result), source: .provider(provider.id), failures: failures, cached: cached)
-                }
-                if unsynced == nil { unsynced = result }
-            } catch is CancellationError {
-                throw CancellationError()
-            } catch is LyricsParseError {
-                continue
-            } catch {
-                if Task.isCancelled { throw CancellationError() }
-                failures[provider.id] = LyricsProviderError.from(error)
+        var remoteUnsynced: LyricsResult?
+        for provider in providers where !provider.skipsCache {
+            switch try await attempt(provider, query) {
+            case let .usable(result):
+                try Task.checkCancellation()
+                let cached = await cache?.store(.found(result), for: query, now: now()) ?? false
+                return LyricsResolution(outcome: .found(result), source: .provider(provider.id), failures: failures, cached: cached)
+            case let .unsynced(result):
+                if remoteUnsynced == nil { remoteUnsynced = result }
+            case let .failed(error):
+                failures[provider.id] = error
+            case .none:
+                break
             }
         }
         try Task.checkCancellation()
+        let localUnsynced = unsynced
+        unsynced = localUnsynced ?? remoteUnsynced
 
         if !failures.isEmpty, unsynced == nil, let stale, stale != .notFound {
             return LyricsResolution(outcome: stale, source: .staleCache, failures: failures, cached: false)
         }
         let outcome: LyricsOutcome = unsynced.map { .unsyncedOnly($0) } ?? .notFound
-        // Hata varsa "bulunamadı"/"senkronsuz" kesin değil: yazma, bağlantı gelince yeniden dene.
-        let cached = failures.isEmpty ? await cache?.store(outcome, for: query, now: now()) ?? false : false
+        // Hata varsa "bulunamadı"/"senkronsuz" kesin değil: yazma, bağlantı gelince yeniden dene. Önbelleğe yalnız
+        // uzak kaynakların sonucu yazılır (yerel senkronsuz dosya önbelleğe girmez).
+        let remoteOutcome: LyricsOutcome = remoteUnsynced.map { .unsyncedOnly($0) } ?? .notFound
+        let cached = failures.isEmpty ? await cache?.store(remoteOutcome, for: query, now: now()) ?? false : false
         let source: LyricsResolution.Source = unsynced.map { .provider($0.provider) } ?? .none
         return LyricsResolution(outcome: outcome, source: source, failures: failures, cached: cached)
+    }
+}
+
+extension LyricsChain {
+    enum Attempt {
+        case usable(LyricsResult)
+        case unsynced(LyricsResult)
+        case failed(LyricsProviderError)
+        case none
+    }
+
+    /// Tek sağlayıcı: ayrıştırma hatası "yok", iptal yayılır, diğer hatalar sınıflanır.
+    func attempt(_ provider: any LyricsProvider, _ query: TrackQuery) async throws -> Attempt {
+        try Task.checkCancellation()
+        do {
+            guard let result = try await provider.fetch(query) else { return .none }
+            return result.isUsable ? .usable(result) : .unsynced(result)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch is LyricsParseError {
+            return .none
+        } catch {
+            if Task.isCancelled { throw CancellationError() }
+            return .failed(LyricsProviderError.from(error))
+        }
     }
 }
 

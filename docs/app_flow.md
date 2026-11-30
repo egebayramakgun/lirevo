@@ -71,7 +71,7 @@ sequenceDiagram
     SE->>UI: geçiş başlat (eski sözleri sönümle 300 ms)
     par
         NP->>LY: fetch(query)
-        LY->>LY: Önbellek → Yerel → LRCLIB get → LRCLIB search
+        LY->>LY: Yerel → Önbellek → LRCLIB get → LRCLIB search
         LY-->>SE: lyricsReady(doc, quality)
     and
         NP->>PA: artwork(track)
@@ -107,12 +107,12 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-    Q[TrackQuery] --> C1{Önbellekte?}
-    C1 -- Pozitif --> R[LyricsDocument]
+    Q[TrackQuery] --> C2{Yerel dosya?}
+    C2 -- Var --> R[LyricsDocument]
+    C2 -- Yok --> C1{Önbellekte?}
+    C1 -- Pozitif --> R
     C1 -- Negatif, TTL geçerli --> NONE[none]
-    C1 -- Yok --> C2{Yerel dosya?}
-    C2 -- Var --> R
-    C2 -- Yok --> C3{LRCLIB get}
+    C1 -- Yok --> C3{LRCLIB get}
     C3 -- Bulundu --> R
     C3 -- Yok --> C4{LRCLIB search<br/>puan ≥ 0.75}
     C4 -- Bulundu --> R
@@ -121,6 +121,8 @@ flowchart TD
     T -- Evet --> EX[quality = exact]
     T -- Hayır --> ES[WordTimingEstimator<br/>quality = estimated]
 ```
+
+Yerel dosya önbellekten önce okunur ve önbelleğe yazılmaz: kullanıcının eklediği dosya hemen geçerli olur (M5-T4).
 
 Ses başlangıçlarına hizalama (`aligned`) v1'de yoktur (M0-S4 başarısız, `docs/spikes/S4.md`).
 
