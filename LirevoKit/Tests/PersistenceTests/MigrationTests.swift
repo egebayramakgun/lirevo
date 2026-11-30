@@ -6,12 +6,13 @@ import Testing
 @testable import Persistence
 
 @Suite struct MigrationTests {
-    /// docs/backend_schema.md §2 ile birebir.
+    /// docs/backend_schema.md §2 ile birebir (tüm migration'lar uygulandıktan sonra).
     private let expectedColumns: [String: [String]] = [
         "track": ["id", "source", "source_track_id", "title", "artist", "album", "duration_ms",
                   "norm_title", "norm_artist", "first_seen_at", "last_played_at"],
         "lyrics_document": ["track_id", "status", "provider", "provider_ref", "language", "timing_quality",
-                            "is_instrumental", "raw_format", "raw_payload", "fetched_at", "expires_at"],
+                            "is_instrumental", "raw_format", "raw_payload", "fetched_at", "expires_at",
+                            "duration_ms"],                                   // v2
         "lyric_line": ["track_id", "idx", "start_ms", "end_ms", "text", "translation", "translation_lang", "romanized"],
         "lyric_word": ["track_id", "line_idx", "idx", "start_ms", "end_ms", "text", "quality"],
         "track_offset": ["track_id", "offset_ms", "updated_at"],
@@ -27,7 +28,7 @@ import Testing
         return queue
     }
 
-    @Test func v1CreatesTheDocumentedTables() throws {
+    @Test func migrationsCreateTheDocumentedTables() throws {
         let queue = try migratedQueue()
         try queue.read { (db: Database) throws -> Void in
             for (table, columns) in expectedColumns {

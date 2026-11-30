@@ -150,6 +150,18 @@ protocol LyricsProvider: Sendable {
 3. `LRCLIBProvider` — `GET /api/get` (sanatçı, parça, albüm, süre) → yoksa `GET /api/search` + puanlama
 4. Sonuç yok → `.none` (söz katmanı gizlenir)
 
+Zincir kuralları (M5-T3, `Lyrics/LyricsChain.swift`, `CacheProvider`):
+- İlk **zamanlı** sonuç (ya da enstrümantal parça) kazanır. Senkronsuz sonuç akılda tutulur; sonraki sağlayıcılar zamanlı söz için yine denenir. Hiçbiri yoksa sonuç `unsyncedOnly`.
+- Sağlayıcının ham sözü ayrıştırılamazsa o sağlayıcı "yok" sayılır.
+- Sağlayıcı sözleşmesi: `nil` = bu kaynakta yok (kesin); hata = denenemedi (`LyricsProviderError`: `network`, `rateLimited`, `server`).
+- **Hata veren sağlayıcı varken** "bulunamadı" ve "senkronsuz" önbelleğe yazılmaz. Süresi dolmuş olumlu (ya da senkronsuz) kayıt varsa o kullanılır (`staleCache`).
+- İptal yayılır, önbelleğe yazılmaz.
+- Önbellek: `lyrics_document`'e ham söz (zlib), biçim, sağlayıcı, dil, kalite, süre yazılır; okurken yeniden ayrıştırılır (ms mertebesi). Ayrıştırılamayan kayıt isabet sayılmaz.
+  - TTL: bulundu 90 gün; bulunamadı ve senkronsuz 3 gün (senkronsuz söz sonradan zamanlı eklenebilir).
+  - Kayıttaki süre sorgudan ±2 sn'den fazla farklıysa isabet sayılmaz (v2 `duration_ms`).
+  - `lyric_line`/`lyric_word` satırları zamanlanmış belge (M5-T6) oluşunca yazılır.
+- HTTP: `HTTPFetch` soyutlaması (yalnız HTTPS, çerezsiz, `User-Agent` = `AppInfo.userAgent`, 4 sn zaman aşımı); testler sahte yanıt verir.
+
 Ticari sağlayıcı uygulanmaz. `LyricsProvider` protokolü, ileride eklenecek sağlayıcılar için genişletmeye açık tutulur.
 
 **Eşleştirme normalizasyonu**

@@ -61,7 +61,8 @@ CREATE TABLE lyrics_document (
     raw_format       TEXT,                      -- 'lrc' | 'elrc' | 'ttml' | 'lyricsfile' | 'plain'
     raw_payload      BLOB,                      -- zlib sıkıştırılmış ham metin
     fetched_at       INTEGER NOT NULL,
-    expires_at       INTEGER NOT NULL           -- found: +90 gün, not_found: +3 gün
+    expires_at       INTEGER NOT NULL,          -- found: +90 gün, not_found ve unsynced_only: +3 gün
+    duration_ms      INTEGER                    -- v2 (M5-T3): sözün ait olduğu kaydın süresi; isabet ±2 sn
 );
 
 -- Ayrıştırılmış satırlar

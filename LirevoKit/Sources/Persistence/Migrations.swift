@@ -11,11 +11,12 @@ import GRDB
 /// - `eraseDatabaseOnSchemaChange` kullanılmaz: `track_offset`'i silerdi.
 public enum Migrations {
     /// Bilinen tüm migration'ların adları, uygulanma sırasıyla.
-    public static let identifiers = ["v1"]
+    public static let identifiers = ["v1", "v2"]
 
     public static var migrator: DatabaseMigrator {
         var migrator = DatabaseMigrator()
         migrator.registerMigration("v1", migrate: v1)
+        migrator.registerMigration("v2", migrate: v2)
         return migrator
     }
 
@@ -117,5 +118,11 @@ public enum Migrations {
                 created_at       INTEGER NOT NULL
             );
             """)
+    }
+
+    /// v2 (M5-T3): sözün ait olduğu kaydın süresi. Önbellek isabeti ±2 sn toleransla kontrol edilir; aynı adlı farklı
+    /// sürümün (ör. canlı kayıt) sözleri kullanılmaz (docs/backend_schema.md §2 "Parça kimliği ve süre").
+    static func v2(_ db: Database) throws {
+        try db.execute(sql: "ALTER TABLE lyrics_document ADD COLUMN duration_ms INTEGER")
     }
 }
