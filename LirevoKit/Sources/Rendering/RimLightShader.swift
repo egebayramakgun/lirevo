@@ -31,8 +31,6 @@ enum RimLightShader {
         float pad2;
         float4 colorA;
         float4 colorB;
-        float4 notch;        // x, y, w, h (pt, y aşağı); w = 0 ise notch yok
-        float4 notchParams;  // mod (1 sar, 2 atla), boşluk, köşe yarıçapı, -
     };
 
     struct VOut { float4 position [[position]]; };
@@ -73,29 +71,6 @@ enum RimLightShader {
         float dy = min(p.y, u.screenSize.y - p.y);
         float lx = edgeLight(dx, u), ly = edgeLight(dy, u);
         float light = lx + ly - lx * ly;
-
-        if (u.notch.z > 0.0) {
-            float mode = u.notchParams.x, gap = u.notchParams.y, nr = u.notchParams.z;
-            if (mode < 1.5) {
-                // Sar: notch (+boşluk) içi karanlık; notch kenarı ekran kenarı gibi parlar.
-                // Üst köşeler ekranın dışına uzatılır, yalnız alt köşeler yuvarlak.
-                float2 nMin = float2(u.notch.x - gap, -1000.0);
-                float2 nMax = float2(u.notch.x + u.notch.z + gap, u.notch.y + u.notch.w + gap);
-                float2 nCenter = (nMin + nMax) * 0.5, nHalf = (nMax - nMin) * 0.5;
-                float dn = roundedRectSDF(p - nCenter, nHalf, nr + gap);
-                if (dn < 0.0) { return float4(0.0); }
-                float notchEdge = clamp(dn * u.scale, 0.0, 1.0);
-                float ln = edgeLight(dn, u);
-                light = 1.0 - (1.0 - light) * (1.0 - ln);
-                light *= notchEdge;
-            } else {
-                // Atla: üst kenarın ışığı notch'un yatay aralığında yumuşak kenarla kesilir.
-                float soft = 12.0;
-                float inside = smoothstep(u.notch.x - soft, u.notch.x, p.x) * (1.0 - smoothstep(u.notch.x + u.notch.z, u.notch.x + u.notch.z + soft, p.x));
-                float lyCut = ly * (1.0 - inside);
-                light = lx + lyCut - lx * lyCut;
-            }
-        }
 
         // Kenar boyunca konum (saat yönü; y aşağı olduğu için atan2 saat yönünde artar) + akış.
         float2 v = p - center;

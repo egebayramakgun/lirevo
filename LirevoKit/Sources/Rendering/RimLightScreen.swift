@@ -57,7 +57,7 @@ public final class RimLightScreen {
         self.clock = clock
         scale = Double(screen.backingScaleFactor)
         let size = screen.frame.size
-        geometry = RimGeometry(screenSize: size, cornerRadius: Self.cornerRadius(for: screen), params: params, notch: Self.notch(for: screen))
+        geometry = RimGeometry(screenSize: size, cornerRadius: Self.cornerRadius(for: screen), params: params)
         var pieces: [Piece] = []
         var layers: [(RimStrip, CAMetalLayer)] = []
         for strip in geometry.strips {
@@ -69,13 +69,6 @@ public final class RimLightScreen {
         }
         self.pieces = pieces
         self.layers = layers
-    }
-
-    /// Ekranın notch'u (y aşağı, pt); yoksa `nil` (M4-T3).
-    public static func notch(for screen: NSScreen) -> CGRect? {
-        NotchGeometry.rect(
-            screenSize: screen.frame.size, safeAreaTop: screen.safeAreaInsets.top,
-            leftArea: screen.auxiliaryTopLeftArea, rightArea: screen.auxiliaryTopRightArea)
     }
 
     /// Dahili ekranın yaklaşık köşe yarıçapı; harici ekranlarda 0 (docs/ui_ux_brief.md §7.1).

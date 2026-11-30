@@ -28,12 +28,7 @@ final class OverlayController {
     private var statsTask: Task<Void, Never>?
     private let logger = Log.logger(.rendering)
 
-    /// Ayarlar penceresi (M7) gelene kadar notch modu bu tercihten okunur: `wrap` (varsayılan) ya da `skip`.
-    static let notchModeKey = "rim.notch"
-
-    init(eventBus: EventBus, idleDelay: Duration = .seconds(30), renderer: RimLightRenderer? = try? RimLightRenderer(),
-         defaults: UserDefaults = .standard) {
-        params.notch = defaults.string(forKey: Self.notchModeKey).flatMap(NotchMode.init(rawValue:)) ?? .wrap
+    init(eventBus: EventBus, idleDelay: Duration = .seconds(30), renderer: RimLightRenderer? = try? RimLightRenderer()) {
         self.eventBus = eventBus
         self.idleDelay = idleDelay
         self.renderer = renderer
