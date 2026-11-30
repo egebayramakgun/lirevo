@@ -38,7 +38,7 @@ public final class ScreenSleepMonitor {
     public func set(_ asleep: Bool) {
         guard asleep != isAsleep else { return }
         isAsleep = asleep
-        logger.info("Ekran \(asleep ? "uyudu" : "uyandı", privacy: .public)")
+        logger.notice("Ekran \(asleep ? "uyudu" : "uyandı", privacy: .public)")
         eventBus.publish(ScreenSleepChanged(isAsleep: asleep))
     }
 }

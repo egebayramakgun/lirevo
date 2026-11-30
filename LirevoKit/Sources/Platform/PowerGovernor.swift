@@ -145,7 +145,7 @@ public actor PowerGovernor: HealthReporting {
         guard force || budget != previous else { return }
         let newBudget = budget
         snapshot.withLock { $0 = newBudget }
-        logger.info("Güç bütçesi: \(self.budget.reason.rawValue, privacy: .public), \(self.budget.maxFramesPerSecond, privacy: .public) fps, termal \(self.conditions.thermal.rawValue, privacy: .public)")
+        logger.notice("Güç bütçesi: \(self.budget.reason.rawValue, privacy: .public), \(self.budget.maxFramesPerSecond, privacy: .public) fps, termal \(self.conditions.thermal.rawValue, privacy: .public)")
         eventBus.publish(budget)
         // Durum aynı kalsa da yayınlanır: Sistem Durumu satır açıklamasını (kaynak, fps) yenilesin.
         eventBus.publish(HealthChanged(subsystem: id, state: health))

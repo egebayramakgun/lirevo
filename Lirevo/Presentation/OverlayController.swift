@@ -78,13 +78,13 @@ final class OverlayController {
         motion.softFlash = (defaults.object(forKey: "rim.softFlash") as? Bool) ?? true
         let flashLimit = (defaults.object(forKey: "rim.flashLimit") as? Bool) ?? true
         if flashLimit != motion.flashLimit {
-            logger.info("Flaş sınırlayıcı: \(flashLimit ? "açık" : "kapalı", privacy: .public)")
+            logger.notice("Flaş sınırlayıcı: \(flashLimit ? "açık" : "kapalı", privacy: .public)")
             motion.flashLimit = flashLimit
         }
         motion.beatWeight = (defaults.object(forKey: "motion.beatWeight") as? NSNumber).map { min(max($0.doubleValue, 0), 1) } ?? 0.7
         let mode = preferredMode
         if mode != motion.mode {
-            logger.info("Işık animasyonu: \(mode.rawValue, privacy: .public)")
+            logger.notice("Işık animasyonu: \(mode.rawValue, privacy: .public)")
             motion.mode = mode
         }
     }
