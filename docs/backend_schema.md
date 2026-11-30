@@ -196,7 +196,6 @@ Dosya uzantısı `.lirevoscene`, UTF-8 JSON. Şema sürümlüdür.
     "thickness": 12,
     "glow": 55,
     "intensity": 80,
-    "notch": "wrap",
     "softFlash": true
   },
   "card": {

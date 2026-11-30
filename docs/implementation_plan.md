@@ -52,7 +52,7 @@ Bağımlılıklar (SPM): GRDB, Sparkle. Başka üçüncü taraf bağımlılığ�
 | M1 | İskelet | 3 gün | Menü çubuğu uygulaması, modül yapısı, CI |
 | M2 | Çalma izleyici + palet | 4 gün | Menüde canlı "şimdi çalıyor" + renkler |
 | M3 | Ses analizi | 3 gün | Canlı FFT/beat, SyntheticPulse |
-| M4 | Işık çerçevesi | 5 gün | Lumn-eşdeğeri ışık, notch, çoklu ekran |
+| M4 | Işık çerçevesi | 5 gün | Lumn-eşdeğeri ışık, çoklu ekran |
 | M5 | Sözler | 8 gün | Sağlayıcı zinciri, zamanlama, 4 stil |
 | M6 | Sahne motoru + sahneler + görünürlük | 5 gün | Presetler, Stage Modu, otomatik gizleme |
 | M7 | Cam kart, ayarlar, onboarding, kısayollar | 6 gün | Tam kullanıcı deneyimi |
@@ -127,7 +127,7 @@ Toplam v1.0 (M0–M9): ~7–9 hafta.
 |---|---|---|
 | M4-T1 | `OverlayWindowManager`: ekran başına `NSPanel`, tıklanamaz, tüm Space'ler, tam ekran yardımcı, `sharingType = .none` | Space değiştirince ve tam ekran uygulamada görünür |
 | M4-T2 | `RimLight.metal`: kenar bandı mesh'i, yuvarlak dikdörtgen SDF, düşüş, gradient akışı | 5K ekranda GPU ≤ 1 ms |
-| M4-T3 | Notch geometrisi (`safeAreaInsets`, `auxiliaryTop*Area`), sar/atla | 14"/16" MacBook Pro'da görsel doğrulama |
+| ~~M4-T3~~ | ~~Notch geometrisi (`safeAreaInsets`, `auxiliaryTop*Area`), sar/atla~~ Kaldırıldı (kullanıcı kararı, 2026-11-30: notch'a özel davranış kaldırıldı); uygulanıp denendi, geri alındı | — |
 | M4-T4 | Animasyon modları: musicSync, idle, breathe (lyricReactive M6'da) | — |
 | M4-T5 | Flaş sınırlayıcı | Birim test: 10 Hz kare dalga girişinde çıktı ≤ 3 büyük değişim/sn |
 | M4-T6 | Ekran tak/çıkar, çözünürlük değişimi | Kesintisiz yeniden kurulum |

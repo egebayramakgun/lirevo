@@ -86,11 +86,10 @@ Genel: 720×520 pt, `NavigationSplitView`, sağda form. Her değişiklik **canl�
 - Söz kaynakları: sıralanabilir liste (Yerel dosya, LRCLIB), yerel klasör seçici, "Söz önbelleğini temizle".
 
 ### 6.3 Işık
-- Canlı mini ekran önizlemesi (notch'lu MacBook silüeti).
+- Canlı mini ekran önizlemesi (MacBook silüeti).
 - Animasyon: Müzik senkronu / Söze duyarlı / Sabit idle / Nefes.
 - Gradient: 1 renk / 2 renk; oran kaydırıcısı (Primary %60 / Secondary %40).
 - Kalınlık (1–120 pt), Glow (0–100), Yoğunluk (0–100).
-- Notch: Etrafını sar / Atla.
 - "Albüm rengini geçersiz kıl" + iki renk kuyusu.
 - Güvenlik: "Yumuşak flaş koruması" (varsayılan açık, kapatılırsa onay iletişim kutusu).
 
@@ -129,7 +128,7 @@ Genel: 720×520 pt, `NavigationSplitView`, sağda form. Her değişiklik **canl�
 - Düşüş eğrisi: `I(d) = exp(-d / (glow × 0.6 + 4))`, kalınlık bandı içinde tam yoğunluk.
 - Gradient kenar boyunca akar (saat yönünde, döngü 12 sn); ritim vuruşunda akış hızı anlık 1.6×.
 - Nabız: atak 40 ms, sönüm 280 ms (ease-out). Yumuşak modda atak 90 ms, sönüm 450 ms, genlik ×0.6.
-- Notch "sar" modunda ışık notch'un alt kenarını ve yanlarını 3 pt boşlukla takip eder.
+- Işık notch'u dikkate almaz (kullanıcı kararı, 2026-11-30: notch'a özel davranış kaldırıldı).
 
 ### 7.2 Söz stilleri
 
@@ -201,6 +200,6 @@ Genel: 720×520 pt, `NavigationSplitView`, sağda form. Her değişiklik **canl�
 2. Onboarding 4 ekran.
 3. Ayarlar 7 sekme.
 4. 4 söz stili × (masaüstü, Sahne Modu) mockup + hareket prototipi.
-5. Işık çerçevesi: notch'lu MacBook, harici ekran, ince/kalın/glow varyasyonları.
+5. Işık çerçevesi: dahili ekran, harici ekran, ince/kalın/glow varyasyonları.
 6. Cam kart: macOS 26 ve 14–15 varyantı.
 7. Uygulama ikonu (1024 pt) ve menü ikonu şablonu.

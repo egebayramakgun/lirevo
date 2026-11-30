@@ -68,7 +68,7 @@ P0 = v1 için zorunlu · P1 = v1'de olması beklenen · P2 = v1.5 · P3 = v2
 | F-07 | Ekran kenarı ışık çerçevesi (rim light) | P0 | Lumn |
 | F-08 | Işık modu: müzik senkronu / söze duyarlı / sabit idle / nefes (söze duyarlı mod N-02'ye bağlıdır) | P0 | Lumn |
 | F-09 | Gradient (2 renk, oran ayarı), kalınlık, glow | P0 | Lumn |
-| F-10 | Notch uyumu | P0 | Lumn |
+| ~~F-10~~ | ~~Notch uyumu~~ Kaldırıldı (kullanıcı kararı, 2026-11-30: notch'a özel davranış kaldırıldı) | — | Lumn |
 | F-11 | Ekran seçimi, çoklu ekran | P1 | Lumn |
 | F-12 | Cam (liquid glass) oynatıcı kartı + kontroller | P1 | Lumn |
 | F-13 | Müzik çalarken ve herhangi bir sunum hedefi görünürken ekranı uyanık tutma | P0 | Verci |
@@ -112,7 +112,7 @@ P0 = v1 için zorunlu · P1 = v1'de olması beklenen · P2 = v1.5 · P3 = v2
 
 ### F-07 Işık çerçevesi
 - Kalınlık 1–120 pt, glow 0–100, gradient oranı %0–100, renk albümden ya da elle.
-- Notch'lu ekranlarda ışık notch kenarını takip eder (seçenek: notch etrafını sar / notch'u atla).
+- Notch'lu ekranlarda ışık notch'u dikkate almaz; ekran kenarı boyunca çizilir (kullanıcı kararı, 2026-11-30: notch'a özel davranış kaldırıldı).
 - Yanıp sönme güvenliği: parlaklık değişimi saniyede 3 flaştan fazla olamaz (WCAG 2.3.1). "Yumuşak" varsayılan.
 
 ### F-14 / N-07 Görünürlük ve sunum hedefleri
