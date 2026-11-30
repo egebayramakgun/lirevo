@@ -131,7 +131,7 @@ Toplam v1.0 (M0–M9): ~7–9 hafta.
 | M4-T4 | Animasyon modları: musicSync, idle, breathe (lyricReactive M6'da) | — (birim testler: nabız zarfı, akış hızlanması, enerji, sabit modda sıfır sürekli çizim, nefes periyodu) |
 | M4-T5 | Flaş sınırlayıcı (varsayılan açık, ayarlardan kapatılabilir) | Birim test: 10 Hz kare dalga girişinde çıktı ≤ 3 flaş/sn (WCAG: flaş = iki zıt değişim; kullanıcı kararı 2026-11-30, önceki ölçüt "≤ 3 büyük değişim/sn") (`FlashLimiterTests`, geçti) |
 | M4-T6 | Ekran tak/çıkar, çözünürlük değişimi | Kesintisiz yeniden kurulum (birim testler sahte ekranlarla; elle kontrol `docs/manual_tests/M4.md`) |
-| M4-T7 | `PowerGovernor` + `FrameClock` (`NSScreen.displayLink`) entegrasyonu | Pilde 30 fps, ekran uyurken 0 render |
+| M4-T7 | `PowerGovernor` + `FrameClock` (`NSScreen.displayLink`) entegrasyonu | Pilde 30 fps, ekran uyurken 0 render (birim testler + canlı ölçüm, `docs/manual_tests/M4.md`) |
 
 Bu aşama sonunda uygulama tek başına anlamlıdır (Lumn-eşdeğeri). **İç demo.**
 

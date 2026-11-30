@@ -156,6 +156,18 @@ struct RimAnimatorTests {
         #expect(run(&m, from: 0, to: 1).map(\.1) == run(&l, from: 0, to: 1).map(\.1))
     }
 
+    /// Düşük güç bütçesi (M4-T7): nabız parıltıyı genişletmez, parlaklık korunur.
+    @Test func limitGlowKeepsBrightnessWithoutWidening() {
+        var a = RimAnimator(beatWeight: 1, softFlash: false)
+        a.flashLimit = false
+        var b = a
+        b.limitGlow = true
+        for x in [0.0] { a.ingest(AnalysisFrame(time: x, rms: 0, bands: [], flux: 0, beat: true, beatConfidence: 1)); b.ingest(AnalysisFrame(time: x, rms: 0, bands: [], flux: 0, beat: true, beatConfidence: 1)) }
+        let full = a.dynamics(at: RimAnimator.attack), limited = b.dynamics(at: RimAnimator.attack)
+        #expect(full.glowScale > 1 && limited.glowScale == 1)
+        #expect(abs(full.intensityScale * full.glowScale - limited.intensityScale) < 1e-9)
+    }
+
     @Test func softFlashIsTheDefault() {
         #expect(RimAnimator().softFlash)
     }

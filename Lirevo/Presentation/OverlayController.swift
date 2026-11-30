@@ -6,6 +6,7 @@ import Core
 import NowPlaying
 import os
 import Palette
+import Platform
 import Presentation
 import Rendering
 import SceneEngine
@@ -28,6 +29,10 @@ final class OverlayController {
     private(set) var screens: [CGDirectDisplayID: RimLightScreen] = [:]
     private(set) var params = RimParams()
     let motion = RimMotion()
+    /// Güç bütçesi (M4-T7): kare hızı, parıltı kısıtı, termal sabit mod.
+    private(set) var budget = PowerBudget.ac
+    /// Ekranlar uyurken hiç çizim yapılmaz (M4-T7).
+    private(set) var screensAsleep = false
     private let renderer: RimLightRenderer?
     private let eventBus: EventBus
     private let defaults: UserDefaults
@@ -62,9 +67,10 @@ final class OverlayController {
         reloadMotionPreferences()
     }
 
-    /// Geçerli animasyon modu: Hareketi Azalt açıksa `idle`, değilse `rim.animation` (bilinmeyen değer → `musicSync`).
+    /// Geçerli animasyon modu: Hareketi Azalt açıksa ya da termal kısıtlamada `idle`, değilse `rim.animation`
+    /// (bilinmeyen değer → `musicSync`).
     var preferredMode: RimAnimationMode {
-        if reduceMotion() { return .idle }
+        if reduceMotion() || budget.staticRim { return .idle }
         return defaults.string(forKey: "rim.animation").flatMap(RimAnimationMode.init(rawValue:)) ?? .musicSync
     }
 
@@ -90,8 +96,9 @@ final class OverlayController {
         let id = screen.id
         screens.removeValue(forKey: id)?.invalidate()
         let light = RimLightScreen(screen: screen, renderer: renderer, params: params, motion: motion)
+        light.maxFramesPerSecond = budget.maxFramesPerSecond
         screens[id] = light
-        light.setActive(rim.isVisible)
+        light.setActive(shouldDraw)
         return light.pieces.map { OverlayWindowManager.Piece(frame: $0.frame, view: $0.view) }
     }
 
@@ -100,7 +107,11 @@ final class OverlayController {
         let playback = eventBus.subscribe(to: PlaybackChanged.self)
         let palettes = eventBus.subscribe(to: PaletteReady.self)
         let frames = eventBus.subscribe(to: AnalysisFrame.self)
+        let budgets = eventBus.subscribe(to: PowerBudget.self)
+        let sleeps = eventBus.subscribe(to: ScreenSleepChanged.self)
         tasks = [
+            Task { [weak self] in for await budget in budgets { self?.apply(budget) } },
+            Task { [weak self] in for await event in sleeps { self?.setScreensAsleep(event.isAsleep) } },
             Task { [weak self] in for await change in playback { self?.playbackChanged(change.sample.state) } },
             Task { [weak self] in for await event in palettes { self?.apply(event.palette) } },
             Task { [weak self] in for await frame in frames { self?.motion.ingest(frame) } },
@@ -122,6 +133,23 @@ final class OverlayController {
         reduceMotionObserver = nil
         rim.tearDown()
     }
+
+    func apply(_ budget: PowerBudget) {
+        guard budget != self.budget else { return }
+        self.budget = budget
+        motion.limitGlow = budget.limitGlow
+        for light in screens.values { light.maxFramesPerSecond = budget.maxFramesPerSecond }
+        reloadMotionPreferences()
+    }
+
+    /// Ekranlar uyurken ekran saatleri durur (0 çizim); uyanınca görünürse sürer.
+    func setScreensAsleep(_ asleep: Bool) {
+        guard asleep != screensAsleep else { return }
+        screensAsleep = asleep
+        for light in screens.values { light.setActive(shouldDraw) }
+    }
+
+    private var shouldDraw: Bool { rim.isVisible && !screensAsleep }
 
     func apply(_ palette: ResolvedPalette) {
         params.primary = Self.linear(palette.rimPrimary)
@@ -153,7 +181,7 @@ final class OverlayController {
 
     private func setVisible(_ visible: Bool) {
         rim.setVisible(visible)
-        for light in screens.values { light.setActive(visible) }
+        for light in screens.values { light.setActive(shouldDraw) }
         statsTask?.cancel()
         statsTask = nil
         prefsTask?.cancel()
@@ -168,14 +196,25 @@ final class OverlayController {
             }
         }
         guard let renderer else { return }
-        // Görünürken 10 sn'de bir GPU süresi (teşhis; docs/manual_tests/M4.md).
+        // Görünürken 10 sn'de bir GPU süresi ve ekran başına kare hızı (teşhis; docs/manual_tests/M4.md).
+        let initialCounts = screens.mapValues(\.frameCount)
         statsTask = Task { [weak self] in
+            var lastCounts = initialCounts
+            var lastTime = ContinuousClock.now
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(10))
+                guard !Task.isCancelled, let self else { return }
+                let now = ContinuousClock.now
+                let elapsed = Double((now - lastTime).components.seconds) + Double((now - lastTime).components.attoseconds) / 1e18
+                lastTime = now
+                let counts = self.screens.mapValues(\.frameCount)
+                let fps = counts.map { id, count in Double(count - (lastCounts[id] ?? count)) / max(elapsed, 0.001) }
+                lastCounts = counts
+                let fpsText = fps.map { String(format: "%.1f", $0) }.joined(separator: "/")
                 let times = renderer.recentGPUTimes.sorted()
-                guard !times.isEmpty, let self else { continue }
+                guard !times.isEmpty else { continue }
                 let median = times[times.count / 2] * 1000, p95 = times[Int(Double(times.count - 1) * 0.95)] * 1000
-                self.logger.info("Işık GPU: medyan \(median, format: .fixed(precision: 3), privacy: .public) ms, p95 \(p95, format: .fixed(precision: 3), privacy: .public) ms, \(times.count, privacy: .public) kare")
+                self.logger.info("Işık GPU: medyan \(median, format: .fixed(precision: 3), privacy: .public) ms, p95 \(p95, format: .fixed(precision: 3), privacy: .public) ms, \(times.count, privacy: .public) kare; fps \(fpsText, privacy: .public) (bütçe \(self.budget.reason.rawValue, privacy: .public) \(self.budget.maxFramesPerSecond, privacy: .public))")
             }
         }
     }

@@ -228,7 +228,7 @@ Sahne düzenleme kuralı: Bir sahne seçiliyken Işık/Sözler sekmesindeki değ
 | Sistem sesi | Çalışıyor / Kullanılamıyor (izin istenmedi) / Kısıtlı (çalarken sessizlik: izin kapalı olabilir) | "İzin ver…" (istem) / "Ayarları Aç" |
 | Söz kaynağı | Bu şarkı: LRCLIB, exact veya estimated / Bulunamadı | Dosya ekle |
 | Kilit ekranı katmanı | Kapalı / Etkin / Bu macOS'ta desteklenmiyor | Sahne Modu'nu dene |
-| Güç | AC 60 fps / Pil 30 fps / Termal kısıtlama | — |
+| Güç | Çalışıyor, açıklama: "Fişe takılı · 60 fps" / "Pilde · 30 fps" / "Düşük Güç Modu · 24 fps"; Kısıtlı: "Mac ısındı · ışık durduruldu" (termal) | — |
 | Güncelleme | Güncel / Yeni sürüm var | Güncelle |
 | Veritabanı | Çalışıyor / Kısıtlı (geçici bellek içi) | — |
 

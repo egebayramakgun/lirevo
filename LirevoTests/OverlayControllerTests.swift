@@ -3,6 +3,7 @@
 import AppKit
 import Core
 import Palette
+import Platform
 import Rendering
 import SceneEngine
 import NowPlaying
@@ -134,6 +135,37 @@ import Testing
         controller.rim.rebuild(for: [resized])                                // çıkar
         #expect(controller.screens[b.id] == nil && !external.isActive)
         #expect(controller.screens.count == 1 && controller.rim.allPanels.count == 4)
+    }
+
+    /// M4-T7: pilde 30 fps; ekranlar uyurken hiç çizim yok; termal kısıtlamada ışık sabit.
+    @Test func powerBudgetAndScreenSleepControlDrawing() async throws {
+        let controller = OverlayController(eventBus: EventBus(), defaults: defaults([:]), reduceMotion: { false })
+        defer { controller.stop() }
+        controller.playbackChanged(.playing)
+        let lights = Array(controller.screens.values)
+        try #require(!lights.isEmpty)
+        #expect(lights.allSatisfy { $0.requestedFrameRate == 60 })
+
+        controller.apply(PowerBudget.battery)
+        #expect(lights.allSatisfy { $0.maxFramesPerSecond == 30 && $0.requestedFrameRate == 30 })
+
+        controller.setScreensAsleep(true)
+        #expect(lights.allSatisfy { !$0.isActive && !$0.isTicking })
+        let before = lights.map(\.frameCount)
+        controller.apply(ResolvedPalette(
+            lyric: OKLab(hex: "#FFFFFF")!, highlight: OKLab(hex: "#00FF00")!, secondary: OKLab(hex: "#888888")!,
+            rimPrimary: OKLab(hex: "#00FF00")!, rimSecondary: OKLab(hex: "#FF00FF")!))
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(lights.map(\.frameCount) == before, "ekran uyurken çizim yapıldı")
+        controller.setScreensAsleep(false)
+        #expect(lights.allSatisfy { $0.isActive && $0.isTicking })
+
+        controller.apply(PowerBudget.thermal)
+        #expect(controller.motion.mode == .idle && controller.motion.limitGlow)
+        #expect(lights.allSatisfy { !$0.isTicking })
+        controller.apply(PowerBudget.ac)
+        #expect(controller.motion.mode == .musicSync && !controller.motion.limitGlow)
+        #expect(lights.allSatisfy { $0.isTicking && $0.requestedFrameRate == 60 })
     }
 
     @Test func missingMetalDegradesWithoutCrashing() async {

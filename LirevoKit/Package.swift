@@ -46,6 +46,7 @@ let package = Package(
         .testTarget(name: "PresentationTests", dependencies: ["Presentation", "Core"]),
         .testTarget(name: "RenderingTests", dependencies: ["Rendering", "SceneEngine"]),
         .testTarget(name: "SceneEngineTests", dependencies: ["SceneEngine", "Analysis"]),
+        .testTarget(name: "PlatformTests", dependencies: ["Platform", "Core"]),
         .testTarget(name: "PersistenceTests", dependencies: ["Persistence", "Core", .product(name: "GRDB", package: "GRDB.swift")]),
         .testTarget(name: "PackageStructureTests", dependencies: [
             "Core", "Persistence", "NowPlaying", "Lyrics", "Palette", "Analysis",

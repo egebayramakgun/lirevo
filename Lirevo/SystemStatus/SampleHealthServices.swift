@@ -29,7 +29,6 @@ enum SampleHealthServices {
         [
             SampleHealthService(id: .lyrics, health: .ok, eventBus: eventBus),
             SampleHealthService(id: .lockScreen, health: .disabled, eventBus: eventBus),
-            SampleHealthService(id: .power, health: .ok, eventBus: eventBus),
             // Uyarı şeridinin Debug'da ve arayüz testinde deterministik görünmesi için.
             SampleHealthService(id: .updates, health: .unavailable(reason: "sample: offline"), eventBus: eventBus),
         ]

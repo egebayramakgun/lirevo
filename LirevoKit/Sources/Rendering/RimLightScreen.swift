@@ -49,6 +49,11 @@ public final class RimLightScreen {
     public private(set) var isActive = false
     /// Çizilen kare sayısı (teşhis ve testler).
     public private(set) var frameCount = 0
+    /// Kare saatinin (FrameClock) en yüksek hızı; güç bütçesinden (M4-T7). Ekran daha hızlıysa sistem kareleri
+    /// bu hıza indirir (`preferredFrameRateRange`).
+    public var maxFramesPerSecond = 60 {
+        didSet { if oldValue != maxFramesPerSecond { link.map(applyFrameRate) } }
+    }
 
     private let renderer: RimLightRenderer
     private let scale: Double
@@ -108,6 +113,7 @@ public final class RimLightScreen {
         let wantsLink = isActive && (motion?.isContinuous ?? true)
         if wantsLink, link == nil, let first = pieces.first?.view {
             let link = first.displayLink(target: self, selector: #selector(tick(_:)))
+            applyFrameRate(to: link)
             link.add(to: .main, forMode: .common)
             self.link = link
         } else if !wantsLink, let link {
@@ -115,6 +121,14 @@ public final class RimLightScreen {
             self.link = nil
         }
     }
+
+    private func applyFrameRate(to link: CADisplayLink) {
+        let fps = Float(max(maxFramesPerSecond, 1))
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: min(fps, 24), maximum: fps, preferred: fps)
+    }
+
+    /// Ekran saatinin istenen en yüksek hızı (testler).
+    public var requestedFrameRate: Float? { link?.preferredFrameRateRange.maximum }
 
     @objc private func tick(_ link: CADisplayLink) { draw() }
 

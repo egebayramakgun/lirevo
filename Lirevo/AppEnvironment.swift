@@ -7,6 +7,7 @@ import Core
 import NowPlaying
 import Observation
 import Persistence
+import Platform
 
 /// Uygulama genelindeki servislerin sahibi (AppCoordinator'ın ilk hâli, docs/trd.md §3).
 ///
@@ -24,6 +25,8 @@ final class AppEnvironment {
     let audioAnalysis: AudioAnalysisService
     let analysisMonitor: AnalysisMonitor
     let overlay: OverlayController
+    let power: PowerGovernor
+    let screenSleep: ScreenSleepMonitor
     private var audioActivation: Task<Void, Never>?
 
     /// Kullanıcı sistem sesi analizine izin verdi mi ("İzin ver…" tıklandı). İzin istemi yalnız bundan sonra çıkar.
@@ -54,6 +57,8 @@ final class AppEnvironment {
         self.defaults = defaults
         analysisMonitor = AnalysisMonitor(eventBus: eventBus)
         overlay = OverlayController(eventBus: eventBus)
+        power = PowerGovernor(eventBus: eventBus)
+        screenSleep = ScreenSleepMonitor(eventBus: eventBus)
 
         let registry = healthRegistry
         let database = database
@@ -63,12 +68,14 @@ final class AppEnvironment {
         let palette = nowPlaying.palette
         let audio = audioAnalysis
         let rimHealth = overlay.health
+        let power = power
         Task {
             // Sıra docs/app_flow.md §11 tablosunu izler; veritabanı en sonda.
             for source in sources { await registry.register(source) }
             await registry.register(audio)
             await registry.register(palette)
             await registry.register(rimHealth)
+            await registry.register(power)
             for service in samples { await registry.register(service) }
             await registry.register(database)
             await database.startMaintenanceSchedule()
@@ -77,6 +84,9 @@ final class AppEnvironment {
         systemStatus.startObserving()
         nowPlayingModel.start()
         overlay.start()
+        screenSleep.start()
+        // Işık güç bütçesine abone olduktan sonra: ilk bütçe hemen yayınlanır.
+        Task { await power.start() }
         nowPlaying.start()
         // Ses analizi yalnız müzik çalarken (sunum hedefleri M4'te bu koşula eklenecek, docs/trd.md §4.4).
         let changes = eventBus.subscribe(to: PlaybackChanged.self)
@@ -117,6 +127,7 @@ final class AppEnvironment {
 
     /// Sistem Durumu satırının açıklama satırı (yalnız "Sistem sesi" için: ne yapıldığı ve tempo).
     func statusDetail(for entry: HealthEntry) -> Text? {
+        if entry.id == .power { return Self.powerDetail(power.currentBudget) }
         guard entry.id == .systemAudio, entry.state.isOperational else { return nil }
         switch analysisMonitor.mode {
         case .idle:
@@ -128,6 +139,16 @@ final class AppEnvironment {
                 return Text("Analyzing · \(Int(bpm.rounded())) BPM")
             }
             return Text("Analyzing")
+        }
+    }
+
+    /// "Güç" satırı açıklaması: kaynak ve ışığın kare hızı (docs/app_flow.md §11).
+    static func powerDetail(_ budget: PowerBudget) -> Text {
+        switch budget.reason {
+        case .ac: Text("Plugged in · \(budget.maxFramesPerSecond) fps")
+        case .battery: Text("On battery · \(budget.maxFramesPerSecond) fps")
+        case .lowPower: Text("Low Power Mode · \(budget.maxFramesPerSecond) fps")
+        case .thermal: Text("Mac is hot · light paused")
         }
     }
 

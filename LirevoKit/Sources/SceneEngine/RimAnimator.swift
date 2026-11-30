@@ -84,6 +84,8 @@ public struct RimAnimator: Sendable {
     /// Yanıp sönme sınırlayıcı (M4-T5). Varsayılan açık; kullanıcı ayarlardan kapatabilir (`rim.flashLimit`).
     public private(set) var limiter = FlashLimiter()
     public var flashLimit = true
+    /// Düşük güç bütçesinde nabız parıltıyı genişletmez (M4-T7); parlaklık değişimi korunur.
+    public var limitGlow = false
 
     /// Işık renklerinden biri doygun kırmızıysa sınırlayıcı daha sıkı eşik kullanır.
     public var saturatedRed: Bool {
@@ -145,6 +147,10 @@ public struct RimAnimator: Sendable {
                 intensityScale: energy * (1 + Self.pulseIntensity * pulse),
                 glowScale: 1 + (RimDynamics.maxGlowScale - 1) * pulse,
                 flowTime: flowTime, isContinuous: true)
+        }
+        if limitGlow, last.glowScale != 1 {
+            last.intensityScale *= last.glowScale
+            last.glowScale = 1
         }
         if last.isContinuous, flashLimit {
             let brightness = last.intensityScale * last.glowScale
@@ -211,6 +217,11 @@ public final class RimMotion {
     public var flashLimit: Bool {
         get { animator.flashLimit }
         set { animator.flashLimit = newValue }
+    }
+
+    public var limitGlow: Bool {
+        get { animator.limitGlow }
+        set { animator.limitGlow = newValue }
     }
 
     public var isContinuous: Bool { animator.mode != .idle }

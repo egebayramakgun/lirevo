@@ -209,6 +209,22 @@
         }
       }
     },
+    "Low Power Mode · %lld fps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Low Power Mode · %lld fps"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Düşük Güç Modu · %lld fps"
+          }
+        }
+      }
+    },
     "Lyrics" : {
       "localizations" : {
         "en" : {
@@ -237,6 +253,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Söz kaynağı"
+          }
+        }
+      }
+    },
+    "Mac is hot · light paused" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac is hot · light paused"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac ısındı · ışık durduruldu"
           }
         }
       }
@@ -305,18 +337,18 @@
         }
       }
     },
-    "Open Settings" : {
+    "On battery · %lld fps" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open Settings"
+            "value" : "On battery · %lld fps"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ayarları Aç"
+            "value" : "Pilde · %lld fps"
           }
         }
       }
@@ -333,6 +365,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spotify veya Müzik'te bir şarkı aç."
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Settings"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayarları Aç"
           }
         }
       }
@@ -365,6 +413,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çal"
+          }
+        }
+      }
+    },
+    "Plugged in · %lld fps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plugged in · %lld fps"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fişe takılı · %lld fps"
           }
         }
       }
@@ -561,22 +625,6 @@
         }
       }
     },
-    "System Status" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "System Status"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sistem Durumu"
-          }
-        }
-      }
-    },
     "System audio" : {
       "localizations" : {
         "en" : {
@@ -589,6 +637,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sistem sesi"
+          }
+        }
+      }
+    },
+    "System Status" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System Status"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Durumu"
           }
         }
       }
