@@ -1,0 +1,160 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import AppKit
+import Core
+import Lyrics
+import NowPlaying
+import os
+import Palette
+import Platform
+import Presentation
+import Rendering
+import SwiftUI
+
+/// Masaüstü söz katmanı (M5-T9): ana ekranda, ortada, tıklanamaz pencere; Visual stil.
+///
+/// - Görünür: müzik çalıyor ve parçanın sözleri hazır. Duraklatınca zaman donar, 30 sn sonra gizlenir (ışıkla
+///   aynı kural; tam `VisibilityPolicy` sonra).
+/// - Parça değişince eski sözler hemen kalkar; yeni parçanın `LyricsReady`'si gelince görünür.
+/// - Renkler paletten, kare hızı güç bütçesinden; ekranlar uyurken kare üretilmez.
+/// - Konum ve stil ayarları (M7) gelene kadar: ortada, Visual, 44 pt.
+@MainActor
+final class LyricsOverlayController {
+    let model = LyricsPresentationModel()
+    let windows: OverlayWindowManager
+    private(set) var currentTrackID: String?
+    private(set) var isPlaying = false
+    private var screensAsleep = false
+    private let eventBus: EventBus
+    private let idleDelay: Duration
+    private let reduceMotion: @MainActor () -> Bool
+    private var tasks: [Task<Void, Never>] = []
+    private var hideTask: Task<Void, Never>?
+    private var reduceMotionObserver: NSObjectProtocol?
+    private let logger = Log.logger(.presentation)
+
+    init(eventBus: EventBus, position: @escaping @MainActor () -> TimeInterval, idleDelay: Duration = .seconds(30),
+         reduceMotion: @escaping @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }) {
+        self.eventBus = eventBus
+        self.idleDelay = idleDelay
+        self.reduceMotion = reduceMotion
+        model.position = position
+        model.appearance.reduceMotion = reduceMotion()
+        var makeScreen: (@MainActor (ScreenDescriptor) -> [OverlayWindowManager.Piece])?
+        windows = OverlayWindowManager(layer: .content) { screen in makeScreen?(screen) ?? [] }
+        makeScreen = { [weak self] screen in self?.makePieces(for: screen) ?? [] }
+    }
+
+    /// Yalnız ana ekran (menü çubuğunun olduğu, genel koordinatlarda başlangıcı 0,0). Ortada, ekranın %70'i genişlikte.
+    private func makePieces(for screen: ScreenDescriptor) -> [OverlayWindowManager.Piece] {
+        guard screen.frame.origin == .zero else { return [] }
+        let size = screen.frame.size
+        model.appearance.maxWidth = size.width * 0.7
+        let font = model.appearance.fontSize
+        let width = min(size.width, size.width * 0.7 + font * 4)
+        let height = min(size.height, model.appearance.contentHeight + font * 2)
+        let frame = CGRect(x: (size.width - width) / 2, y: (size.height - height) / 2, width: width, height: height)
+        let view = NSHostingView(rootView: LyricsOverlayView(model: model))
+        view.sizingOptions = []
+        view.setAccessibilityIdentifier("lyrics.overlay")
+        return [OverlayWindowManager.Piece(frame: frame, view: view)]
+    }
+
+    func start() {
+        guard tasks.isEmpty else { return }
+        let tracks = eventBus.subscribe(to: TrackChanged.self)
+        let playback = eventBus.subscribe(to: PlaybackChanged.self)
+        let ready = eventBus.subscribe(to: LyricsReady.self)
+        let unavailable = eventBus.subscribe(to: LyricsUnavailable.self)
+        let palettes = eventBus.subscribe(to: PaletteReady.self)
+        let budgets = eventBus.subscribe(to: PowerBudget.self)
+        let sleeps = eventBus.subscribe(to: ScreenSleepChanged.self)
+        tasks = [
+            Task { [weak self] in for await e in tracks { self?.trackChanged(e.track.id) } },
+            Task { [weak self] in for await e in playback { self?.playbackChanged(e.sample.state, trackID: e.track?.id) } },
+            Task { [weak self] in for await e in ready { self?.lyricsReady(e.document) } },
+            Task { [weak self] in for await e in unavailable { self?.lyricsUnavailable(e.trackID) } },
+            Task { [weak self] in for await e in palettes { self?.apply(e.palette) } },
+            Task { [weak self] in for await e in budgets { self?.model.maxFramesPerSecond = e.maxFramesPerSecond } },
+            Task { [weak self] in for await e in sleeps { self?.setScreensAsleep(e.isAsleep) } },
+        ]
+        reduceMotionObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.model.appearance.reduceMotion = self.reduceMotion()
+            }
+        }
+    }
+
+    func stop() {
+        tasks.forEach { $0.cancel() }
+        tasks = []
+        hideTask?.cancel()
+        if let reduceMotionObserver { NSWorkspace.shared.notificationCenter.removeObserver(reduceMotionObserver) }
+        reduceMotionObserver = nil
+        windows.tearDown()
+    }
+
+    func trackChanged(_ trackID: String) {
+        guard trackID != currentTrackID else { return }
+        currentTrackID = trackID
+        withAnimation(.easeOut(duration: 0.3)) { model.timeline = nil }
+        updateVisibility()
+    }
+
+    func lyricsReady(_ document: LyricsDocument) {
+        guard document.trackID == currentTrackID else { return }
+        logger.info("Sözler gösteriliyor: \(document.lines.count, privacy: .public) satır, \(document.quality.rawValue, privacy: .public)")
+        withAnimation(.easeIn(duration: 0.3)) { model.timeline = LyricsTimeline(document: document) }
+        updateVisibility()
+    }
+
+    func lyricsUnavailable(_ trackID: String) {
+        guard trackID == currentTrackID else { return }
+        model.timeline = nil
+        updateVisibility()
+    }
+
+    func playbackChanged(_ state: PlaybackState, trackID: String?) {
+        if let trackID, trackID != currentTrackID { trackChanged(trackID) }
+        isPlaying = state == .playing
+        updateVisibility()
+    }
+
+    func apply(_ palette: ResolvedPalette) {
+        func rgb(_ c: OKLab) -> SIMD3<Double> {
+            let s = c.clampedToSRGB().sRGB
+            return SIMD3(min(max(s.x, 0), 1), min(max(s.y, 0), 1), min(max(s.z, 0), 1))
+        }
+        model.colors = LyricsColors(lyric: rgb(palette.lyric), highlight: rgb(palette.highlight), secondary: rgb(palette.secondary))
+    }
+
+    func setScreensAsleep(_ asleep: Bool) {
+        screensAsleep = asleep
+        model.isPlaying = isPlaying && !asleep
+    }
+
+    /// Çalarken ve söz varken görünür; duraklatınca `idleDelay` sonra gizlenir.
+    private func updateVisibility() {
+        model.isPlaying = isPlaying && !screensAsleep
+        if isPlaying, model.hasContent {
+            hideTask?.cancel()
+            hideTask = nil
+            windows.setVisible(true)
+        } else if !model.hasContent {
+            hideTask?.cancel()
+            hideTask = nil
+            windows.setVisible(false)
+        } else if windows.isVisible, hideTask == nil {
+            let delay = idleDelay
+            hideTask = Task { [weak self] in
+                try? await Task.sleep(for: delay)
+                guard !Task.isCancelled else { return }
+                self?.windows.setVisible(false)
+                self?.hideTask = nil
+            }
+        }
+    }
+}

@@ -35,7 +35,7 @@ let package = Package(
         .target(name: "Lyrics", dependencies: ["Core", "Persistence"]),
         .target(name: "Language", dependencies: ["Core", "Persistence"]),
         .target(name: "SceneEngine", dependencies: ["Core", "NowPlaying", "Lyrics", "Palette", "Analysis"]),
-        .target(name: "Rendering", dependencies: ["Core", "SceneEngine", "Language"]),
+        .target(name: "Rendering", dependencies: ["Core", "SceneEngine", "Language", "Lyrics"]),
         .target(name: "Presentation", dependencies: ["Core", "SceneEngine", "Rendering", "Platform"]),
 
         .testTarget(name: "CoreTests", dependencies: ["Core"]),
@@ -44,7 +44,7 @@ let package = Package(
         .testTarget(name: "PaletteTests", dependencies: ["Palette", "Core", "Persistence"]),
         .testTarget(name: "AnalysisTests", dependencies: ["Analysis", "Core"]),
         .testTarget(name: "PresentationTests", dependencies: ["Presentation", "Core"]),
-        .testTarget(name: "RenderingTests", dependencies: ["Rendering", "SceneEngine"]),
+        .testTarget(name: "RenderingTests", dependencies: ["Rendering", "SceneEngine", "Lyrics"], exclude: ["Snapshots"]),
         .testTarget(name: "SceneEngineTests", dependencies: ["SceneEngine", "Analysis"]),
         .testTarget(name: "PlatformTests", dependencies: ["Platform", "Core"]),
         .testTarget(name: "LyricsTests", dependencies: ["Lyrics", "Core", "Persistence"], resources: [.copy("Fixtures")]),

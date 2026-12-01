@@ -4,6 +4,7 @@ import Analysis
 import AppKit
 import SwiftUI
 import Core
+import Lyrics
 import NowPlaying
 import Observation
 import Persistence
@@ -25,6 +26,7 @@ final class AppEnvironment {
     let audioAnalysis: AudioAnalysisService
     let analysisMonitor: AnalysisMonitor
     let overlay: OverlayController
+    let lyricsOverlay: LyricsOverlayController
     let power: PowerGovernor
     let screenSleep: ScreenSleepMonitor
     private var audioActivation: Task<Void, Never>?
@@ -57,6 +59,8 @@ final class AppEnvironment {
         self.defaults = defaults
         analysisMonitor = AnalysisMonitor(eventBus: eventBus)
         overlay = OverlayController(eventBus: eventBus)
+        let clock = nowPlaying.clock
+        lyricsOverlay = LyricsOverlayController(eventBus: eventBus, position: { clock.reading().lyricsPosition })
         power = PowerGovernor(eventBus: eventBus)
         screenSleep = ScreenSleepMonitor(eventBus: eventBus)
 
@@ -66,6 +70,7 @@ final class AppEnvironment {
         let status = systemStatus
         let sources = nowPlaying.sources
         let palette = nowPlaying.palette
+        let lyrics = nowPlaying.lyrics
         let audio = audioAnalysis
         let rimHealth = overlay.health
         let power = power
@@ -73,6 +78,7 @@ final class AppEnvironment {
             // Sıra docs/app_flow.md §11 tablosunu izler; veritabanı en sonda.
             for source in sources { await registry.register(source) }
             await registry.register(audio)
+            await registry.register(lyrics)
             await registry.register(palette)
             await registry.register(rimHealth)
             await registry.register(power)
@@ -84,6 +90,7 @@ final class AppEnvironment {
         systemStatus.startObserving()
         nowPlayingModel.start()
         overlay.start()
+        lyricsOverlay.start()
         screenSleep.start()
         // Işık güç bütçesine abone olduktan sonra: ilk bütçe hemen yayınlanır.
         Task { await power.start() }
@@ -128,6 +135,7 @@ final class AppEnvironment {
     /// Sistem Durumu satırının açıklama satırı (yalnız "Sistem sesi" için: ne yapıldığı ve tempo).
     func statusDetail(for entry: HealthEntry) -> Text? {
         if entry.id == .power { return Self.powerDetail(power.currentBudget) }
+        if entry.id == .lyrics { return Self.lyricsDetail(nowPlaying.lyrics.status) }
         guard entry.id == .systemAudio, entry.state.isOperational else { return nil }
         switch analysisMonitor.mode {
         case .idle:
@@ -139,6 +147,21 @@ final class AppEnvironment {
                 return Text("Analyzing · \(Int(bpm.rounded())) BPM")
             }
             return Text("Analyzing")
+        }
+    }
+
+    /// "Söz kaynağı" satırı açıklaması: bu şarkı için kaynak ve zamanlama kalitesi (docs/app_flow.md §11).
+    static func lyricsDetail(_ status: LyricsStatus) -> Text? {
+        switch status.kind {
+        case .idle: return nil
+        case .searching: return Text("Searching…")
+        case .instrumental: return Text("This song: instrumental")
+        case let .found(provider, quality):
+            let source: Text = provider == .local ? Text("local file") : Text(verbatim: "LRCLIB")
+            return quality == .exact ? Text("This song: \(source) · word-timed") : Text("This song: \(source) · estimated timing")
+        case .unavailable(.notFound): return Text("No lyrics found for this song")
+        case .unavailable(.unsyncedOnly): return Text("Only unsynced lyrics for this song")
+        case .unavailable(.unreachable): return Text("Lyrics service unreachable")
         }
     }
 

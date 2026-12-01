@@ -328,6 +328,22 @@ struct SceneFrame: Sendable {
 
 **LyricsRenderer (SwiftUI + Metal shader)**
 - Ortak görünüm modeli: `LyricsFrame`. Her stil ayrı `View`.
+- **Visual** (M5-T9, `Rendering/Lyrics/VisualLyricsView.swift`):
+  - Ortalı iki satır: odaktaki satır (geçmiş kelimeler `lyric`, aktif `highlight`, gelecek `secondary`) ve altında sonraki satır (`secondary`, 0,72×).
+  - Kelime dolgusu soldan sağa ilerlemeyle; `exact` keskin, `estimated` yumuşak kenarlı (genişliğin %35'i).
+  - Uzun satırlar açgözlü satır sayısı korunarak en dar genişliğe dengelenir (`BalancedFlowLayout`).
+  - Satır geçişi yay animasyonu (0,45/0,85); Hareketi Azalt'ta yalnız opaklık (240 ms).
+  - Scrim: pencereyi dolduran eliptik gradyan, merkezde %35 siyah (bulanıklık yok).
+  - Enstrümantal: üç nokta, 1,2 sn döngü.
+  - Sürücü `LyricsOverlayView`: `TimelineView(.animation(minimumInterval: 1/fps, paused: !çalıyor))` her karede `PlaybackClock.reading().lyricsPosition` → `LyricsTimeline.frame`.
+- **Masaüstü söz katmanı** (`LyricsOverlayController`):
+  - `.content` katmanı, yalnız ana ekranda, ortada, ekranın %70'i genişlikte; tıklanamaz, paylaşım dışı.
+  - Çalarken ve o parçanın `LyricsReady`'si gelmişken görünür. Parça değişince temizlenir; duraklatınca zaman donar, 30 sn sonra gizlenir.
+  - Kare hızı güç bütçesinden; ekran uyurken durur. Konum/stil ayarları M7'de.
+- **`LyricsService`** (`Lyrics/LyricsService.swift`):
+  - `TrackChanged` → zincir → `LyricsDocumentBuilder` → `LyricsReady` / `LyricsUnavailable(notFound | unsyncedOnly | unreachable)`. Yeni parça önceki aramayı iptal eder.
+  - Sistem Durumu "Söz kaynağı": sağlık (ulaşılamıyorsa `degraded`) + açıklama (kaynak ve kalite).
+  - LRCLIB `lrclibProvider` bayrağı açıksa zincire girer.
 - `LyricsTimeline` (M5-T8, `Lyrics/LyricsTimeline.swift`): zamandan `LyricsFrame`.
   - Alanlar: aktif satır (başlangıç ≤ t < bitiş), son başlamış kelime ve ilerlemesi (kelimeler arası boşlukta 1'de kalır), satır ilerlemesi, önceki/sonraki satır, sonraki satıra kalan süre.
   - Satır başlangıçlarında ve satır içi kelime başlangıçlarında ikili arama, ayırma yok. Ölçüm: 400 satır × 12 kelimede debug 0,48 µs, release 0,05 µs/sorgu (ölçüt ≤ 20 µs).

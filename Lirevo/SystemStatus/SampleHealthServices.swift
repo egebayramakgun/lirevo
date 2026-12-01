@@ -27,7 +27,6 @@ enum SampleHealthServices {
     /// Spotify ve Müzik gerçek kaynaklarla gelir (M2).
     static func make(eventBus: EventBus?) -> [SampleHealthService] {
         [
-            SampleHealthService(id: .lyrics, health: .ok, eventBus: eventBus),
             SampleHealthService(id: .lockScreen, health: .disabled, eventBus: eventBus),
             // Uyarı şeridinin Debug'da ve arayüz testinde deterministik görünmesi için.
             SampleHealthService(id: .updates, health: .unavailable(reason: "sample: offline"), eventBus: eventBus),

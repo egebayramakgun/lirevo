@@ -193,6 +193,22 @@
         }
       }
     },
+    "local file" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "local file"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "yerel dosya"
+          }
+        }
+      }
+    },
     "Lock screen layer" : {
       "localizations" : {
         "en" : {
@@ -237,6 +253,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sözler"
+          }
+        }
+      }
+    },
+    "Lyrics service unreachable" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics service unreachable"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söz servisine ulaşılamıyor"
           }
         }
       }
@@ -321,6 +353,22 @@
         }
       }
     },
+    "No lyrics found for this song" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No lyrics found for this song"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu şarkı için söz bulunamadı"
+          }
+        }
+      }
+    },
     "Off" : {
       "localizations" : {
         "en" : {
@@ -349,6 +397,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pilde · %lld fps"
+          }
+        }
+      }
+    },
+    "Only unsynced lyrics for this song" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only unsynced lyrics for this song"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu şarkı için yalnız senkronsuz söz var"
           }
         }
       }
@@ -529,6 +593,22 @@
         }
       }
     },
+    "Searching…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Searching…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aranıyor…"
+          }
+        }
+      }
+    },
     "Secondary text" : {
       "localizations" : {
         "en" : {
@@ -669,6 +749,54 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Komut oynatıcıya ulaşmadı."
+          }
+        }
+      }
+    },
+    "This song: %@ · estimated timing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This song: %@ · estimated timing"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu şarkı: %@ · tahmini zamanlama"
+          }
+        }
+      }
+    },
+    "This song: %@ · word-timed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This song: %@ · word-timed"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu şarkı: %@ · kelime zamanlı"
+          }
+        }
+      }
+    },
+    "This song: instrumental" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This song: instrumental"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu şarkı: enstrümantal"
           }
         }
       }

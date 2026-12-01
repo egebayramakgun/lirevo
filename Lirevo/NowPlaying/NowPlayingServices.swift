@@ -2,6 +2,7 @@
 
 import AppKit
 import Core
+import Lyrics
 import NowPlaying
 import Palette
 import Persistence
@@ -15,6 +16,7 @@ final class NowPlayingServices {
     let arbiter: SourceArbiter
     let sources: [any NowPlayingSource]
     let palette: PaletteService
+    let lyrics: LyricsService
 
     private let eventBus: EventBus
     private var activityTask: Task<Void, Never>?
@@ -22,7 +24,8 @@ final class NowPlayingServices {
     private var activity: (any NSObjectProtocol)?
 
     /// - Parameter sources: Testler için sahte kaynaklar; `nil` ise gerçek Spotify ve Müzik kaynakları.
-    init(appInfo: AppInfo, eventBus: EventBus, database: AppDatabase, sources: [any NowPlayingSource]? = nil) {
+    init(appInfo: AppInfo, eventBus: EventBus, database: AppDatabase, sources: [any NowPlayingSource]? = nil,
+         lyricsProviders: [any LyricsProvider]? = nil, flags: FeatureFlags = .default) {
         self.eventBus = eventBus
         clock = PlaybackClock(eventBus: eventBus)
         self.sources = sources ?? [
@@ -33,6 +36,11 @@ final class NowPlayingServices {
             sources: self.sources, clock: clock, eventBus: eventBus,
             offsetStore: DatabaseTrackOffsetStore(database: database))
         palette = PaletteService(database: database, eventBus: eventBus, userAgent: appInfo.userAgent)
+        // Söz zinciri (docs/trd.md §4.2): yerel dosya → önbellek → LRCLIB (bayrak açıksa).
+        var providers: [any LyricsProvider] = [LocalFileProvider(folders: { LocalLyricsFolders.existing(in: .standard) })]
+        if flags.isEnabled(.lrclibProvider) { providers.append(LRCLIBProvider(userAgent: appInfo.userAgent, eventBus: eventBus)) }
+        lyrics = LyricsService(chain: LyricsChain(providers: lyricsProviders ?? providers, cache: CacheProvider(database: database)),
+                               eventBus: eventBus)
     }
 
     func start() {
@@ -45,8 +53,11 @@ final class NowPlayingServices {
         let tracks = eventBus.subscribe(to: TrackChanged.self)
         let artworks = eventBus.subscribe(to: ArtworkChanged.self)
         let palette = palette
+        let lyrics = lyrics
+        let lyricTracks = eventBus.subscribe(to: TrackChanged.self)
         paletteTasks = [
             Task { for await event in tracks { await palette.update(trackID: event.track.id, artwork: event.track.artwork.map(Self.input)) } },
+            Task { for await event in lyricTracks { await lyrics.update(Self.query(event.track)) } },
             Task { for await event in artworks { await palette.update(trackID: event.track.id, artwork: event.track.artwork.map(Self.input)) } },
         ]
         let changes = eventBus.subscribe(to: PlaybackChanged.self)
@@ -73,6 +84,10 @@ final class NowPlayingServices {
             ProcessInfo.processInfo.endActivity(token)
             activity = nil
         }
+    }
+
+    nonisolated static func query(_ track: Track) -> TrackQuery {
+        TrackQuery(title: track.title, artist: track.artist, album: track.album, duration: track.duration, source: track.source.rawValue)
     }
 
     nonisolated static func input(_ artwork: ArtworkRef) -> ArtworkInput {

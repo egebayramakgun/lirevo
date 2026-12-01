@@ -76,7 +76,7 @@ import Testing
         await model.refresh()
 
         // Spotify ve Müzik gerçek kaynaklarla gelir; örnekler yalnız henüz yazılmamış alt sistemler.
-        #expect(model.entries.map(\.id) == [.lyrics, .lockScreen, .updates])   // Güç gerçek servisle gelir (M4-T7)
+        #expect(model.entries.map(\.id) == [.lockScreen, .updates])   // Güç (M4-T7) ve söz (M5-T9) gerçek servislerle gelir
         #expect(model.needsAttention)  // örnek Güncellemeler servisi `unavailable`
     }
 
@@ -112,7 +112,7 @@ import Testing
         #expect(!environment.usesSampleServices)
         #expect(environment.database.isPersistent)
         let registered = await eventually {
-            environment.systemStatus.entries.map(\.id) == [.spotify, .music, .systemAudio, .palette, .rimLight, .power, .persistence]
+            environment.systemStatus.entries.map(\.id) == [.spotify, .music, .systemAudio, .lyrics, .palette, .rimLight, .power, .persistence]
         }
         #expect(registered)
         #expect(FileManager.default.fileExists(atPath: storage.databaseURL.path(percentEncoded: false)))

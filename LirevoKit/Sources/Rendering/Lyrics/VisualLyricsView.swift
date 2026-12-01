@@ -1,0 +1,297 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import Lyrics
+import SwiftUI
+
+/// Sözlerin üç renk rolü (docs/ui_ux_brief.md §9): `lyric` geçmiş kelimeler, `highlight` aktif kelime, `secondary`
+/// gelecek kelimeler ve sonraki satır. sRGB 0…1.
+public struct LyricsColors: Sendable, Equatable {
+    public var lyric: SIMD3<Double>
+    public var highlight: SIMD3<Double>
+    public var secondary: SIMD3<Double>
+
+    public init(lyric: SIMD3<Double>, highlight: SIMD3<Double>, secondary: SIMD3<Double>) {
+        self.lyric = lyric
+        self.highlight = highlight
+        self.secondary = secondary
+    }
+
+    /// Palet gelmeden önce: beyaz, sıcak pembe, gri.
+    public static let fallback = LyricsColors(lyric: SIMD3(0.96, 0.96, 0.97), highlight: SIMD3(1, 0.42, 0.6),
+                                              secondary: SIMD3(0.56, 0.56, 0.58))
+
+    static func color(_ c: SIMD3<Double>) -> Color { Color(.sRGB, red: c.x, green: c.y, blue: c.z, opacity: 1) }
+}
+
+/// Söz görünümünün ayarları (docs/backend_schema.md §4 `lyrics`, docs/ui_ux_brief.md §7.2).
+public struct LyricsAppearance: Sendable, Equatable {
+    /// Ana satırın punto değeri (masaüstü L = 44 pt).
+    public var fontSize: CGFloat
+    /// Satır en çok bu genişlikte (ekranın %70'i).
+    public var maxWidth: CGFloat
+    /// Metnin arkasındaki koyu yumuşak gölge (masaüstü %35).
+    public var scrimOpacity: Double
+    public var reduceMotion: Bool
+
+    public init(fontSize: CGFloat = 44, maxWidth: CGFloat = 1000, scrimOpacity: Double = 0.35, reduceMotion: Bool = false) {
+        self.fontSize = fontSize
+        self.maxWidth = maxWidth
+        self.scrimOpacity = scrimOpacity
+        self.reduceMotion = reduceMotion
+    }
+
+    /// Sonraki satırın ana satıra oranı.
+    static let nextLineScale: CGFloat = 0.72
+    /// Satır aralığı 1,15.
+    static let lineSpacing: CGFloat = 0.15
+
+    /// Pencerenin bu ayarlarla ihtiyaç duyduğu yükseklik (iki satırlık ana satır + sonraki satır + boşluk).
+    public var contentHeight: CGFloat { fontSize * (2 * 1.15 + Self.nextLineScale * 1.15 + 1.2) }
+}
+
+/// Visual stil (M5-T9, docs/ui_ux_brief.md §7.2): ortalı düz satırlar. Odaktaki satırda geçmiş kelimeler söz,
+/// aktif kelime vurgu, gelecek kelimeler ikincil renkte; altında sonraki satır ikincil renkte ve küçük.
+///
+/// Kelime dolgusu soldan sağa ilerlemeyle: `exact` keskin kenar, `estimated` yumuşak kenar (karaoke dolgusu). Satır
+/// geçişi yay animasyonu (Hareketi Azalt'ta yalnız opaklık). Görünüm saf: aynı `frame` aynı görüntüyü verir.
+/// Simgeler (aktif kelimenin yanında) M5-T13'te.
+public struct VisualLyricsView: View {
+    let lines: [LyricLine]
+    let frame: LyricsFrame
+    let isInstrumental: Bool
+    let colors: LyricsColors
+    let appearance: LyricsAppearance
+
+    public init(lines: [LyricLine], frame: LyricsFrame, isInstrumental: Bool = false, colors: LyricsColors = .fallback,
+                appearance: LyricsAppearance = LyricsAppearance()) {
+        self.lines = lines
+        self.frame = frame
+        self.isInstrumental = isInstrumental
+        self.colors = colors
+        self.appearance = appearance
+    }
+
+    private var focus: Int? { frame.focusLineIndex().flatMap { lines.indices.contains($0) ? $0 : nil } }
+
+    public var body: some View {
+        ZStack {
+            Scrim(opacity: appearance.scrimOpacity)
+            if isInstrumental {
+                InstrumentalDots(time: frame.time, color: LyricsColors.color(colors.secondary), size: appearance.fontSize)
+            } else if let focus {
+                VStack(spacing: appearance.fontSize * 0.35) {
+                    FocusLine(line: lines[focus], frame: frame, isActive: frame.lineIndex == focus, colors: colors,
+                              appearance: appearance)
+                    if focus + 1 < lines.count {
+                        Text(lines[focus + 1].text)
+                            .font(Self.font(appearance.fontSize * LyricsAppearance.nextLineScale))
+                            .foregroundStyle(LyricsColors.color(colors.secondary))
+                            .multilineTextAlignment(.center)
+                            .lineLimit(2)
+                            .frame(maxWidth: appearance.maxWidth)
+                    }
+                }
+                .id(focus)
+                .transition(appearance.reduceMotion ? .opacity : .asymmetric(
+                    insertion: .offset(y: appearance.fontSize * 0.8).combined(with: .opacity),
+                    removal: .offset(y: -appearance.fontSize * 0.8).combined(with: .opacity)))
+            }
+        }
+        .animation(appearance.reduceMotion ? .easeInOut(duration: 0.24) : .spring(response: 0.45, dampingFraction: 0.85),
+                   value: focus)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("lyrics.visual")
+    }
+
+    /// SF Pro Rounded, yarı kalın (varsayılan sahne, docs/backend_schema.md §4).
+    static func font(_ size: CGFloat) -> Font {
+        .system(size: size, weight: .semibold, design: .rounded)
+    }
+}
+
+/// Odaktaki satır: kelimeler ayrı, ortalanmış ve dengeli satırlara bölünmüş.
+struct FocusLine: View {
+    let line: LyricLine
+    let frame: LyricsFrame
+    /// Satır şu an söyleniyor mu (boşlukta odaktaki satır geçmiş ya da gelecek olabilir).
+    let isActive: Bool
+    let colors: LyricsColors
+    let appearance: LyricsAppearance
+
+    var body: some View {
+        if line.words.isEmpty {
+            Text(line.text)
+                .font(VisualLyricsView.font(appearance.fontSize))
+                .foregroundStyle(LyricsColors.color(isActive || frame.time >= line.end ? colors.lyric : colors.secondary))
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: appearance.maxWidth)
+        } else {
+            words
+        }
+    }
+
+    var words: some View {
+        BalancedFlowLayout(spacing: appearance.fontSize * 0.28, lineSpacing: appearance.fontSize * LyricsAppearance.lineSpacing) {
+            ForEach(Array(line.words.enumerated()), id: \.offset) { index, word in
+                WordView(text: word.text, state: state(index), soft: word.quality == .estimated, colors: colors,
+                         size: appearance.fontSize)
+            }
+        }
+        .frame(maxWidth: appearance.maxWidth)
+    }
+
+    func state(_ index: Int) -> WordView.State {
+        // Boşlukta odaktaki satır ya bitmiştir (tamamı söylenmiş) ya da başlamamıştır.
+        guard isActive else { return frame.time >= line.end ? .past : .future }
+        guard let active = frame.wordIndex else { return .future }
+        if index < active { return .past }
+        if index == active { return .active(frame.wordProgress) }
+        return .future
+    }
+}
+
+struct WordView: View {
+    enum State: Equatable {
+        case past
+        case active(Double)
+        case future
+    }
+
+    let text: String
+    let state: State
+    let soft: Bool
+    let colors: LyricsColors
+    let size: CGFloat
+
+    var body: some View {
+        let base = Text(text).font(VisualLyricsView.font(size))
+        switch state {
+        case .past:
+            base.foregroundStyle(LyricsColors.color(colors.lyric))
+        case .future:
+            base.foregroundStyle(LyricsColors.color(colors.secondary))
+        case let .active(progress):
+            base.foregroundStyle(LyricsColors.color(colors.secondary))
+                .overlay {
+                    base.foregroundStyle(LyricsColors.color(colors.highlight))
+                        .mask { FillMask(progress: progress, feather: soft ? 0.35 : 0.02) }
+                }
+        }
+    }
+}
+
+/// Soldan sağa dolgu maskesi; `feather` yumuşak kenarın kelime genişliğine oranı.
+struct FillMask: View {
+    let progress: Double
+    let feather: Double
+
+    var body: some View {
+        // Kenar, ilerleme 0'da tamamen solda, 1'de tamamen sağda olacak şekilde ölçeklenir.
+        let edge = progress * (1 + feather)
+        LinearGradient(stops: [
+            .init(color: .black, location: max(0, edge - feather)),
+            .init(color: .clear, location: min(1, max(edge, 0.0001))),
+        ], startPoint: .leading, endPoint: .trailing)
+    }
+}
+
+/// Metnin arkasında koyu, kenarları yumuşak zemin: pencereyi dolduran eliptik gradyan, kenarda tamamen saydam
+/// (ucuz: bulanıklık yok; ui_ux_brief §9 "scrim").
+struct Scrim: View {
+    let opacity: Double
+    var body: some View {
+        Rectangle()
+            .fill(EllipticalGradient(
+                stops: [.init(color: .black.opacity(opacity), location: 0),
+                        .init(color: .black.opacity(opacity * 0.6), location: 0.55),
+                        .init(color: .clear, location: 1)],
+                center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5))
+            .allowsHitTesting(false)
+    }
+}
+
+/// Enstrümantal: üç nokta, her biri 1,2 sn döngüde sırayla parlar.
+struct InstrumentalDots: View {
+    let time: TimeInterval
+    let color: Color
+    let size: CGFloat
+
+    var body: some View {
+        let phase = (time.truncatingRemainder(dividingBy: 1.2) + 1.2).truncatingRemainder(dividingBy: 1.2) / 1.2
+        HStack(spacing: size * 0.35) {
+            ForEach(0..<3, id: \.self) { i in
+                let distance = abs(phase * 3 - (Double(i) + 0.5))
+                Circle()
+                    .fill(color)
+                    .frame(width: size * 0.28, height: size * 0.28)
+                    .opacity(0.3 + 0.7 * max(0, 1 - distance))
+            }
+        }
+    }
+}
+
+/// Satırları ortalayan akış düzeni; satırlar dengeli bölünür (ui_ux_brief §7.2): açgözlü yerleşimin satır sayısı
+/// korunarak en dar genişlik aranır, böylece son satır tek kelimede kalmaz.
+struct BalancedFlowLayout: Layout {
+    var spacing: CGFloat
+    var lineSpacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let rows = Self.rows(sizes.map(\.width), maxWidth: proposal.width ?? .infinity, spacing: spacing)
+        let width = rows.map { row in rowWidth(row, sizes) }.max() ?? 0
+        let height = rows.map { row in row.map { sizes[$0].height }.max() ?? 0 }.reduce(0, +)
+            + lineSpacing * CGFloat(max(rows.count - 1, 0))
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        let rows = Self.rows(sizes.map(\.width), maxWidth: bounds.width, spacing: spacing)
+        var y = bounds.minY
+        for row in rows {
+            let height = row.map { sizes[$0].height }.max() ?? 0
+            var x = bounds.midX - rowWidth(row, sizes) / 2
+            for index in row {
+                subviews[index].place(at: CGPoint(x: x, y: y + (height - sizes[index].height) / 2), proposal: .unspecified)
+                x += sizes[index].width + spacing
+            }
+            y += height + lineSpacing
+        }
+    }
+
+    private func rowWidth(_ row: [Int], _ sizes: [CGSize]) -> CGFloat {
+        row.map { sizes[$0].width }.reduce(0, +) + spacing * CGFloat(max(row.count - 1, 0))
+    }
+
+    /// Satırlara bölme: önce `maxWidth` ile açgözlü, sonra aynı satır sayısını veren en dar genişlik (ikili arama).
+    static func rows(_ widths: [CGFloat], maxWidth: CGFloat, spacing: CGFloat) -> [[Int]] {
+        func greedy(_ limit: CGFloat) -> [[Int]] {
+            var rows: [[Int]] = []
+            var current: [Int] = []
+            var width: CGFloat = 0
+            for (i, w) in widths.enumerated() {
+                let next = current.isEmpty ? w : width + spacing + w
+                if !current.isEmpty, next > limit {
+                    rows.append(current)
+                    current = [i]
+                    width = w
+                } else {
+                    current.append(i)
+                    width = next
+                }
+            }
+            if !current.isEmpty { rows.append(current) }
+            return rows
+        }
+        let base = greedy(maxWidth)
+        guard base.count > 1 else { return base }
+        var low = widths.max() ?? 0, high = min(maxWidth, widths.reduce(0, +) + spacing * CGFloat(widths.count))
+        for _ in 0..<12 {
+            let mid = (low + high) / 2
+            if greedy(mid).count <= base.count { high = mid } else { low = mid }
+        }
+        return greedy(high)
+    }
+}
