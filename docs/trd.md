@@ -328,6 +328,11 @@ struct SceneFrame: Sendable {
 
 **LyricsRenderer (SwiftUI + Metal shader)**
 - Ortak görünüm modeli: `LyricsFrame`. Her stil ayrı `View`.
+- `LyricsTimeline` (M5-T8, `Lyrics/LyricsTimeline.swift`): zamandan `LyricsFrame`.
+  - Alanlar: aktif satır (başlangıç ≤ t < bitiş), son başlamış kelime ve ilerlemesi (kelimeler arası boşlukta 1'de kalır), satır ilerlemesi, önceki/sonraki satır, sonraki satıra kalan süre.
+  - Satır başlangıçlarında ve satır içi kelime başlangıçlarında ikili arama, ayırma yok. Ölçüm: 400 satır × 12 kelimede debug 0,48 µs, release 0,05 µs/sorgu (ölçüt ≤ 20 µs).
+  - Örtüşen satırlarda (düet) son başlayan bitmişse geriye 4 satıra kadar hâlâ süren aranır.
+  - Boşlukta görünümün ortaya alacağı satır: sonraki satıra ≤ 0,6 sn kaldıysa o, değilse önceki (`focusLineIndex`).
 - `Ship`: Kelimeler satır satır duvar olarak yığılır; `rotation3DEffect` + derinliğe göre opaklık; aktif kelime highlight rengiyle dolar (maske genişliği = kelime ilerlemesi).
 - `Fisheye`: Dikey yığın, `distortionEffect` ile dışbükey lens (`[[stitchable]]` shader, yarıçap ve güç parametreli); aktif kelime merkezde ve en büyük. S6: GPU maliyeti düşük (7,7 MP / 120 Hz'de ~1,1 ms/kare, en düşük GPU saatinde), lensin CPU maliyeti yok; CPU yükü her karede tüm satırların yeniden çizilmesinden gelir. Yalnız görünür satırlar çizilir, karaoke dolgusu metni yeniden yerleştirmeden shader parametresiyle yapılır.
 - `Fisheye Visual`: Fisheye + SymbolMapper simgeleri.

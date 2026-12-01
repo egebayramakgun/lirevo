@@ -148,7 +148,7 @@ Bu aşama sonunda uygulama tek başına anlamlıdır (Lumn-eşdeğeri). **İç d
 | M5-T5 | `LRCLIBProvider` (get → search → puanlama, User-Agent, zaman aşımı, degraded) | LirevoBench ile isabet oranı raporu (2026-12-01: 189/200, %94,5; `docs/manual_tests/M5.md`) |
 | M5-T6 | `WordTimingEstimator` (dil duyarlı hece) | TR/EN/ES hece testleri (`SyllableTests`, 84 kelime; zamanlama hatası raporu `LirevoBench timing`) |
 | ~~M5-T7~~ | ~~`OnsetAligner` (vokal bandı flux, monoton DP eşleme, satır satır önbelleğe yazma)~~ Ertelendi: M0-S4 başarısız, v1'de `estimated` + dolgu (`docs/spikes/S4.md`) | — |
-| M5-T8 | `LyricsTimeline`: zamana göre aktif satır/kelime/ilerleme (ikili arama) | ≤ 20 µs/sorgu |
+| M5-T8 | `LyricsTimeline`: zamana göre aktif satır/kelime/ilerleme (ikili arama) | ≤ 20 µs/sorgu (ölçülen: debug 0,48 µs, release 0,05 µs) |
 | M5-T9 | Stil: Visual (en basit, ilk) | Snapshot testleri |
 | M5-T10 | Stil: Fisheye (`Lens.metal` + `distortionEffect`) | 60 fps; Sahne Modu'nda süreç CPU'su < %15 (M1 Pro, 60 fps; S6 başlangıç değeri %42) |
 | M5-T11 | Stil: Ship (3D duvar, sürüklenme) | — |
