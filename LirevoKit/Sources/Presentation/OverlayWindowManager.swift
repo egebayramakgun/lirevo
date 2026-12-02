@@ -103,6 +103,13 @@ public final class OverlayWindowManager {
         logger.info("Katman pencereleri (\(String(describing: self.layer), privacy: .public)): \(self.panels.count, privacy: .public) ekran; +\(added, privacy: .public) ~\(replaced, privacy: .public) -\(removed, privacy: .public)")
     }
 
+    /// Ekranlar değişmese de tüm pencereleri içerik fabrikasından yeniden kurar (ör. söz stili değişti, pencere boyu
+    /// stile bağlı). Yeni pencereler önce öne alınır, eskiler sonra kapanır.
+    public func reloadContent() {
+        screens.removeAll()
+        rebuild()
+    }
+
     public func setVisible(_ visible: Bool) {
         guard visible != isVisible else { return }
         isVisible = visible

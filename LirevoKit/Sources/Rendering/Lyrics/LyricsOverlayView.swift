@@ -12,6 +12,7 @@ public final class LyricsPresentationModel {
     public var timeline: LyricsTimeline?
     public var colors: LyricsColors = .fallback
     public var appearance = LyricsAppearance()
+    public var style: LyricsStyle = .visual
     /// Çalmıyorken zaman durur, görünüm kare üretmez.
     public var isPlaying = false
     /// Güç bütçesinin kare hızı (M4-T7).
@@ -24,8 +25,8 @@ public final class LyricsPresentationModel {
     public var hasContent: Bool { timeline != nil }
 }
 
-/// `TimelineView` ile her ekran karesinde (güç bütçesi sınırında) çalma konumunu okuyup Visual stili çizer.
-/// Çalmıyorken zaman çizelgesi durur (son kare kalır).
+/// Seçili stili çizer. Visual: `TimelineView` her ekran karesinde (güç bütçesi sınırında) çalma konumunu okur.
+/// Fisheye: Metal görünümü kendi ekran saatiyle çizer. Çalmıyorken zaman durur (son kare kalır).
 public struct LyricsOverlayView: View {
     let model: LyricsPresentationModel
 
@@ -33,10 +34,19 @@ public struct LyricsOverlayView: View {
 
     public var body: some View {
         if let timeline = model.timeline {
-            TimelineView(.animation(minimumInterval: 1 / Double(max(model.maxFramesPerSecond, 1)), paused: !model.isPlaying)) { _ in
-                let frame = timeline.frame(at: model.position())
-                VisualLyricsView(lines: timeline.lines, frame: frame, isInstrumental: timeline.document.isInstrumental,
-                                 colors: model.colors, appearance: model.appearance)
+            Group {
+                switch model.style {
+                case .visual:
+                    TimelineView(.animation(minimumInterval: 1 / Double(max(model.maxFramesPerSecond, 1)), paused: !model.isPlaying)) { _ in
+                        VisualLyricsView(lines: timeline.lines, frame: timeline.frame(at: model.position()),
+                                         isInstrumental: timeline.document.isInstrumental, colors: model.colors,
+                                         appearance: model.appearance)
+                    }
+                case .fisheye:
+                    FisheyeLyricsView(timeline: timeline, colors: model.colors, appearance: model.appearance,
+                                      isPlaying: model.isPlaying, maxFramesPerSecond: model.maxFramesPerSecond,
+                                      position: model.position)
+                }
             }
             .transition(.opacity)
         } else {

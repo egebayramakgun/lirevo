@@ -10,7 +10,7 @@
 |---|---|---|
 | Dil | Swift 6 (strict concurrency) | `actor` tabanlı servisler |
 | UI | SwiftUI + AppKit | `MenuBarExtra(.window)`, ayar penceresi SwiftUI; overlay pencereleri AppKit `NSPanel` |
-| Render | Metal (`CAMetalLayer`) + SwiftUI shader efektleri (`distortionEffect`, `layerEffect`, macOS 14+) | Işık çerçevesi saf Metal; söz katmanı SwiftUI + Metal shader. **Shader yerleşimi (kullanıcı kararı, 2026-11-30, "karma")**: saf Metal shader'lar (ışık) `Rendering` paketinde Swift metni olarak durur ve çalışma zamanında bir kez derlenir (`MTLDevice.makeLibrary(source:)`); `swift test` ve CI'da Metal Toolchain gerekmez, GPU testleri paket testlerinde koşar. SwiftUI `[[stitchable]]` shader'ları (M5 Fisheye) `.metal` dosyası olarak uygulama hedefine girer (SwiftUI `ShaderLibrary` derlenmiş metallib ister); CI'ya Metal Toolchain indirme adımı o zaman eklenir |
+| Render | Metal (`CAMetalLayer`) + SwiftUI | Işık çerçevesi ve Fisheye söz stili saf Metal; diğer söz stilleri SwiftUI. **Shader yerleşimi (kullanıcı kararı, 2026-11-30, "karma")**: saf Metal shader'lar `Rendering` paketinde Swift metni olarak durur ve çalışma zamanında bir kez derlenir (`MTLDevice.makeLibrary(source:)`); `swift test` ve CI'da Metal Toolchain gerekmez, GPU testleri paket testlerinde koşar. SwiftUI `[[stitchable]]` shader'ı gerekirse `.metal` dosyası olarak uygulama hedefine girer ve CI'ya Metal Toolchain adımı eklenir; M5-T10'dan sonra böyle bir shader yok (Fisheye SwiftUI `distortionEffect` yolu CPU ölçütünü karşılamadı, Metal'e geçildi — kullanıcı kararı 2026-12-02, `docs/manual_tests/M5.md`) |
 | Ses | Core Audio process tap (`CATapDescription`, macOS 14.2+) | Ekran kaydı izni gerektirmez |
 | DSP | Accelerate / vDSP | FFT, spektral akı |
 | Dil işleme | NaturalLanguage (`NLEmbedding`, `NLTokenizer`), `CFStringTokenizer` | Sembol eşleme, hece, romanizasyon |
@@ -350,7 +350,13 @@ struct SceneFrame: Sendable {
   - Örtüşen satırlarda (düet) son başlayan bitmişse geriye 4 satıra kadar hâlâ süren aranır.
   - Boşlukta görünümün ortaya alacağı satır: sonraki satıra ≤ 0,6 sn kaldıysa o, değilse önceki (`focusLineIndex`).
 - `Ship`: Kelimeler satır satır duvar olarak yığılır; `rotation3DEffect` + derinliğe göre opaklık; aktif kelime highlight rengiyle dolar (maske genişliği = kelime ilerlemesi).
-- `Fisheye`: Dikey yığın, `distortionEffect` ile dışbükey lens (`[[stitchable]]` shader, yarıçap ve güç parametreli); aktif kelime merkezde ve en büyük. S6: GPU maliyeti düşük (7,7 MP / 120 Hz'de ~1,1 ms/kare, en düşük GPU saatinde), lensin CPU maliyeti yok; CPU yükü her karede tüm satırların yeniden çizilmesinden gelir. Yalnız görünür satırlar çizilir, karaoke dolgusu metni yeniden yerleştirmeden shader parametresiyle yapılır.
+- `Fisheye` (M5-T10, `Rendering/Lyrics/FisheyeRenderer.swift`, `FisheyeShader.swift`, `LyricLineRaster.swift`): saf Metal, kendi `CAMetalLayer`'ı ve ekran saati (`NSView.displayLink`, güç bütçesinin hızında; çalmıyorken durur).
+  - Satırlar bir kez CoreText ile alfa dokusuna çizilir (Visual ile aynı dengeli bölme, kelime konumları kaydedilir), mipmap'li; görünür ~7 satır önbellekte. Lens merkezde ~1,54× büyüttüğü için dokular ekran ölçeğinin 1,5 katında.
+  - Kare başına satır başına bir dörtgen: parça shader'ı çıktı noktasını lensle kaynağa çevirip satır dokusunu örnekler (tam ekran ara doku yok). Renk durumu shader'da: geçmiş söz rengi %90, gelecek ikincil, aktif satırda geçmiş kelimeler söz rengi, aktif kelime soldan sağa vurgu (`exact` keskin, `estimated` kelime genişliğinin %35'i yumuşak kenar).
+  - Kayma: odak satırına geçişler yay eğrisinden (0,45 / 0,85) her karede hesaplanır ve süren geçişler toplanır (hızlı satırlarda sıçrama yok). Ölçek merkezde 1, uzakta 0,58; opaklık 3,5 satırda sıfır.
+  - Eliptik lens, güç 0,35: dikey yarıçap yüksekliğin %40'ı, yatay yarıçap satır genişliğinin %60'ı (dairesel lens sütundan dar kalınca kelimeleri yamultuyordu).
+  - Enstrümantal parça ve Metal yoksa Visual stile düşer. Hareketi Azalt: lens ve kayma kapalı.
+  - Ölçüm (M1 Pro, 1728×1117 pt @2x, 60 fps, Release): süreç CPU'su %10,6–11,5, GPU medyanı 0,63 ms/kare. SwiftUI `distortionEffect` sürümü %50'ydi (kayan ölçekte harf bitmap'leri her karede yeniden üretiliyordu), basamaklı ölçekle %25 — lensin altında her karede bir şey değişince taban maliyeti ~%20 (`docs/manual_tests/M5.md`).
 - `Fisheye Visual`: Fisheye + SymbolMapper simgeleri.
 - `Visual`: Düz satırlar, eşleşen kelimenin yanında SF Symbol/emoji "pop" (yay animasyonu, 220 ms).
 - `estimated` kalitede kelime geçişi yumuşak dolma; `exact` kalitede keskin yanma.

@@ -64,6 +64,14 @@ final class AppEnvironment {
         power = PowerGovernor(eventBus: eventBus)
         screenSleep = ScreenSleepMonitor(eventBus: eventBus)
 
+        #if DEBUG || LIREVO_BENCH
+        // M5-T10 Fisheye CPU ölçümü: diğer servisler başlamaz (ölçüme karışmasın).
+        if FisheyeBench.isRequested {
+            Task { @MainActor in FisheyeBench.start() }
+            return
+        }
+        #endif
+
         let registry = healthRegistry
         let database = database
         let samples = includeSampleServices ? SampleHealthServices.make(eventBus: eventBus) : []

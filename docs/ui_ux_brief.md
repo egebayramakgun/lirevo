@@ -135,7 +135,7 @@ Genel: 720×520 pt, `NavigationSplitView`, sağda form. Her değişiklik **canl�
 | Stil | Düzen | Aktif kelime | Geçmiş kelimeler | Gelecek kelimeler |
 |---|---|---|---|---|
 | Ship | Satırlar dikey duvar, 3D eğim 18°, yavaş sürüklenme (Y ekseni ±6°, 20 sn) | Vurgu rengi, ölçek 1.06, hafif glow | Söz rengi %90 opak | İkincil renk %45 |
-| Fisheye | Dikey yığın, merkez satır büyük, dışbükey lens (güç 0.35) | Merkezde, en büyük, vurgu rengi | Yukarı kayar, lens dışında küçülür | Aşağıda, küçük |
+| Fisheye | Dikey yığın, merkez satır büyük, dışbükey eliptik lens (güç 0.35; dikey yarıçap yüksekliğin %40'ı, yatay satır genişliğinin %60'ı) | Merkezde, en büyük, vurgu rengi | Yukarı kayar, lens dışında küçülür | Aşağıda, küçük |
 | Fisheye Visual | Fisheye + simgeler satır sonunda | + simge 1.2× pop | Simge %40 opak | Simge gizli |
 | Visual | Düz 2–3 satır, ortalı | Vurgu rengi + yanında simge pop (yay, 220 ms) | Söz rengi | İkincil |
 

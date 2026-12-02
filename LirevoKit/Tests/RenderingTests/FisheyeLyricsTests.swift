@@ -1,0 +1,207 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import Foundation
+import Lyrics
+import SwiftUI
+import Testing
+@testable import Rendering
+
+/// M5-T10: Fisheye kayma eğrisi, yığın yerleşimi, satır rasterleştirmesi, renk durumu ve Metal snapshot'ları.
+@MainActor
+@Suite struct FisheyeScrollTests {
+    static let lines = GPUSuites.VisualLyricsSnapshotTests.lines
+
+    @Test func springGoesFromZeroToOneWithSmallOvershoot() {
+        #expect(FisheyeScroll.spring(-1) == 0)
+        #expect(FisheyeScroll.spring(0) == 0)
+        #expect(FisheyeScroll.spring(5) == 1)
+        let samples = stride(from: 0.0, through: FisheyeScroll.settle, by: 0.01).map(FisheyeScroll.spring)
+        #expect(samples.max()! < 1.01)                  // damping 0,85: aşma ~%0,6
+        #expect(abs(FisheyeScroll.spring(FisheyeScroll.settle - 0.001) - 1) < 0.001)   // yerleşme anında sıçrama yok
+        #expect(FisheyeScroll.spring(0.32) > 0.9)       // ui_ux_brief: geçiş ~320 ms
+    }
+
+    @Test func positionScrollsContinuouslyIntoTheNextLine() {
+        let timeline = GPUSuites.VisualLyricsSnapshotTests.timeline
+        func position(_ t: Double) -> Double { FisheyeScroll.position(lines: Self.lines, frame: timeline.frame(at: t), reduceMotion: false)! }
+        // İlk satırdan önce: ilk satır ortada (sonraki satır olarak).
+        #expect(position(0) == 0)
+        // Satır 0 bitti (4,2), satır 1 5'te: boşlukta 4,4'e kadar satır 0; sonra satır 1'e kayar.
+        #expect(position(4.3) == 0)
+        let start = FisheyeScroll.focusStart(Self.lines, 1)
+        #expect(abs(start - 4.4) < 1e-9)
+        #expect(position(4.45) > 0 && position(4.45) < 0.2)
+        #expect(position(5.0) > 0.9)
+        #expect(position(6.0) == 1)
+        // Kare kare: kayma tek yönlü ve sıçramasız (ardışık 1/60 sn arasında < 0,1 satır).
+        var last = position(4.0)
+        for t in stride(from: 4.0, through: 13.0, by: 1.0 / 60) {
+            let p = position(t)
+            #expect(abs(p - last) < 0.1, "t=\(t)")
+            last = p
+        }
+    }
+
+    /// Satırlar yaydan hızlı değişince (0,4 sn arayla) konum sıçramaz ve geri gitmez.
+    @Test func fastLinesStayContinuous() {
+        let lines = (0..<12).map { i in
+            LyricLine(index: i, start: 10 + Double(i) * 0.4, end: 10 + Double(i + 1) * 0.4, text: "satır \(i)", words: [])
+        }
+        let timeline = LyricsTimeline(document: LyricsDocument(trackID: "t", provider: .local, language: "tr",
+                                                               isInstrumental: false, lines: lines, quality: .estimated))
+        var last = FisheyeScroll.position(lines: lines, frame: timeline.frame(at: 9.5), reduceMotion: false)!
+        for t in stride(from: 9.5, through: 16.0, by: 1.0 / 120) {
+            let p = FisheyeScroll.position(lines: lines, frame: timeline.frame(at: t), reduceMotion: false)!
+            #expect(p - last > -0.01 && p - last < 0.1, "t=\(t): \(last) → \(p)")
+            last = p
+        }
+        #expect(abs(last - 11) < 1e-9)
+    }
+
+    @Test func reduceMotionJumpsToFocus() {
+        let frame = GPUSuites.VisualLyricsSnapshotTests.timeline.frame(at: 5.02)
+        #expect(FisheyeScroll.position(lines: Self.lines, frame: frame, reduceMotion: true) == 1)
+        #expect(FisheyeScroll.position(lines: [], frame: .empty(at: 0), reduceMotion: false) == nil)
+    }
+
+    @Test func onlyNearbyLinesAreDrawn() {
+        #expect(FisheyeScroll.visibleRange(position: 10, count: 40) == 7..<14)        // 7 satır
+        #expect(FisheyeScroll.visibleRange(position: 10.5, count: 40) == 7..<15)
+        #expect(FisheyeScroll.visibleRange(position: 0, count: 40) == 0..<4)
+        #expect(FisheyeScroll.visibleRange(position: 39, count: 40) == 36..<40)
+        #expect(FisheyeScroll.scale(0) == 1)
+        #expect(FisheyeScroll.scale(2) < 0.6)
+        #expect(FisheyeScroll.opacity(3.5) == 0)
+    }
+
+    @Test func stackCentersFractionalPositionWithoutOverlap() {
+        let heights: [CGFloat] = [50, 100, 50, 50, 50]          // satır 1 iki sıra
+        let gap: CGFloat = 13
+        for position in stride(from: 3.0, through: 7.0, by: 0.25) {
+            let first = 3
+            let centers = FisheyeStack.centers(heights: heights, first: first, position: position, gap: gap)
+            // Kesirli konum ortada: tam sayıda o satır 0'da, arada iki komşunun arasında.
+            if position == position.rounded() {
+                #expect(abs(centers[Int(position) - first]) < 1e-9)
+            }
+            // Ölçekli satırlar üst üste binmez.
+            for i in 1..<heights.count {
+                let scaleA = CGFloat(FisheyeScroll.scale(Double(first + i - 1) - position))
+                let scaleB = CGFloat(FisheyeScroll.scale(Double(first + i) - position))
+                let bottomA = centers[i - 1] + heights[i - 1] * scaleA / 2
+                let topB = centers[i] - heights[i] * scaleB / 2
+                #expect(topB - bottomA >= gap * min(scaleA, scaleB) - 1e-9, "position \(position), satır \(i)")
+            }
+        }
+        #expect(FisheyeStack.centers(heights: [], first: 0, position: 0, gap: 10).isEmpty)
+        #expect(FisheyeStack.centers(heights: [40], first: 0, position: 0, gap: 10) == [0])
+    }
+
+    @Test func styleSetting() {
+        #expect(LyricsStyle(setting: "fisheye") == .fisheye)
+        #expect(LyricsStyle(setting: "visual") == .visual)
+        #expect(LyricsStyle(setting: "ship") == nil)            // M5-T11'e kadar
+        #expect(LyricsStyle(setting: nil) == nil)
+        #expect(LyricsAppearance(fontSize: 44).contentHeight(for: .fisheye) > LyricsAppearance(fontSize: 44).contentHeight(for: .visual))
+    }
+}
+
+@MainActor
+@Suite struct LyricLineRasterTests {
+    static func line(_ text: String) -> LyricLine {
+        let parts = text.split(separator: " ").map(String.init)
+        return LyricLine(index: 0, start: 0, end: Double(parts.count), text: text,
+                         words: parts.enumerated().map { LyricWord(text: $1, start: Double($0), end: Double($0 + 1), quality: .exact) })
+    }
+
+    @Test func wordsAreLaidOutLeftToRightInBalancedRows() {
+        let short = LyricLineRaster.make(Self.line("Kağıttan gemiler"), fontSize: 40, maxWidth: 800, scale: 2)
+        #expect(short.rows == 1 && short.words.count == 2)
+        #expect(short.words[0].x1 < short.words[1].x0)                         // boşluk
+        #expect(short.pixels.contains { $0 > 200 })                            // gerçekten çizildi
+        #expect(abs((short.words[0].x0 + short.words[1].x1) / 2 - Float(short.width) / 2) < 2)   // ortalı
+
+        let long = LyricLineRaster.make(Self.line("Every lantern on the hill counts the steps we never took together"),
+                                        fontSize: 40, maxWidth: 500, scale: 1)
+        #expect(long.rows >= 2)
+        #expect(long.words.map(\.row) == long.words.map(\.row).sorted())      // sıralar sırayla
+        let lastRow = long.words.filter { $0.row == long.rows - 1 }.count
+        #expect(lastRow > 1)                                                   // dengeli: son sırada tek kelime yok
+        #expect(Float(long.height) >= long.rowTop + long.rowHeight * Float(long.rows))
+    }
+
+    @Test func untimedLinesSplitOnWhitespace() {
+        let line = LyricLine(index: 0, start: 0, end: 1, text: "yalnız  satır zamanlı", words: [])
+        #expect(LyricLineRaster.wordTexts(line) == ["yalnız", "satır", "zamanlı"])
+    }
+
+    /// Aktif satırda dolgu kenarı kelimeyle ilerler; `estimated` yumuşak, `exact` keskin (FocusLine ile aynı kural).
+    @Test func activeWordFillMovesAcrossTheWord() {
+        let tl = GPUSuites.VisualLyricsSnapshotTests.timeline
+        let lines = tl.lines
+        let raster = LyricLineRaster.make(lines[1], fontSize: 40, maxWidth: 800, scale: 1)
+        func uniforms(_ t: Double) -> FisheyeLineUniforms {
+            var u = FisheyeLineUniforms(center: .zero, size: .zero, textureSize: .zero, expand: 0, opacity: 1, state: 0,
+                                        rowTop: 0, rowHeight: 1, activeRow: -1, wordStart: 0, fillX: 0, feather: 1,
+                                        lyric: .zero, highlight: .zero, secondary: .zero)
+            FisheyeRenderer.applyState(&u, line: lines[1], index: 1, raster: raster, frame: tl.frame(at: t), isFocus: true)
+            return u
+        }
+        let early = uniforms(6.45), late = uniforms(7.1)          // "sailing" 6,4–7,2
+        #expect(early.state == 2 && late.state == 2)
+        #expect(early.wordStart == raster.words[3].x0)
+        #expect(early.fillX < late.fillX)
+        #expect(early.feather > 1)                                 // estimated → yumuşak
+        #expect(uniforms(4.0).state == 1)                          // başlamamış satır: gelecek
+        #expect(uniforms(8.5).state == 0)                          // bitmiş satır: geçmiş
+
+        let exactRaster = LyricLineRaster.make(lines[0], fontSize: 40, maxWidth: 800, scale: 1)
+        var u = FisheyeLineUniforms(center: .zero, size: .zero, textureSize: .zero, expand: 0, opacity: 1, state: 0,
+                                    rowTop: 0, rowHeight: 1, activeRow: -1, wordStart: 0, fillX: 0, feather: 1,
+                                    lyric: .zero, highlight: .zero, secondary: .zero)
+        FisheyeRenderer.applyState(&u, line: lines[0], index: 0, raster: exactRaster, frame: tl.frame(at: 2.2), isFocus: true)
+        #expect(u.state == 2 && u.feather == 1)                    // exact → keskin
+    }
+}
+
+extension GPUSuites {
+@MainActor
+@Suite(.serialized) struct FisheyeSnapshotTests {
+    let snapshots = GPUSuites.VisualLyricsSnapshotTests()
+    static let size = CGSize(width: 900, height: 400)
+
+    func fisheye(at time: TimeInterval, reduceMotion: Bool = false) throws -> CGImage {
+        let renderer = try FisheyeRenderer()
+        let image = renderer.renderImage(timeline: GPUSuites.VisualLyricsSnapshotTests.timeline, time: time,
+                                         colors: GPUSuites.VisualLyricsSnapshotTests.colors,
+                                         appearance: LyricsAppearance(fontSize: 44, maxWidth: 760, reduceMotion: reduceMotion),
+                                         size: Self.size, scale: 1, background: SIMD3(0.35, 0.42, 0.5))
+        return try #require(image)
+    }
+
+    /// Satır 1 ortada, "sailing" yumuşak dolguyla yarıda; üstte bitmiş satır 0, altta küçülen 2 ve 3; lens merkezde büyütür.
+    @Test func settledMidLine() throws { try snapshots.assertSnapshot(try fisheye(at: 6.6), "fisheye-settled") }
+    /// Satır 1'den 2'ye kayarken (yay ortası): iki satır arası, üst üste binme yok.
+    @Test func midScroll() throws { try snapshots.assertSnapshot(try fisheye(at: 8.55), "fisheye-mid-scroll") }
+    /// Uzun satır (iki sıra) ortada, ikinci sırada dolgu.
+    @Test func longLineCentered() throws { try snapshots.assertSnapshot(try fisheye(at: 14.5), "fisheye-long") }
+    /// Hareketi Azalt: lens yok, kayma yok.
+    @Test func reduceMotionHasNoLens() throws { try snapshots.assertSnapshot(try fisheye(at: 8.55, reduceMotion: true), "fisheye-reduce-motion") }
+
+    /// Kare başına GPU süresi < 2 ms (S6 ölçütü; lensin tam ekran ara dokusu yok). Sahne Modu boyutu, 2x, zemin açık.
+    @Test func gpuTimeAtStageSize() throws {
+        let renderer = try FisheyeRenderer()
+        let size = CGSize(width: 1728, height: 1117)
+        let appearance = LyricsAppearance(fontSize: size.height * 0.07, maxWidth: size.width * 0.7, scrimOpacity: 0.35)
+        var times: [Double] = []
+        for i in 0..<30 {
+            let result = try #require(renderer.renderTexture(timeline: GPUSuites.VisualLyricsSnapshotTests.timeline,
+                                                             time: 5 + Double(i) * 0.05, colors: .fallback,
+                                                             appearance: appearance, size: size, scale: 2))
+            if i >= 5 { times.append(result.gpuSeconds) }                 // ilk kareler doku üretimini içerir
+        }
+        let median = times.sorted()[times.count / 2]
+        #expect(median < 0.002, "GPU medyanı \(median * 1000) ms")
+    }
+}
+}

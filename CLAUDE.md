@@ -73,6 +73,9 @@ xcodebuild -project Lirevo.xcodeproj -scheme Lirevo -destination 'platform=macOS
 # Gerçek zamanlı ses yolunda dış çağrı (ayırma/ARC/kilit) olmadığını denetle
 swift build --package-path LirevoKit -c release --product LirevoKit && (cd LirevoKit && python3 Scripts/check_realtime_path.py)
 
+# Fisheye CPU ölçümü (Sahne Modu koşulları, 15 sn; ekranı kaplar, Esc çıkar)
+xcodebuild -project Lirevo.xcodeproj -scheme Lirevo -configuration Release -destination 'platform=macOS,arch=arm64' -derivedDataPath build/bench "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) LIREVO_BENCH" build && build/bench/Build/Products/Release/Lirevo.app/Contents/MacOS/Lirevo -LirevoFisheyeBench YES
+
 # Söz isabet raporu (LRCLIB'e karşı 200 parçalık korpus; ağ gerekir, ~3 dk)
 swift run --package-path Tools/LirevoBench -c release LirevoBench lrclib --out Tools/LirevoBench/Results/lrclib-$(date +%F).json
 

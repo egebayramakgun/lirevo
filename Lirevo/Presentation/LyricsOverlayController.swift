@@ -17,28 +17,36 @@ import SwiftUI
 ///   aynı kural; tam `VisibilityPolicy` sonra).
 /// - Parça değişince eski sözler hemen kalkar; yeni parçanın `LyricsReady`'si gelince görünür.
 /// - Renkler paletten, kare hızı güç bütçesinden; ekranlar uyurken kare üretilmez.
-/// - Konum ve stil ayarları (M7) gelene kadar: ortada, Visual, 44 pt.
+/// - Konum ve stil ayarları (M7) gelene kadar: ortada, 44 pt; stil `lyrics.style` (`visual` varsayılan, `fisheye`),
+///   `defaults write` ile değişir ve görünürken 1 sn içinde uygulanır.
 @MainActor
 final class LyricsOverlayController {
+    static let styleKey = "lyrics.style"
+
     let model = LyricsPresentationModel()
     let windows: OverlayWindowManager
     private(set) var currentTrackID: String?
     private(set) var isPlaying = false
     private var screensAsleep = false
     private let eventBus: EventBus
+    private let defaults: UserDefaults
     private let idleDelay: Duration
     private let reduceMotion: @MainActor () -> Bool
     private var tasks: [Task<Void, Never>] = []
     private var hideTask: Task<Void, Never>?
+    private var prefsTask: Task<Void, Never>?
     private var reduceMotionObserver: NSObjectProtocol?
     private let logger = Log.logger(.presentation)
 
     init(eventBus: EventBus, position: @escaping @MainActor () -> TimeInterval, idleDelay: Duration = .seconds(30),
+         defaults: UserDefaults = .standard,
          reduceMotion: @escaping @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }) {
         self.eventBus = eventBus
+        self.defaults = defaults
         self.idleDelay = idleDelay
         self.reduceMotion = reduceMotion
         model.position = position
+        model.style = LyricsStyle(setting: defaults.string(forKey: Self.styleKey)) ?? .visual
         model.appearance.reduceMotion = reduceMotion()
         var makeScreen: (@MainActor (ScreenDescriptor) -> [OverlayWindowManager.Piece])?
         windows = OverlayWindowManager(layer: .content) { screen in makeScreen?(screen) ?? [] }
@@ -52,7 +60,7 @@ final class LyricsOverlayController {
         model.appearance.maxWidth = size.width * 0.7
         let font = model.appearance.fontSize
         let width = min(size.width, size.width * 0.7 + font * 4)
-        let height = min(size.height, model.appearance.contentHeight + font * 2)
+        let height = min(size.height, model.appearance.contentHeight(for: model.style) + font * 2)
         let frame = CGRect(x: (size.width - width) / 2, y: (size.height - height) / 2, width: width, height: height)
         let view = NSHostingView(rootView: LyricsOverlayView(model: model))
         view.sizingOptions = []
@@ -88,9 +96,20 @@ final class LyricsOverlayController {
         }
     }
 
+    /// `lyrics.style` değiştiyse uygular; pencere yüksekliği stile bağlı olduğu için pencereler yeniden kurulur.
+    func reloadStyle() {
+        let style = LyricsStyle(setting: defaults.string(forKey: Self.styleKey)) ?? .visual
+        guard style != model.style else { return }
+        logger.notice("Söz stili: \(style.rawValue, privacy: .public)")
+        model.style = style
+        if !windows.allPanels.isEmpty { windows.reloadContent() }
+    }
+
     func stop() {
         tasks.forEach { $0.cancel() }
         tasks = []
+        prefsTask?.cancel()
+        prefsTask = nil
         hideTask?.cancel()
         if let reduceMotionObserver { NSWorkspace.shared.notificationCenter.removeObserver(reduceMotionObserver) }
         reduceMotionObserver = nil
@@ -142,19 +161,36 @@ final class LyricsOverlayController {
         if isPlaying, model.hasContent {
             hideTask?.cancel()
             hideTask = nil
-            windows.setVisible(true)
+            setWindowsVisible(true)
         } else if !model.hasContent {
             hideTask?.cancel()
             hideTask = nil
-            windows.setVisible(false)
+            setWindowsVisible(false)
         } else if windows.isVisible, hideTask == nil {
             let delay = idleDelay
             hideTask = Task { [weak self] in
                 try? await Task.sleep(for: delay)
                 guard !Task.isCancelled else { return }
-                self?.windows.setVisible(false)
+                self?.setWindowsVisible(false)
                 self?.hideTask = nil
             }
         }
+    }
+
+    /// Görünürken stil ayarı saniyede bir okunur (ayar arayüzü M7'de; ışıktaki `rim.*` ile aynı yol).
+    private func setWindowsVisible(_ visible: Bool) {
+        if visible, prefsTask == nil {
+            reloadStyle()
+            prefsTask = Task { [weak self] in
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(1))
+                    self?.reloadStyle()
+                }
+            }
+        } else if !visible {
+            prefsTask?.cancel()
+            prefsTask = nil
+        }
+        windows.setVisible(visible)
     }
 }

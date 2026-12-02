@@ -7,6 +7,7 @@ import NowPlaying
 import Palette
 import Presentation
 import Rendering
+import SwiftUI
 import Testing
 @testable import Lirevo
 
@@ -21,8 +22,68 @@ import Testing
         ], quality: .estimated)
     }
 
-    func controller(idle: Duration = .milliseconds(150)) -> LyricsOverlayController {
-        LyricsOverlayController(eventBus: EventBus(), position: { 1.5 }, idleDelay: idle, reduceMotion: { false })
+    /// Kullanıcının gerçek `app.lirevo` ayarlarından bağımsız (test sunucusu uygulamanın kendisi).
+    static func freshDefaults() -> UserDefaults {
+        let name = "LyricsOverlayControllerTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        return defaults
+    }
+
+    func controller(idle: Duration = .milliseconds(150), defaults: UserDefaults = freshDefaults()) -> LyricsOverlayController {
+        LyricsOverlayController(eventBus: EventBus(), position: { 1.5 }, idleDelay: idle, defaults: defaults, reduceMotion: { false })
+    }
+
+    @Test func styleFromDefaultsResizesWindow() throws {
+        let defaults = Self.freshDefaults()
+        let c = controller(defaults: defaults)
+        defer { c.stop() }
+        #expect(c.model.style == .visual)                             // varsayılan
+        c.trackChanged("A")
+        c.playbackChanged(.playing, trackID: "A")
+        c.lyricsReady(Self.document("A"))
+        let visualHeight = try #require(c.windows.allPanels.first).frame.height
+
+        defaults.set("fisheye", forKey: LyricsOverlayController.styleKey)
+        c.reloadStyle()
+        #expect(c.model.style == .fisheye)
+        let panel = try #require(c.windows.allPanels.first)
+        #expect(panel.frame.height > visualHeight && panel.isVisible)  // Fisheye daha uzun; yeniden kurulunca görünür kalır
+        if let main = NSScreen.screens.first { #expect(abs(panel.frame.midY - main.frame.midY) < 1) }
+
+        defaults.set("ship", forKey: LyricsOverlayController.styleKey)   // henüz yok → Visual
+        c.reloadStyle()
+        #expect(c.model.style == .visual)
+    }
+
+    static func metalView(in view: NSView?) -> FisheyeMetalView? {
+        guard let view else { return nil }
+        if let metal = view as? FisheyeMetalView { return metal }
+        for sub in view.subviews { if let found = metalView(in: sub) { return found } }
+        return nil
+    }
+
+    /// Fisheye gerçek katman penceresinde Metal ile kare üretir; duraklatınca durur (M5-T10).
+    @Test func fisheyeDrawsWithMetalWhilePlaying() async throws {
+        let defaults = Self.freshDefaults()
+        defaults.set("fisheye", forKey: LyricsOverlayController.styleKey)
+        let c = controller(idle: .seconds(30), defaults: defaults)
+        defer { c.stop() }
+        c.trackChanged("A")
+        c.playbackChanged(.playing, trackID: "A")
+        c.lyricsReady(Self.document("A"))
+        let panel = try #require(c.windows.allPanels.first)
+        panel.contentView?.layoutSubtreeIfNeeded()
+        try await Task.sleep(for: .milliseconds(400))
+        let view = try #require(Self.metalView(in: panel.contentView), "Fisheye Metal görünümü yok")
+        let playing = view.frameCount
+        #expect(playing > 5, "çalarken kare üretilmedi (\(playing))")
+
+        c.playbackChanged(.paused, trackID: "A")
+        try await Task.sleep(for: .milliseconds(100))
+        let paused = view.frameCount
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(view.frameCount - paused <= 1, "duraklatınca kare üretimi sürdü")
     }
 
     @Test func showsOnlyWhilePlayingWithLyricsForCurrentTrack() {

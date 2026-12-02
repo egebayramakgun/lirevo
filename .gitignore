@@ -35,3 +35,7 @@ notarytool*.json
 AuthKey_*.p8
 .env
 .env.*
+
+# Test yan ürünleri: kırılan snapshot görüntüleri, kod kapsamı verisi
+*.failed.png
+*.profraw

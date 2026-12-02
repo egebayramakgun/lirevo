@@ -47,6 +47,14 @@ public struct LyricsAppearance: Sendable, Equatable {
 
     /// Pencerenin bu ayarlarla ihtiyaç duyduğu yükseklik (iki satırlık ana satır + sonraki satır + boşluk).
     public var contentHeight: CGFloat { fontSize * (2 * 1.15 + Self.nextLineScale * 1.15 + 1.2) }
+
+    /// Stile göre pencere içeriği yüksekliği. Fisheye: merkez satır iki sıra + iki yanda solan ~2,5 satır.
+    public func contentHeight(for style: LyricsStyle) -> CGFloat {
+        switch style {
+        case .visual: contentHeight
+        case .fisheye: fontSize * 8.5
+        }
+    }
 }
 
 /// Visual stil (M5-T9, docs/ui_ux_brief.md §7.2): ortalı düz satırlar. Odaktaki satırda geçmiş kelimeler söz,

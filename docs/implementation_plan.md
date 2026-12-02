@@ -150,7 +150,7 @@ Bu aşama sonunda uygulama tek başına anlamlıdır (Lumn-eşdeğeri). **İç d
 | ~~M5-T7~~ | ~~`OnsetAligner` (vokal bandı flux, monoton DP eşleme, satır satır önbelleğe yazma)~~ Ertelendi: M0-S4 başarısız, v1'de `estimated` + dolgu (`docs/spikes/S4.md`) | — |
 | M5-T8 | `LyricsTimeline`: zamana göre aktif satır/kelime/ilerleme (ikili arama) | ≤ 20 µs/sorgu (ölçülen: debug 0,48 µs, release 0,05 µs) |
 | M5-T9 | Stil: Visual (en basit, ilk) | Snapshot testleri (`VisualLyricsSnapshotTests`, 5 görüntü; elle kontrol `docs/manual_tests/M5.md`) |
-| M5-T10 | Stil: Fisheye (`Lens.metal` + `distortionEffect`) | 60 fps; Sahne Modu'nda süreç CPU'su < %15 (M1 Pro, 60 fps; S6 başlangıç değeri %42) |
+| M5-T10 | Stil: Fisheye (Metal; SwiftUI `distortionEffect` yolu ölçütü karşılamadı, 2026-12-02) | 60 fps; Sahne Modu'nda süreç CPU'su < %15 (M1 Pro, 60 fps; S6 başlangıç değeri %42) — ölçülen %10,6–11,5 |
 | M5-T11 | Stil: Ship (3D duvar, sürüklenme) | — |
 | M5-T12 | Stil: Fisheye Visual | — |
 | M5-T13 | `SymbolMapper`: tohum sözlük (~300 kelime TR+EN, kendi hazırladığımız), `NLEmbedding` genişletme, SF Symbol doğrulama, önbellek | Eşleme kapsamı raporu |
