@@ -10,7 +10,7 @@
 |---|---|---|
 | Dil | Swift 6 (strict concurrency) | `actor` tabanlı servisler |
 | UI | SwiftUI + AppKit | `MenuBarExtra(.window)`, ayar penceresi SwiftUI; overlay pencereleri AppKit `NSPanel` |
-| Render | Metal (`CAMetalLayer`) + SwiftUI | Işık çerçevesi ve Fisheye söz stili saf Metal; diğer söz stilleri SwiftUI. **Shader yerleşimi (kullanıcı kararı, 2026-11-30, "karma")**: saf Metal shader'lar `Rendering` paketinde Swift metni olarak durur ve çalışma zamanında bir kez derlenir (`MTLDevice.makeLibrary(source:)`); `swift test` ve CI'da Metal Toolchain gerekmez, GPU testleri paket testlerinde koşar. SwiftUI `[[stitchable]]` shader'ı gerekirse `.metal` dosyası olarak uygulama hedefine girer ve CI'ya Metal Toolchain adımı eklenir; M5-T10'dan sonra böyle bir shader yok (Fisheye SwiftUI `distortionEffect` yolu CPU ölçütünü karşılamadı, Metal'e geçildi — kullanıcı kararı 2026-12-02, `docs/manual_tests/M5.md`) |
+| Render | Metal (`CAMetalLayer`) + SwiftUI | Işık çerçevesi ile Fisheye ve Ship söz stilleri saf Metal; Visual SwiftUI. **Shader yerleşimi (kullanıcı kararı, 2026-11-30, "karma")**: saf Metal shader'lar `Rendering` paketinde Swift metni olarak durur ve çalışma zamanında bir kez derlenir (`MTLDevice.makeLibrary(source:)`); `swift test` ve CI'da Metal Toolchain gerekmez, GPU testleri paket testlerinde koşar. SwiftUI `[[stitchable]]` shader'ı gerekirse `.metal` dosyası olarak uygulama hedefine girer ve CI'ya Metal Toolchain adımı eklenir; M5-T10'dan sonra böyle bir shader yok (Fisheye SwiftUI `distortionEffect` yolu CPU ölçütünü karşılamadı, Metal'e geçildi — kullanıcı kararı 2026-12-02, `docs/manual_tests/M5.md`) |
 | Ses | Core Audio process tap (`CATapDescription`, macOS 14.2+) | Ekran kaydı izni gerektirmez |
 | DSP | Accelerate / vDSP | FFT, spektral akı |
 | Dil işleme | NaturalLanguage (`NLEmbedding`, `NLTokenizer`), `CFStringTokenizer` | Sembol eşleme, hece, romanizasyon |
@@ -349,8 +349,15 @@ struct SceneFrame: Sendable {
   - Satır başlangıçlarında ve satır içi kelime başlangıçlarında ikili arama, ayırma yok. Ölçüm: 400 satır × 12 kelimede debug 0,48 µs, release 0,05 µs/sorgu (ölçüt ≤ 20 µs).
   - Örtüşen satırlarda (düet) son başlayan bitmişse geriye 4 satıra kadar hâlâ süren aranır.
   - Boşlukta görünümün ortaya alacağı satır: sonraki satıra ≤ 0,6 sn kaldıysa o, değilse önceki (`focusLineIndex`).
-- `Ship`: Kelimeler satır satır duvar olarak yığılır; `rotation3DEffect` + derinliğe göre opaklık; aktif kelime highlight rengiyle dolar (maske genişliği = kelime ilerlemesi).
-- `Fisheye` (M5-T10, `Rendering/Lyrics/FisheyeRenderer.swift`, `FisheyeShader.swift`, `LyricLineRaster.swift`): saf Metal, kendi `CAMetalLayer`'ı ve ekran saati (`NSView.displayLink`, güç bütçesinin hızında; çalmıyorken durur).
+- `Ship` (M5-T11): Fisheye ile aynı Metal yolu (`LyricsMetalRenderer`, `shipLine*` shader'ları).
+  - Satırlar eşit boyda bir duvarda dizilir; aynı yay kayması kullanılır.
+  - Köşe shader'ı duvarı X ekseninde 18° geriye yatırır (üst uzakta), Y ekseninde ±6° / 20 sn sallar (çalma zamanına bağlı; duraklatınca durur) ve perspektifle yansıtır (kamera görünüm yüksekliğinin 1,6 katı uzakta). SwiftUI `rotation3DEffect` her karede yeniden çizim demekti, kullanılmadı.
+  - Geçmiş kelimeler söz rengi %90, gelecekler ikincil %45; derinliğe göre opaklık (merkezden 4,5 satırda sıfır).
+  - Aktif kelime soldan sağa vurgu, 1,06 ölçek (parça shader'ında kelime ortasından), yalnız dolmuş kısımda dokunun bulanık mip düzeyinden hafif parıltı.
+  - Hareketi Azalt: düz duvar; eğim, sallanma, kayma, ölçek ve parıltı yok.
+  - Her iki Metal stilde pencerenin üst/alt kenarına yaklaşan satırlar yükseklik %12'lik bantta söner.
+  - Ölçüm (aynı koşullar): CPU %7,7–7,9, GPU medyanı 0,78 ms.
+- `Fisheye` (M5-T10, `Rendering/Lyrics/LyricsMetalRenderer.swift`, `LyricsMetalShader.swift`, `LyricsMetalView.swift`, `LyricLineRaster.swift`): saf Metal, kendi `CAMetalLayer`'ı ve ekran saati (`NSView.displayLink`, güç bütçesinin hızında; çalmıyorken durur).
   - Satırlar bir kez CoreText ile alfa dokusuna çizilir (Visual ile aynı dengeli bölme, kelime konumları kaydedilir), mipmap'li; görünür ~7 satır önbellekte. Lens merkezde ~1,54× büyüttüğü için dokular ekran ölçeğinin 1,5 katında.
   - Kare başına satır başına bir dörtgen: parça shader'ı çıktı noktasını lensle kaynağa çevirip satır dokusunu örnekler (tam ekran ara doku yok). Renk durumu shader'da: geçmiş söz rengi %90, gelecek ikincil, aktif satırda geçmiş kelimeler söz rengi, aktif kelime soldan sağa vurgu (`exact` keskin, `estimated` kelime genişliğinin %35'i yumuşak kenar).
   - Kayma: odak satırına geçişler yay eğrisinden (0,45 / 0,85) her karede hesaplanır ve süren geçişler toplanır (hızlı satırlarda sıçrama yok). Ölçek merkezde 1, uzakta 0,58; opaklık 3,5 satırda sıfır.

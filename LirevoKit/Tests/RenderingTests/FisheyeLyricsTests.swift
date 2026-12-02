@@ -6,7 +6,8 @@ import SwiftUI
 import Testing
 @testable import Rendering
 
-/// M5-T10: Fisheye kayma eğrisi, yığın yerleşimi, satır rasterleştirmesi, renk durumu ve Metal snapshot'ları.
+/// M5-T10/T11: Fisheye ve Ship — kayma eğrisi, yığın yerleşimi, duvar projeksiyonu, satır rasterleştirmesi, renk durumu
+/// ve Metal snapshot'ları.
 @MainActor
 @Suite struct FisheyeScrollTests {
     static let lines = GPUSuites.VisualLyricsSnapshotTests.lines
@@ -100,7 +101,9 @@ import Testing
     @Test func styleSetting() {
         #expect(LyricsStyle(setting: "fisheye") == .fisheye)
         #expect(LyricsStyle(setting: "visual") == .visual)
-        #expect(LyricsStyle(setting: "ship") == nil)            // M5-T11'e kadar
+        #expect(LyricsStyle(setting: "ship") == .ship)
+        #expect(LyricsStyle(setting: "fisheyeVisual") == nil)   // M5-T12'ye kadar
+        #expect(LyricsStyle.ship.isMetal && LyricsStyle.fisheye.isMetal && !LyricsStyle.visual.isMetal)
         #expect(LyricsStyle(setting: nil) == nil)
         #expect(LyricsAppearance(fontSize: 44).contentHeight(for: .fisheye) > LyricsAppearance(fontSize: 44).contentHeight(for: .visual))
     }
@@ -140,27 +143,58 @@ import Testing
         let tl = GPUSuites.VisualLyricsSnapshotTests.timeline
         let lines = tl.lines
         let raster = LyricLineRaster.make(lines[1], fontSize: 40, maxWidth: 800, scale: 1)
-        func uniforms(_ t: Double) -> FisheyeLineUniforms {
-            var u = FisheyeLineUniforms(center: .zero, size: .zero, textureSize: .zero, expand: 0, opacity: 1, state: 0,
-                                        rowTop: 0, rowHeight: 1, activeRow: -1, wordStart: 0, fillX: 0, feather: 1,
-                                        lyric: .zero, highlight: .zero, secondary: .zero)
-            FisheyeRenderer.applyState(&u, line: lines[1], index: 1, raster: raster, frame: tl.frame(at: t), isFocus: true)
+        func uniforms(_ t: Double) -> LyricsLineUniforms {
+            var u = LyricsLineUniforms(center: .zero, size: .zero, textureSize: .zero, expand: 0, opacity: 1, state: 0, rowTop: 0,
+                                    rowHeight: 1, lyric: .zero, highlight: .zero, secondary: .zero)
+            LyricsMetalRenderer.applyState(&u, line: lines[1], index: 1, raster: raster, frame: tl.frame(at: t))
             return u
         }
         let early = uniforms(6.45), late = uniforms(7.1)          // "sailing" 6,4–7,2
         #expect(early.state == 2 && late.state == 2)
-        #expect(early.wordStart == raster.words[3].x0)
+        #expect(early.wordStart == raster.words[3].x0 && early.wordEnd == raster.words[3].x1)
         #expect(early.fillX < late.fillX)
         #expect(early.feather > 1)                                 // estimated → yumuşak
         #expect(uniforms(4.0).state == 1)                          // başlamamış satır: gelecek
         #expect(uniforms(8.5).state == 0)                          // bitmiş satır: geçmiş
 
         let exactRaster = LyricLineRaster.make(lines[0], fontSize: 40, maxWidth: 800, scale: 1)
-        var u = FisheyeLineUniforms(center: .zero, size: .zero, textureSize: .zero, expand: 0, opacity: 1, state: 0,
-                                    rowTop: 0, rowHeight: 1, activeRow: -1, wordStart: 0, fillX: 0, feather: 1,
-                                    lyric: .zero, highlight: .zero, secondary: .zero)
-        FisheyeRenderer.applyState(&u, line: lines[0], index: 0, raster: exactRaster, frame: tl.frame(at: 2.2), isFocus: true)
+        var u = LyricsLineUniforms(center: .zero, size: .zero, textureSize: .zero, expand: 0, opacity: 1, state: 0, rowTop: 0,
+                                    rowHeight: 1, lyric: .zero, highlight: .zero, secondary: .zero)
+        LyricsMetalRenderer.applyState(&u, line: lines[0], index: 0, raster: exactRaster, frame: tl.frame(at: 2.2))
         #expect(u.state == 2 && u.feather == 1)                    // exact → keskin
+    }
+}
+
+@Suite struct ShipWallTests {
+    /// Duvar 18° geriye eğik: merkez yerinde, üstteki satır uzakta (küçük ve merkeze yakın), alttaki yakında.
+    @Test func tiltShrinksTheTopAndEnlargesTheBottom() {
+        let h = 1000.0
+        let center = ShipWall.project(SIMD2(0, 0), viewHeight: h, yaw: 0)
+        #expect(abs(center.x) < 1e-9 && abs(center.y) < 1e-9)
+        let top = ShipWall.project(SIMD2(300, -200), viewHeight: h, yaw: 0)        // sağ üst köşe
+        let bottom = ShipWall.project(SIMD2(300, 200), viewHeight: h, yaw: 0)      // sağ alt köşe
+        #expect(top.x < 300 && bottom.x > 300)                                    // perspektif
+        #expect(-top.y < 200 && bottom.y > 200 * cos(ShipWall.tilt) - 1e-9)
+        let flat = ShipWall.project(SIMD2(300, -200), viewHeight: h, yaw: 0, tilt: 0)
+        #expect(abs(flat.x - 300) < 1e-9 && abs(flat.y + 200) < 1e-9)            // Hareketi Azalt: düz
+    }
+
+    /// Sallanma ±6°, 20 sn periyot; sağa dönünce sağ kenar uzaklaşır, sol yaklaşır.
+    @Test func driftSwingsSixDegreesOverTwentySeconds() {
+        let samples = stride(from: 0.0, through: 20.0, by: 0.05).map(ShipWall.yaw(at:))
+        #expect(abs(samples.max()! - 6 * Double.pi / 180) < 1e-3)
+        #expect(abs(samples.min()! + 6 * Double.pi / 180) < 1e-3)
+        #expect(abs(ShipWall.yaw(at: 0) - ShipWall.yaw(at: 20)) < 1e-9)
+        let yaw = ShipWall.yaw(at: 5)                                             // en sağ
+        let right = ShipWall.project(SIMD2(400, 0), viewHeight: 1000, yaw: yaw)
+        let left = ShipWall.project(SIMD2(-400, 0), viewHeight: 1000, yaw: yaw)
+        #expect(abs(right.x) != abs(left.x))
+    }
+
+    @Test func wallShowsMoreLinesThanFisheyeAndFadesWithDepth() {
+        #expect(ShipWall.visibleRange(position: 10, count: 40).count > FisheyeScroll.visibleRange(position: 10, count: 40).count)
+        #expect(ShipWall.opacity(0) == 1 && ShipWall.opacity(ShipWall.visibleRadius) == 0)
+        #expect(ShipWall.opacity(2) < ShipWall.opacity(1))
     }
 }
 
@@ -171,7 +205,7 @@ extension GPUSuites {
     static let size = CGSize(width: 900, height: 400)
 
     func fisheye(at time: TimeInterval, reduceMotion: Bool = false) throws -> CGImage {
-        let renderer = try FisheyeRenderer()
+        let renderer = try LyricsMetalRenderer()
         let image = renderer.renderImage(timeline: GPUSuites.VisualLyricsSnapshotTests.timeline, time: time,
                                          colors: GPUSuites.VisualLyricsSnapshotTests.colors,
                                          appearance: LyricsAppearance(fontSize: 44, maxWidth: 760, reduceMotion: reduceMotion),
@@ -188,9 +222,25 @@ extension GPUSuites {
     /// Hareketi Azalt: lens yok, kayma yok.
     @Test func reduceMotionHasNoLens() throws { try snapshots.assertSnapshot(try fisheye(at: 8.55, reduceMotion: true), "fisheye-reduce-motion") }
 
+    func ship(at time: TimeInterval, reduceMotion: Bool = false) throws -> CGImage {
+        let renderer = try LyricsMetalRenderer()
+        let image = renderer.renderImage(style: .ship, timeline: GPUSuites.VisualLyricsSnapshotTests.timeline, time: time,
+                                         colors: GPUSuites.VisualLyricsSnapshotTests.colors,
+                                         appearance: LyricsAppearance(fontSize: 44, maxWidth: 760, reduceMotion: reduceMotion),
+                                         size: Self.size, scale: 1, background: SIMD3(0.35, 0.42, 0.5))
+        return try #require(image)
+    }
+
+    /// Ship: eğik duvar, "sailing" 1,06 ölçekli ve parıltılı, geçmiş %90, gelecek %45; t = 6,6'da sallanma sağa yakın.
+    @Test func shipSettled() throws { try snapshots.assertSnapshot(try ship(at: 6.6), "ship-settled") }
+    /// Ship: satır 1'den 2'ye kayarken.
+    @Test func shipMidScroll() throws { try snapshots.assertSnapshot(try ship(at: 8.55), "ship-mid-scroll") }
+    /// Ship, Hareketi Azalt: düz duvar, büyüme ve parıltı yok.
+    @Test func shipReduceMotion() throws { try snapshots.assertSnapshot(try ship(at: 6.6, reduceMotion: true), "ship-reduce-motion") }
+
     /// Kare başına GPU süresi < 2 ms (S6 ölçütü; lensin tam ekran ara dokusu yok). Sahne Modu boyutu, 2x, zemin açık.
     @Test func gpuTimeAtStageSize() throws {
-        let renderer = try FisheyeRenderer()
+        let renderer = try LyricsMetalRenderer()
         let size = CGSize(width: 1728, height: 1117)
         let appearance = LyricsAppearance(fontSize: size.height * 0.07, maxWidth: size.width * 0.7, scrimOpacity: 0.35)
         var times: [Double] = []

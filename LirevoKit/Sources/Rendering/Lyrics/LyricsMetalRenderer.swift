@@ -6,18 +6,22 @@ import Metal
 import QuartzCore
 import os
 
-/// MSL `FrameUniforms` ile birebir (bkz. `FisheyeShader`).
-struct FisheyeFrameUniforms {
+/// MSL `FrameUniforms` ile birebir (bkz. `LyricsMetalShader`).
+struct LyricsFrameUniforms {
     var viewSize: SIMD2<Float>
-    var lensRadius: SIMD2<Float>
-    var lensPower: Float
-    var scrimOpacity: Float
+    var lensRadius: SIMD2<Float> = .zero
+    var lensPower: Float = 0
+    var scrimOpacity: Float = 0
+    var tilt: Float = 0
+    var yaw: Float = 0
+    var cameraDistance: Float = 1
     var pad0: Float = 0
     var pad1: Float = 0
+    var pad2: Float = 0
 }
 
 /// MSL `LineUniforms` ile birebir.
-struct FisheyeLineUniforms {
+struct LyricsLineUniforms {
     var center: SIMD2<Float>
     var size: SIMD2<Float>
     var textureSize: SIMD2<Float>
@@ -26,44 +30,98 @@ struct FisheyeLineUniforms {
     var state: Float
     var rowTop: Float
     var rowHeight: Float
-    var activeRow: Float
-    var wordStart: Float
-    var fillX: Float
-    var feather: Float
-    var pad0: Float = 0
+    var activeRow: Float = -1
+    var wordStart: Float = 0
+    var fillX: Float = 0
+    var feather: Float = 1
+    var wordEnd: Float = 0
+    var wordScale: Float = 1
+    var glow: Float = 0
+    var pastAlpha: Float = 0.9
+    var futureAlpha: Float = 1
     var lyric: SIMD4<Float>
     var highlight: SIMD4<Float>
     var secondary: SIMD4<Float>
 }
 
-public enum FisheyeRendererError: Error {
+public enum LyricsMetalError: Error {
     case noDevice
     case compile(String)
 }
 
-/// Fisheye stilini Metal ile çizer (M5-T10; docs/spikes/S6.md "Metal yolu").
+/// Ship stilinin duvar geometrisi (M5-T11, docs/ui_ux_brief.md §7.2): 18° eğim, Y ekseninde ±6° / 20 sn sallanma.
+/// Shader'daki `shipProject` ile aynı hesap (testler ve yerleşim için Swift kopyası).
+enum ShipWall {
+    static let tilt = 18.0 * Double.pi / 180
+    static let driftAmplitude = 6.0 * Double.pi / 180
+    static let driftPeriod = 20.0
+    /// Kameranın duvara uzaklığı, görünüm yüksekliği cinsinden (perspektifin gücü).
+    static let cameraDistanceFactor = 1.6
+    /// Aktif kelime (ui_ux_brief: ölçek 1,06, hafif glow).
+    static let activeWordScale: Float = 1.06
+    static let glow: Float = 0.3
+    /// Geçmiş kelimeler söz rengi %90, gelecekler ikincil renk %45.
+    static let pastAlpha: Float = 0.9
+    static let futureAlpha: Float = 0.45
+    /// Merkezin iki yanında görünen satır (duvar Fisheye'dan uzun).
+    static let visibleRadius = 4.5
+
+    /// Sallanma açısı (radyan): çalma zamanına bağlı sinüs (duraklatınca durur).
+    static func yaw(at time: TimeInterval) -> Double {
+        driftAmplitude * sin(2 * Double.pi * time / driftPeriod)
+    }
+
+    /// Duvar düzlemindeki nokta (görünüm merkezine göre, y aşağı) → görünümde konum (merkeze göre, y aşağı).
+    static func project(_ p: SIMD2<Double>, viewHeight: Double, yaw: Double, tilt: Double = tilt) -> SIMD2<Double> {
+        let y = -p.y
+        let z = y * sin(tilt)
+        let yt = y * cos(tilt)
+        let x = p.x * cos(yaw) + z * sin(yaw)
+        let zt = -p.x * sin(yaw) + z * cos(yaw)
+        let d = viewHeight * cameraDistanceFactor
+        let w = (d + zt) / d
+        return SIMD2(x / w, -yt / w)
+    }
+
+    /// Derinliğe göre opaklık: merkezden uzaklaştıkça (duvarın üstü uzakta, altı yakında) solar.
+    static func opacity(_ distance: Double) -> Double {
+        max(0, 1 - abs(distance) / visibleRadius)
+    }
+
+    static func visibleRange(position: Double, count: Int) -> Range<Int> {
+        let low = max(0, Int((position - visibleRadius).rounded(.up)))
+        let high = min(count, Int((position + visibleRadius).rounded(.down)) + 1)
+        return low < high ? low..<high : 0..<0
+    }
+}
+
+/// Metal ile çizilen söz stilleri: Fisheye (M5-T10) ve Ship (M5-T11); docs/spikes/S6.md "Metal yolu".
 ///
 /// - Satır dokuları (`LyricLineRaster`) bir kez üretilir ve görünür satırlar için önbellekte tutulur; karelerde yazı
-///   işi yoktur. Uzak (küçük) satırlar mipmap'ten örneklenir.
+///   işi yoktur. Uzak (küçük) satırlar mipmap'ten örneklenir. Dokular ekran ölçeğinin 1,5 katında (Fisheye lensi
+///   merkezde ~1,54×, Ship perspektifi yakın satırları büyütür).
 /// - Kare başına: kayma konumu (`FisheyeScroll`), satır merkezleri (`FisheyeStack`), satır başına bir dörtgen.
-/// - Eliptik lens (güç 0,35, ui_ux_brief §7.2): dikey yarıçap yüksekliğin %40'ı, yatay yarıçap satır genişliğinin
-///   %60'ı. Lens merkezde ~1,54× büyüttüğü için dokular ekran ölçeğinin 1,5 katında üretilir (merkez satır keskin).
+/// - Fisheye: satırlar merkezden uzaklaştıkça küçülür; eliptik lens (güç 0,35): dikey yarıçap yüksekliğin %40'ı,
+///   yatay yarıçap satır genişliğinin %60'ı.
+/// - Ship: satırlar eşit boy, 18° eğik duvarda; Y ekseninde ±6° / 20 sn sallanma; aktif kelime 1,06 ve parıltılı.
+/// - Hareketi Azalt: lens, eğim, sallanma, kayma ve kelime büyümesi kapalı.
 ///
 /// Ana iş parçacığında kullanılır.
 @MainActor
-public final class FisheyeRenderer {
+public final class LyricsMetalRenderer {
     public static let pixelFormat = MTLPixelFormat.bgra8Unorm
     /// ui_ux_brief §7.2: güç 0,35. Eliptik lens: dikey yarıçap görünüm yüksekliğinin %40'ı (S6), yatay yarıçap satır
     /// genişliğinin %60'ı (en çok görünümün yarısı).
     public static let lensPower: Float = 0.35
     public static let lensRadiusFraction: Float = 0.4
     public static let lensWidthFraction: Float = 0.6
-    /// Lens merkezdeki büyütmeyi karşılayan doku örnekleme payı.
+    /// Doku örnekleme payı (lens ve perspektif büyütmesi).
     static let supersample: CGFloat = 1.5
 
     public let device: MTLDevice
     private let queue: MTLCommandQueue
-    private let linePipeline: MTLRenderPipelineState
+    private let fisheyePipeline: MTLRenderPipelineState
+    private let shipPipeline: MTLRenderPipelineState
     private let scrimPipeline: MTLRenderPipelineState
     private var textures: [Int: (raster: LyricLineRaster, texture: MTLTexture)] = [:]
     private var cacheKey: CacheKey?
@@ -82,13 +140,13 @@ public final class FisheyeRenderer {
     private static let libraries = OSAllocatedUnfairLock(initialState: [ObjectIdentifier: MTLLibrary]())
 
     public init(device: MTLDevice? = MTLCreateSystemDefaultDevice()) throws {
-        guard let device, let queue = device.makeCommandQueue() else { throw FisheyeRendererError.noDevice }
+        guard let device, let queue = device.makeCommandQueue() else { throw LyricsMetalError.noDevice }
         self.device = device
         self.queue = queue
         let library = try Self.library(for: device)
         func pipeline(_ vertex: String, _ fragment: String) throws -> MTLRenderPipelineState {
             let descriptor = MTLRenderPipelineDescriptor()
-            descriptor.label = "Fisheye \(fragment)"
+            descriptor.label = "Lyrics \(fragment)"
             descriptor.vertexFunction = library.makeFunction(name: vertex)
             descriptor.fragmentFunction = library.makeFunction(name: fragment)
             let attachment = descriptor.colorAttachments[0]!
@@ -100,25 +158,27 @@ public final class FisheyeRenderer {
             attachment.destinationAlphaBlendFactor = .oneMinusSourceAlpha
             return try device.makeRenderPipelineState(descriptor: descriptor)
         }
-        linePipeline = try pipeline("fisheyeLineVertex", "fisheyeLineFragment")
-        scrimPipeline = try pipeline("fisheyeScrimVertex", "fisheyeScrimFragment")
+        fisheyePipeline = try pipeline("fisheyeLineVertex", "fisheyeLineFragment")
+        shipPipeline = try pipeline("shipLineVertex", "shipLineFragment")
+        scrimPipeline = try pipeline("lyricsScrimVertex", "lyricsScrimFragment")
     }
 
     static func library(for device: MTLDevice) throws -> MTLLibrary {
         let key = ObjectIdentifier(device)
         if let cached = libraries.withLock({ $0[key] }) { return cached }
         do {
-            let library = try device.makeLibrary(source: FisheyeShader.source, options: nil)
+            let library = try device.makeLibrary(source: LyricsMetalShader.source, options: nil)
             libraries.withLock { $0[key] = library }
             return library
         } catch {
-            throw FisheyeRendererError.compile(String(describing: error))
+            throw LyricsMetalError.compile(String(describing: error))
         }
     }
 
-    /// Bir kareyi `texture`'a kodlar. `viewSize` pt, `scale` piksel/pt.
-    public func encode(into buffer: MTLCommandBuffer, texture: MTLTexture, timeline: LyricsTimeline, time: TimeInterval,
-                       colors: LyricsColors, appearance: LyricsAppearance, viewSize: CGSize, scale: CGFloat) {
+    /// Bir kareyi `texture`'a kodlar. `viewSize` pt, `scale` piksel/pt. `style` Fisheye ya da Ship (diğerleri Fisheye
+    /// gibi çizilir; SwiftUI stilleri bu yoldan geçmez).
+    public func encode(into buffer: MTLCommandBuffer, texture: MTLTexture, style: LyricsStyle, timeline: LyricsTimeline,
+                       time: TimeInterval, colors: LyricsColors, appearance: LyricsAppearance, viewSize: CGSize, scale: CGFloat) {
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = texture
         pass.colorAttachments[0].loadAction = .clear
@@ -127,58 +187,74 @@ public final class FisheyeRenderer {
         guard let encoder = buffer.makeRenderCommandEncoder(descriptor: pass) else { return }
         defer { encoder.endEncoding() }
 
-        let lensOn = !appearance.reduceMotion
+        let ship = style == .ship
+        let motion = !appearance.reduceMotion
         let pixels = SIMD2(Float(viewSize.width * scale), Float(viewSize.height * scale))
-        let lensRadius = lensOn
-            ? SIMD2(min(pixels.x / 2, Float(appearance.maxWidth * scale) * Self.lensWidthFraction), pixels.y * Self.lensRadiusFraction)
-            : SIMD2<Float>(0, 0)
-        var frameUniforms = FisheyeFrameUniforms(viewSize: pixels, lensRadius: lensRadius, lensPower: Self.lensPower,
-                                                 scrimOpacity: Float(appearance.scrimOpacity))
+        var frameUniforms = LyricsFrameUniforms(viewSize: pixels, scrimOpacity: Float(appearance.scrimOpacity))
+        if ship {
+            frameUniforms.tilt = motion ? Float(ShipWall.tilt) : 0
+            frameUniforms.yaw = motion ? Float(ShipWall.yaw(at: time)) : 0
+            frameUniforms.cameraDistance = pixels.y * Float(ShipWall.cameraDistanceFactor)
+        } else if motion {
+            frameUniforms.lensRadius = SIMD2(min(pixels.x / 2, Float(appearance.maxWidth * scale) * Self.lensWidthFraction),
+                                             pixels.y * Self.lensRadiusFraction)
+            frameUniforms.lensPower = Self.lensPower
+        }
         if appearance.scrimOpacity > 0 {
             encoder.setRenderPipelineState(scrimPipeline)
-            encoder.setVertexBytes(&frameUniforms, length: MemoryLayout<FisheyeFrameUniforms>.stride, index: 0)
-            encoder.setFragmentBytes(&frameUniforms, length: MemoryLayout<FisheyeFrameUniforms>.stride, index: 0)
+            encoder.setVertexBytes(&frameUniforms, length: MemoryLayout<LyricsFrameUniforms>.stride, index: 0)
+            encoder.setFragmentBytes(&frameUniforms, length: MemoryLayout<LyricsFrameUniforms>.stride, index: 0)
             encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
         }
 
         let frame = timeline.frame(at: time)
         let lines = timeline.lines
         guard let position = FisheyeScroll.position(lines: lines, frame: frame, reduceMotion: appearance.reduceMotion) else { return }
-        let rasterScale = scale * (lensOn ? Self.supersample : 1)
-        prepareCache(CacheKey(trackID: timeline.document.trackID, lineCount: lines.count, fontSize: appearance.fontSize, maxWidth: appearance.maxWidth, scale: rasterScale))
+        let rasterScale = scale * Self.supersample
+        prepareCache(CacheKey(trackID: timeline.document.trackID, lineCount: lines.count, fontSize: appearance.fontSize,
+                              maxWidth: appearance.maxWidth, scale: rasterScale))
 
-        let range = FisheyeScroll.visibleRange(position: position, count: lines.count)
+        let range = ship ? ShipWall.visibleRange(position: position, count: lines.count)
+            : FisheyeScroll.visibleRange(position: position, count: lines.count)
         let entries = range.map { line(at: $0, lines: lines, appearance: appearance, rasterScale: rasterScale) }
         // Görünümde (piksel) satır yükseklikleri: doku yüksekliği / örnekleme payı.
         let toView = Float(scale / rasterScale)
         let heights = entries.map { CGFloat(Float($0.raster.height) * toView) }
+        let lineScale: (Double) -> Double = ship ? { _ in 1.0 } : { FisheyeScroll.scale($0) }
         let centers = FisheyeStack.centers(heights: heights, first: range.lowerBound, position: position,
-                                           gap: appearance.fontSize * 0.3 * scale)
-        // Lensin en büyük kayması: yarıçapın 1/√3'ünde radius × power × 0,385; payla 0,4.
-        let expand = lensOn ? max(lensRadius.x, lensRadius.y) * Self.lensPower * 0.4 : 0
-        let focus = frame.focusLineIndex()
+                                           gap: appearance.fontSize * (ship ? 0.15 : 0.3) * scale, scale: lineScale)
+        // Fisheye: lensin en büyük kayması (yarıçapın 1/√3'ünde radius × power × 0,385; payla 0,4). Ship: aktif
+        // kelimenin büyümesi için pay.
+        let expand: Float = ship ? Float(appearance.fontSize * scale) * 0.1
+            : max(frameUniforms.lensRadius.x, frameUniforms.lensRadius.y) * Self.lensPower * 0.4
 
-        encoder.setRenderPipelineState(linePipeline)
-        encoder.setVertexBytes(&frameUniforms, length: MemoryLayout<FisheyeFrameUniforms>.stride, index: 0)
-        encoder.setFragmentBytes(&frameUniforms, length: MemoryLayout<FisheyeFrameUniforms>.stride, index: 0)
+        encoder.setRenderPipelineState(ship ? shipPipeline : fisheyePipeline)
+        encoder.setVertexBytes(&frameUniforms, length: MemoryLayout<LyricsFrameUniforms>.stride, index: 0)
+        encoder.setFragmentBytes(&frameUniforms, length: MemoryLayout<LyricsFrameUniforms>.stride, index: 0)
         for (offset, index) in range.enumerated() {
             let entry = entries[offset]
             let distance = Double(index) - position
-            let opacity = FisheyeScroll.opacity(distance)
+            let opacity = ship ? ShipWall.opacity(distance) : FisheyeScroll.opacity(distance)
             guard opacity > 0 else { continue }
-            let lineScale = Float(FisheyeScroll.scale(distance))
             let raster = entry.raster
-            var u = FisheyeLineUniforms(
+            var u = LyricsLineUniforms(
                 center: SIMD2(pixels.x / 2, pixels.y / 2 + Float(centers[offset])),
-                size: SIMD2(Float(raster.width), Float(raster.height)) * toView * lineScale,
+                size: SIMD2(Float(raster.width), Float(raster.height)) * toView * Float(lineScale(distance)),
                 textureSize: SIMD2(Float(raster.width), Float(raster.height)),
                 expand: expand, opacity: Float(opacity), state: 0, rowTop: raster.rowTop, rowHeight: raster.rowHeight,
-                activeRow: -1, wordStart: 0, fillX: 0, feather: 1,
                 lyric: SIMD4(colors.lyric.float, 1), highlight: SIMD4(colors.highlight.float, 1),
                 secondary: SIMD4(colors.secondary.float, 1))
-            Self.applyState(&u, line: lines[index], index: index, raster: raster, frame: frame, isFocus: index == focus)
-            encoder.setVertexBytes(&u, length: MemoryLayout<FisheyeLineUniforms>.stride, index: 1)
-            encoder.setFragmentBytes(&u, length: MemoryLayout<FisheyeLineUniforms>.stride, index: 1)
+            if ship {
+                u.pastAlpha = ShipWall.pastAlpha
+                u.futureAlpha = ShipWall.futureAlpha
+            }
+            Self.applyState(&u, line: lines[index], index: index, raster: raster, frame: frame)
+            if ship, u.state == 2, motion {
+                u.wordScale = ShipWall.activeWordScale
+                u.glow = ShipWall.glow
+            }
+            encoder.setVertexBytes(&u, length: MemoryLayout<LyricsLineUniforms>.stride, index: 1)
+            encoder.setFragmentBytes(&u, length: MemoryLayout<LyricsLineUniforms>.stride, index: 1)
             encoder.setFragmentTexture(entry.texture, index: 0)
             encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
         }
@@ -187,8 +263,8 @@ public final class FisheyeRenderer {
     /// Satırın renk durumu (FocusLine ile aynı kural): aktif satırda geçmiş kelimeler söz rengi, aktif kelime soldan
     /// sağa vurgu (`exact` keskin, `estimated` yumuşak kenar), gelecekler ikincil; diğer satırlar bitmişse geçmiş,
     /// değilse gelecek.
-    nonisolated static func applyState(_ u: inout FisheyeLineUniforms, line: LyricLine, index: Int, raster: LyricLineRaster,
-                           frame: LyricsFrame, isFocus: Bool) {
+    nonisolated static func applyState(_ u: inout LyricsLineUniforms, line: LyricLine, index: Int, raster: LyricLineRaster,
+                                       frame: LyricsFrame) {
         let isActive = frame.lineIndex == index
         guard isActive, !raster.words.isEmpty, !line.words.isEmpty else {
             u.state = frame.time >= line.end ? 0 : 1
@@ -199,6 +275,7 @@ public final class FisheyeRenderer {
             // Satır başladı, ilk kelime henüz değil: hepsi gelecek.
             u.activeRow = Float(raster.words[0].row)
             u.wordStart = raster.words[0].x0
+            u.wordEnd = raster.words[0].x0
             u.fillX = raster.words[0].x0
             return
         }
@@ -207,6 +284,7 @@ public final class FisheyeRenderer {
         let soft = line.words[active].quality == .estimated
         u.activeRow = Float(word.row)
         u.wordStart = word.x0
+        u.wordEnd = word.x1
         u.feather = soft ? max(width * 0.35, 1) : 1
         // Yumuşak kenar ilerleme 0'da tamamen solda, 1'de tamamen sağda (FillMask ile aynı).
         u.fillX = word.x0 - u.feather / 2 + Float(frame.wordProgress) * (width + u.feather)
@@ -224,9 +302,9 @@ public final class FisheyeRenderer {
         if let cached = textures[index] { return cached }
         let raster = LyricLineRaster.make(lines[index], fontSize: appearance.fontSize, maxWidth: appearance.maxWidth, scale: rasterScale)
         let texture = makeTexture(raster)
-        // Görünür aralığın dışında kalanları bırak (en çok ~12 doku).
-        if textures.count > 12 {
-            for key in textures.keys.sorted(by: { abs($0 - index) > abs($1 - index) }).prefix(textures.count - 10) {
+        // Görünür aralığın dışında kalanları bırak (en çok ~14 doku).
+        if textures.count > 14 {
+            for key in textures.keys.sorted(by: { abs($0 - index) > abs($1 - index) }).prefix(textures.count - 12) {
                 textures[key] = nil
             }
         }
@@ -253,10 +331,10 @@ public final class FisheyeRenderer {
     }
 
     /// Katmana çizip sunar.
-    public func render(layer: CAMetalLayer, timeline: LyricsTimeline, time: TimeInterval, colors: LyricsColors,
-                       appearance: LyricsAppearance, viewSize: CGSize, scale: CGFloat) {
+    public func render(layer: CAMetalLayer, style: LyricsStyle, timeline: LyricsTimeline, time: TimeInterval,
+                       colors: LyricsColors, appearance: LyricsAppearance, viewSize: CGSize, scale: CGFloat) {
         guard let drawable = layer.nextDrawable(), let buffer = queue.makeCommandBuffer() else { return }
-        encode(into: buffer, texture: drawable.texture, timeline: timeline, time: time, colors: colors,
+        encode(into: buffer, texture: drawable.texture, style: style, timeline: timeline, time: time, colors: colors,
                appearance: appearance, viewSize: viewSize, scale: scale)
         buffer.present(drawable)
         let timings = timings
@@ -271,24 +349,25 @@ public final class FisheyeRenderer {
     public var recentGPUTimes: [Double] { timings.withLock { $0 } }
 
     /// Çevrimdışı çizim (testler, ölçüm): doku ve GPU süresi (sn); tamamlanmayı bekler.
-    public func renderTexture(timeline: LyricsTimeline, time: TimeInterval, colors: LyricsColors, appearance: LyricsAppearance,
-                              size: CGSize, scale: CGFloat = 1) -> (texture: MTLTexture, gpuSeconds: Double)? {
+    public func renderTexture(style: LyricsStyle = .fisheye, timeline: LyricsTimeline, time: TimeInterval, colors: LyricsColors,
+                              appearance: LyricsAppearance, size: CGSize, scale: CGFloat = 1) -> (texture: MTLTexture, gpuSeconds: Double)? {
         let width = Int(size.width * scale), height = Int(size.height * scale)
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: Self.pixelFormat, width: width, height: height, mipmapped: false)
         descriptor.usage = [.renderTarget, .shaderRead]
         descriptor.storageMode = .shared
         guard let texture = device.makeTexture(descriptor: descriptor), let buffer = queue.makeCommandBuffer() else { return nil }
-        encode(into: buffer, texture: texture, timeline: timeline, time: time, colors: colors, appearance: appearance,
-               viewSize: size, scale: scale)
+        encode(into: buffer, texture: texture, style: style, timeline: timeline, time: time, colors: colors,
+               appearance: appearance, viewSize: size, scale: scale)
         buffer.commit()
         buffer.waitUntilCompleted()
         return (texture, buffer.gpuEndTime - buffer.gpuStartTime)
     }
 
     /// Çevrimdışı çizim (testler): RGBA8 görüntü döndürür.
-    public func renderImage(timeline: LyricsTimeline, time: TimeInterval, colors: LyricsColors, appearance: LyricsAppearance,
-                            size: CGSize, scale: CGFloat = 1, background: SIMD3<Double>? = nil) -> CGImage? {
-        guard let texture = renderTexture(timeline: timeline, time: time, colors: colors, appearance: appearance,
+    public func renderImage(style: LyricsStyle = .fisheye, timeline: LyricsTimeline, time: TimeInterval, colors: LyricsColors,
+                            appearance: LyricsAppearance, size: CGSize, scale: CGFloat = 1,
+                            background: SIMD3<Double>? = nil) -> CGImage? {
+        guard let texture = renderTexture(style: style, timeline: timeline, time: time, colors: colors, appearance: appearance,
                                           size: size, scale: scale)?.texture else { return nil }
         let width = texture.width, height = texture.height
         var bgra = [UInt8](repeating: 0, count: width * height * 4)

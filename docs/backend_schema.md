@@ -164,7 +164,7 @@ Uygulama (M1-T4): Bakım `AppDatabase.startMaintenanceSchedule()` ile açılış
 | `power.limitOnBattery` | Bool | true |
 | `lyrics.providerOrder` | [String] | `["local","lrclib"]` |
 | `lyrics.localFolder` | Bookmark Data | ~/Music/Lyrics |
-| `lyrics.style` | String (`visual` \| `fisheye`; Ship ve Fisheye Visual M5-T11/T12) | `visual` (M7 sahnelerine kadar masaüstü katmanının stili) |
+| `lyrics.style` | String (`visual` \| `fisheye` \| `ship`; Fisheye Visual M5-T12) | `visual` (M7 sahnelerine kadar masaüstü katmanının stili) |
 | `experimental.lockScreen` | Bool | false |
 | `source.pinned` | String? | nil |
 | `launchAtLogin` | Bool | false (SMAppService) |

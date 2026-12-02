@@ -51,22 +51,26 @@ import Testing
         #expect(panel.frame.height > visualHeight && panel.isVisible)  // Fisheye daha uzun; yeniden kurulunca görünür kalır
         if let main = NSScreen.screens.first { #expect(abs(panel.frame.midY - main.frame.midY) < 1) }
 
-        defaults.set("ship", forKey: LyricsOverlayController.styleKey)   // henüz yok → Visual
+        defaults.set("ship", forKey: LyricsOverlayController.styleKey)
+        c.reloadStyle()
+        #expect(c.model.style == .ship)
+        defaults.set("fisheyeVisual", forKey: LyricsOverlayController.styleKey)   // henüz yok (M5-T12) → Visual
         c.reloadStyle()
         #expect(c.model.style == .visual)
     }
 
-    static func metalView(in view: NSView?) -> FisheyeMetalView? {
+    static func metalView(in view: NSView?) -> LyricsMetalView? {
         guard let view else { return nil }
-        if let metal = view as? FisheyeMetalView { return metal }
+        if let metal = view as? LyricsMetalView { return metal }
         for sub in view.subviews { if let found = metalView(in: sub) { return found } }
         return nil
     }
 
-    /// Fisheye gerçek katman penceresinde Metal ile kare üretir; duraklatınca durur (M5-T10).
-    @Test func fisheyeDrawsWithMetalWhilePlaying() async throws {
+    /// Fisheye ve Ship gerçek katman penceresinde Metal ile kare üretir; duraklatınca durur (M5-T10, M5-T11).
+    @Test(arguments: ["fisheye", "ship"])
+    func metalStyleDrawsWhilePlaying(style: String) async throws {
         let defaults = Self.freshDefaults()
-        defaults.set("fisheye", forKey: LyricsOverlayController.styleKey)
+        defaults.set(style, forKey: LyricsOverlayController.styleKey)
         let c = controller(idle: .seconds(30), defaults: defaults)
         defer { c.stop() }
         c.trackChanged("A")
@@ -75,7 +79,7 @@ import Testing
         let panel = try #require(c.windows.allPanels.first)
         panel.contentView?.layoutSubtreeIfNeeded()
         try await Task.sleep(for: .milliseconds(400))
-        let view = try #require(Self.metalView(in: panel.contentView), "Fisheye Metal görünümü yok")
+        let view = try #require(Self.metalView(in: panel.contentView), "\(style): Metal görünümü yok")
         let playing = view.frameCount
         #expect(playing > 5, "çalarken kare üretilmedi (\(playing))")
 

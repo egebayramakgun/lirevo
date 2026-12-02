@@ -8,10 +8,14 @@ import QuartzCore
 import SwiftUI
 import os
 
-/// Söz stili (docs/backend_schema.md §4 `lyrics.style`). Ship ve Fisheye Visual sonraki görevlerde (M5-T11, M5-T12).
+/// Söz stili (docs/backend_schema.md §4 `lyrics.style`). Fisheye Visual sonraki görevde (M5-T12).
 public enum LyricsStyle: String, Sendable, CaseIterable {
     case visual
     case fisheye
+    case ship
+
+    /// Metal ile çizilen stiller (`MetalLyricsView`); diğerleri SwiftUI.
+    public var isMetal: Bool { self != .visual }
 
     /// Bilinmeyen ya da henüz uygulanmamış değerde `nil`.
     public init?(setting: String?) {
@@ -91,9 +95,11 @@ enum FisheyeScroll {
 enum FisheyeStack {
     /// Her satırın merkezinin görünüm ortasına göre dikey konumu. Komşu merkezler arası: iki satırın ölçekli yarı
     /// yükseklikleri + ölçekli boşluk.
-    static func centers(heights: [CGFloat], first: Int, position: Double, gap: CGFloat) -> [CGFloat] {
+    /// `scale`: merkezden uzaklığa göre satır ölçeği (Fisheye küçültür, Ship 1).
+    static func centers(heights: [CGFloat], first: Int, position: Double, gap: CGFloat,
+                        scale: (Double) -> Double = FisheyeScroll.scale) -> [CGFloat] {
         guard !heights.isEmpty else { return [] }
-        let scales = heights.indices.map { CGFloat(FisheyeScroll.scale(Double(first + $0) - position)) }
+        let scales = heights.indices.map { CGFloat(scale(Double(first + $0) - position)) }
         var centers = [CGFloat](repeating: 0, count: heights.count)
         for i in 1..<max(heights.count, 1) {
             centers[i] = centers[i - 1] + (heights[i - 1] * scales[i - 1] + heights[i] * scales[i]) / 2
@@ -108,13 +114,17 @@ enum FisheyeStack {
     }
 }
 
-/// Fisheye stili (M5-T10, docs/ui_ux_brief.md §7.2): dikey yığın, merkezdeki satır büyük ve vurgulu, uzaklaştıkça
-/// küçülür ve solar; üstünde dışbükey lens. Geçmiş satırlar yukarı kayar, gelecekler aşağıda küçük.
+/// Metal ile çizilen söz stilleri (docs/ui_ux_brief.md §7.2):
+/// - Fisheye (M5-T10): dikey yığın, merkezdeki satır büyük ve vurgulu, uzaklaştıkça küçülür ve solar; üstünde
+///   dışbükey lens.
+/// - Ship (M5-T11): satırlar 18° geriye eğik bir duvarda, duvar Y ekseninde ±6° / 20 sn sallanır; aktif kelime 1,06
+///   ölçekli ve parıltılı, geçmiş kelimeler söz rengi %90, gelecekler ikincil renk %45, derinliğe göre solma.
 ///
-/// Metal ile çizilir (`FisheyeRenderer`). SwiftUI `distortionEffect` yolu Sahne Modu'nda %25 CPU tutuyordu, hedef
-/// < %15 (docs/manual_tests/M5.md). Görünüm kendi ekran saatiyle (`displayLink`) kare üretir; SwiftUI gövdesi yalnız
+/// `LyricsMetalRenderer` ile çizilir; SwiftUI `distortionEffect` yolu Sahne Modu'nda %25 CPU tutuyordu, hedef < %15
+/// (docs/manual_tests/M5.md). Görünüm kendi ekran saatiyle (`displayLink`) kare üretir; SwiftUI gövdesi yalnız
 /// girdiler değişince çalışır. Enstrümantal parçada üç nokta (Visual); Metal yoksa Visual stile düşer.
-public struct FisheyeLyricsView: View {
+public struct MetalLyricsView: View {
+    let style: LyricsStyle
     let timeline: LyricsTimeline
     let colors: LyricsColors
     let appearance: LyricsAppearance
@@ -122,8 +132,10 @@ public struct FisheyeLyricsView: View {
     let maxFramesPerSecond: Int
     let position: @MainActor () -> TimeInterval
 
-    public init(timeline: LyricsTimeline, colors: LyricsColors = .fallback, appearance: LyricsAppearance = LyricsAppearance(),
-                isPlaying: Bool, maxFramesPerSecond: Int = 60, position: @escaping @MainActor () -> TimeInterval) {
+    public init(style: LyricsStyle, timeline: LyricsTimeline, colors: LyricsColors = .fallback,
+                appearance: LyricsAppearance = LyricsAppearance(), isPlaying: Bool, maxFramesPerSecond: Int = 60,
+                position: @escaping @MainActor () -> TimeInterval) {
+        self.style = style
         self.timeline = timeline
         self.colors = colors
         self.appearance = appearance
@@ -133,20 +145,21 @@ public struct FisheyeLyricsView: View {
     }
 
     public var body: some View {
-        if timeline.document.isInstrumental || FisheyeMetalView.sharedRenderer == nil {
+        if timeline.document.isInstrumental || LyricsMetalView.sharedRenderer == nil {
             TimelineView(.animation(minimumInterval: 1 / Double(max(maxFramesPerSecond, 1)), paused: !isPlaying)) { _ in
                 VisualLyricsView(lines: timeline.lines, frame: timeline.frame(at: position()),
                                  isInstrumental: timeline.document.isInstrumental, colors: colors, appearance: appearance)
             }
         } else {
-            FisheyeMetalRepresentable(timeline: timeline, colors: colors, appearance: appearance, isPlaying: isPlaying,
-                                      maxFramesPerSecond: maxFramesPerSecond, position: position)
-                .accessibilityIdentifier("lyrics.fisheye")
+            LyricsMetalRepresentable(style: style, timeline: timeline, colors: colors, appearance: appearance,
+                                     isPlaying: isPlaying, maxFramesPerSecond: maxFramesPerSecond, position: position)
+                .accessibilityIdentifier("lyrics.\(style.rawValue)")
         }
     }
 }
 
-private struct FisheyeMetalRepresentable: NSViewRepresentable {
+private struct LyricsMetalRepresentable: NSViewRepresentable {
+    let style: LyricsStyle
     let timeline: LyricsTimeline
     let colors: LyricsColors
     let appearance: LyricsAppearance
@@ -154,34 +167,35 @@ private struct FisheyeMetalRepresentable: NSViewRepresentable {
     let maxFramesPerSecond: Int
     let position: @MainActor () -> TimeInterval
 
-    func makeNSView(context: Context) -> FisheyeMetalView {
-        FisheyeMetalView(renderer: FisheyeMetalView.sharedRenderer!)
+    func makeNSView(context: Context) -> LyricsMetalView {
+        LyricsMetalView(renderer: LyricsMetalView.sharedRenderer!)
     }
 
-    func updateNSView(_ view: FisheyeMetalView, context: Context) {
-        view.update(timeline: timeline, colors: colors, appearance: appearance, isPlaying: isPlaying,
+    func updateNSView(_ view: LyricsMetalView, context: Context) {
+        view.update(style: style, timeline: timeline, colors: colors, appearance: appearance, isPlaying: isPlaying,
                     maxFramesPerSecond: maxFramesPerSecond, position: position)
     }
 
-    static func dismantleNSView(_ view: FisheyeMetalView, coordinator: ()) {
+    static func dismantleNSView(_ view: LyricsMetalView, coordinator: ()) {
         view.stop()
     }
 }
 
 /// `CAMetalLayer` destekli görünüm: kendi ekran saatiyle (`NSView.displayLink`) çalarken kare üretir, durunca son kare
 /// kalır. Kare hızı güç bütçesinden (`preferredFrameRateRange`).
-public final class FisheyeMetalView: NSView {
+public final class LyricsMetalView: NSView {
     /// Uygulama boyunca tek renderer (shader bir kez derlenir); Metal yoksa `nil`.
-    @MainActor public static let sharedRenderer: FisheyeRenderer? = {
-        do { return try FisheyeRenderer() } catch {
+    @MainActor public static let sharedRenderer: LyricsMetalRenderer? = {
+        do { return try LyricsMetalRenderer() } catch {
             Log.logger(.rendering).error("Fisheye Metal kurulamadı: \(String(describing: error), privacy: .public)")
             return nil
         }
     }()
 
-    private let renderer: FisheyeRenderer
+    private let renderer: LyricsMetalRenderer
     private let metalLayer = CAMetalLayer()
     private var link: CADisplayLink?
+    private var style = LyricsStyle.fisheye
     private var timeline: LyricsTimeline?
     private var colors = LyricsColors.fallback
     private var lyricsAppearance = LyricsAppearance()
@@ -191,12 +205,12 @@ public final class FisheyeMetalView: NSView {
     /// Üretilen kare sayısı (teşhis, ölçüm).
     public private(set) var frameCount = 0
 
-    init(renderer: FisheyeRenderer) {
+    init(renderer: LyricsMetalRenderer) {
         self.renderer = renderer
         super.init(frame: .zero)
         wantsLayer = true
         metalLayer.device = renderer.device
-        metalLayer.pixelFormat = FisheyeRenderer.pixelFormat
+        metalLayer.pixelFormat = LyricsMetalRenderer.pixelFormat
         metalLayer.isOpaque = false
         metalLayer.framebufferOnly = true
         metalLayer.colorspace = CGColorSpace(name: CGColorSpace.sRGB)
@@ -209,8 +223,9 @@ public final class FisheyeMetalView: NSView {
 
     override public func makeBackingLayer() -> CALayer { metalLayer }
 
-    func update(timeline: LyricsTimeline, colors: LyricsColors, appearance: LyricsAppearance, isPlaying: Bool,
+    func update(style: LyricsStyle, timeline: LyricsTimeline, colors: LyricsColors, appearance: LyricsAppearance, isPlaying: Bool,
                 maxFramesPerSecond: Int, position: @escaping @MainActor () -> TimeInterval) {
+        self.style = style
         self.timeline = timeline
         self.colors = colors
         self.lyricsAppearance = appearance
@@ -268,7 +283,7 @@ public final class FisheyeMetalView: NSView {
 
     private func draw() {
         guard let timeline, window != nil, bounds.width > 0, bounds.height > 0 else { return }
-        renderer.render(layer: metalLayer, timeline: timeline, time: position(), colors: colors, appearance: lyricsAppearance,
+        renderer.render(layer: metalLayer, style: style, timeline: timeline, time: position(), colors: colors, appearance: lyricsAppearance,
                         viewSize: bounds.size, scale: backingScale)
         frameCount += 1
     }

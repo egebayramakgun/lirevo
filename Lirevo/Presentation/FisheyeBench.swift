@@ -69,7 +69,7 @@ enum FisheyeBench {
             let elapsed = ContinuousClock.now - wall0
             let wall = Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) / 1e18
             let frames = metalFrames(in: window.contentView) - frames0
-            let gpu = FisheyeMetalView.sharedRenderer?.recentGPUTimes.sorted() ?? []
+            let gpu = LyricsMetalView.sharedRenderer?.recentGPUTimes.sorted() ?? []
             let gpuMedian = gpu.isEmpty ? 0 : gpu[gpu.count / 2] * 1000
             let summary = String(format: "Fisheye bench: CPU %.1f%% (1 çekirdek = %%100), %.1f kare/sn, GPU medyan %.2f ms, bellek %.0f MB, ekran %.0fx%.0f pt @%.0fx, stil %@, hareketi azalt %@, hedef %d fps, %.0f sn",
                                  cpu / wall * 100, Double(frames) / wall, gpuMedian, residentMemoryMB(), size.width, size.height,
@@ -83,7 +83,7 @@ enum FisheyeBench {
     /// Görünüm ağacındaki Metal görünümünün kare sayısı (Visual stilde 0).
     static func metalFrames(in view: NSView?) -> Int {
         guard let view else { return 0 }
-        if let metal = view as? FisheyeMetalView { return metal.frameCount }
+        if let metal = view as? LyricsMetalView { return metal.frameCount }
         return view.subviews.reduce(0) { $0 + metalFrames(in: $1) }
     }
 
