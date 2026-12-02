@@ -280,6 +280,11 @@ struct BalancedFlowLayout: Layout {
         row.map { sizes[$0].width }.reduce(0, +) + spacing * CGFloat(max(row.count - 1, 0))
     }
 
+    /// Bölmede genişlik toleransı. Ölçümde bildirilen genişlik (en geniş sıra) yerleşimde piksele yuvarlanmış ve farklı
+    /// toplama sırasıyla geri gelir; tolerans olmadan sınırdaki kelime yeni sıraya düşer, fazladan sıra ayrılan
+    /// yüksekliğin dışına (sonraki satırın üstüne) taşar.
+    static let tolerance: CGFloat = 1
+
     /// Satırlara bölme: önce `maxWidth` ile açgözlü, sonra aynı satır sayısını veren en dar genişlik (ikili arama).
     static func rows(_ widths: [CGFloat], maxWidth: CGFloat, spacing: CGFloat) -> [[Int]] {
         func greedy(_ limit: CGFloat) -> [[Int]] {
@@ -288,7 +293,7 @@ struct BalancedFlowLayout: Layout {
             var width: CGFloat = 0
             for (i, w) in widths.enumerated() {
                 let next = current.isEmpty ? w : width + spacing + w
-                if !current.isEmpty, next > limit {
+                if !current.isEmpty, next > limit + tolerance {
                     rows.append(current)
                     current = [i]
                     width = w

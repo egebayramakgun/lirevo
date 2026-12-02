@@ -66,6 +66,22 @@ extension GPUSuites {
         #expect(BalancedFlowLayout.rows([500], maxWidth: 100, spacing: 10) == [[0]])
     }
 
+    /// M5-T9 elle test bulgusu: düzen ölçümde dengeli genişliği (satırların en genişi) bildirir, yerleşimde o genişlik
+    /// (piksele yuvarlanmış, toplama sırası farklı) geri gelir. Bölme aynı kalmalı; yoksa fazladan bir sıra çıkar ve
+    /// ayrılan yüksekliğin dışına, sonraki satırın üstüne taşar.
+    @Test func balancedRowsStableAtReportedWidth() {
+        let widths: [CGFloat] = [151.37, 88.21, 63.9, 120.44, 97.03, 71.6, 133.12, 58.47]
+        let spacing: CGFloat = 12.32
+        for maxWidth: CGFloat in [400, 520, 640, 800] {
+            let rows = BalancedFlowLayout.rows(widths, maxWidth: maxWidth, spacing: spacing)
+            let reported = rows.map { row in row.map { widths[$0] }.reduce(0, +) + spacing * CGFloat(row.count - 1) }.max()!
+            for placed in [reported, (reported * 2).rounded(.down) / 2, reported - 0.5] {
+                #expect(BalancedFlowLayout.rows(widths, maxWidth: placed, spacing: spacing) == rows,
+                        "maxWidth \(maxWidth), reported \(reported), placed \(placed)")
+            }
+        }
+    }
+
     @Test func wordStates() {
         let tl = Self.timeline
         let line = FocusLine(line: tl.lines[0], frame: tl.frame(at: 2.2), isActive: true, colors: Self.colors, appearance: LyricsAppearance())
