@@ -125,7 +125,8 @@ public actor LyricsService: HealthReporting {
         case .notFound where !resolution.failures.isEmpty: reason = .unreachable
         default: reason = .notFound
         }
-        logger.notice("Söz yok: \(reason.rawValue, privacy: .public), kaynak \(source, privacy: .public), hata \(resolution.failures.count, privacy: .public)")
+        let failures = resolution.failures.map { "\($0.key.rawValue)=\($0.value)" }.sorted().joined(separator: ", ")
+        logger.notice("Söz yok: \(reason.rawValue, privacy: .public), kaynak \(source, privacy: .public), hata [\(failures, privacy: .public)]")
         setStatus(LyricsStatus(trackID: query.trackID, kind: .unavailable(reason)))
         setHealth(reason == .unreachable ? .degraded(reason: "unreachable") : .ok)
         eventBus.publish(LyricsUnavailable(trackID: query.trackID, reason: reason))

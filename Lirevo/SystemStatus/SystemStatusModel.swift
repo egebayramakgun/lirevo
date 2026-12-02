@@ -8,6 +8,9 @@ import Observation
 @Observable
 final class SystemStatusModel {
     private(set) var entries: [HealthEntry] = []
+    /// Her yenilemede artar. Satır açıklamaları (ör. "Söz kaynağı: bu şarkı …") gözlenmeyen kaynaklardan okunur ve
+    /// sağlık değişmeden değişebilir; `entries` eşit kalınca `@Observable` görünümü yenilemez, bu sayaç yeniler.
+    private(set) var revision = 0
 
     var needsAttention: Bool { entries.needsAttention }
 
@@ -22,6 +25,7 @@ final class SystemStatusModel {
 
     func refresh() async {
         entries = await registry.snapshot()
+        revision &+= 1
     }
 
     /// Bir alt sistemin sağlığı değiştikçe listeyi yeniler.

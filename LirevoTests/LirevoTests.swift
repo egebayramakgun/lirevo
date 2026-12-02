@@ -97,6 +97,24 @@ import Testing
         #expect(model.entries.first?.state == .unavailable(reason: "test"))
     }
 
+    /// Söz servisi sağlık aynı kalırken (`ok`) açıklama değiştiğinde de `HealthChanged` yayınlar; görünüm yenilensin
+    /// diye her olayda `revision` artmalı (M5-T9 elle test bulgusu: "Söz kaynağı" satırı eski şarkıda kalıyordu).
+    @Test func modelRevisionAdvancesWhenHealthIsUnchanged() async {
+        let bus = EventBus()
+        let registry = HealthRegistry()
+        await registry.register(SampleHealthService(id: .lyrics, health: .ok, eventBus: bus))
+        let model = SystemStatusModel(registry: registry, eventBus: bus)
+        model.startObserving()
+        defer { model.stopObserving() }
+        await model.refresh()
+        let before = model.revision
+
+        bus.publish(HealthChanged(subsystem: .lyrics, state: .ok))
+
+        #expect(await eventually { model.revision > before })
+        #expect(model.entries.first?.state == .ok)
+    }
+
     @Test func releaseConfigurationRegistersOnlyRealServices() async throws {
         let root = FileManager.default.temporaryDirectory.appending(path: "LirevoAppTests-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }

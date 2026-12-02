@@ -106,7 +106,7 @@ final class LyricsOverlayController {
 
     func lyricsReady(_ document: LyricsDocument) {
         guard document.trackID == currentTrackID else { return }
-        logger.info("Sözler gösteriliyor: \(document.lines.count, privacy: .public) satır, \(document.quality.rawValue, privacy: .public)")
+        logger.notice("Sözler gösteriliyor: \(document.lines.count, privacy: .public) satır, \(document.quality.rawValue, privacy: .public)")
         withAnimation(.easeIn(duration: 0.3)) { model.timeline = LyricsTimeline(document: document) }
         updateVisibility()
     }

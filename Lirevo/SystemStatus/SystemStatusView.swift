@@ -16,6 +16,8 @@ struct SystemStatusView: View {
     static let windowID = "systemStatus"
 
     var body: some View {
+        // Açıklamalar her `HealthChanged`'te yeniden okunsun (sağlık aynı kalsa da): bkz. `SystemStatusModel.revision`.
+        let _ = model.revision
         VStack(alignment: .leading, spacing: 0) {
             List(model.entries) { entry in
                 SystemStatusRow(entry: entry, action: action(entry), detail: detail(entry))

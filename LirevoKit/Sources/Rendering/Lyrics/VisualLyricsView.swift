@@ -92,9 +92,7 @@ public struct VisualLyricsView: View {
                     }
                 }
                 .id(focus)
-                .transition(appearance.reduceMotion ? .opacity : .asymmetric(
-                    insertion: .offset(y: appearance.fontSize * 0.8).combined(with: .opacity),
-                    removal: .offset(y: -appearance.fontSize * 0.8).combined(with: .opacity)))
+                .transition(Self.lineTransition(appearance))
             }
         }
         .animation(appearance.reduceMotion ? .easeInOut(duration: 0.24) : .spring(response: 0.45, dampingFraction: 0.85),
@@ -102,6 +100,23 @@ public struct VisualLyricsView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("lyrics.visual")
+    }
+
+    /// Satır geçişi: eski grup (odak + sonraki satır) hızla söner, yeni grup ondan sonra alttan gelir. İkisi aynı anda
+    /// görünmez; yoksa geçiş boyunca eski ve yeni satırlar üst üste biner (M5-T9 elle test bulgusu, hızlı satırlarda
+    /// sürekli). Hareketi Azalt'ta yalnız opaklık.
+    static let removalDuration = 0.12
+
+    static func lineTransition(_ appearance: LyricsAppearance) -> AnyTransition {
+        let removal = AnyTransition.opacity.animation(.easeIn(duration: removalDuration))
+        if appearance.reduceMotion {
+            return .asymmetric(insertion: .opacity.animation(.easeOut(duration: 0.2).delay(removalDuration)), removal: removal)
+        }
+        return .asymmetric(
+            insertion: AnyTransition.offset(y: appearance.fontSize * 0.6).combined(with: .opacity)
+                .animation(.spring(response: 0.4, dampingFraction: 0.9).delay(removalDuration)),
+            removal: AnyTransition.offset(y: -appearance.fontSize * 0.4).combined(with: .opacity)
+                .animation(.easeIn(duration: removalDuration)))
     }
 
     /// SF Pro Rounded, yarı kalın (varsayılan sahne, docs/backend_schema.md §4).
