@@ -364,7 +364,12 @@ struct SceneFrame: Sendable {
   - Eliptik lens, güç 0,35: dikey yarıçap yüksekliğin %40'ı, yatay yarıçap satır genişliğinin %60'ı (dairesel lens sütundan dar kalınca kelimeleri yamultuyordu).
   - Enstrümantal parça ve Metal yoksa Visual stile düşer. Hareketi Azalt: lens ve kayma kapalı.
   - Ölçüm (M1 Pro, 1728×1117 pt @2x, 60 fps, Release): süreç CPU'su %10,6–11,5, GPU medyanı 0,63 ms/kare. SwiftUI `distortionEffect` sürümü %50'ydi (kayan ölçekte harf bitmap'leri her karede yeniden üretiliyordu), basamaklı ölçekle %25 — lensin altında her karede bir şey değişince taban maliyeti ~%20 (`docs/manual_tests/M5.md`).
-- `Fisheye Visual`: Fisheye + SymbolMapper simgeleri.
+- `Fisheye Visual` (M5-T12): Fisheye + satır sonunda `SymbolMapper` simgeleri (`Rendering/Lyrics/LyricsIcons.swift`).
+  - Satır başına en çok 2 farklı kavram, kelime sırasıyla. Satır dokusunda simgeler için yuva ayrılır (dengeli bölmeye kelime gibi katılır; satırla birlikte ortalanır).
+  - Simgeler ayrı geçişte aynı lensle çizilir. SF Symbol beyaz şablon olarak rasterleştirilip shader'da renklenir (aktif satırda vurgu, geçmişte söz rengi); emoji kendi renkleriyle. Dokular önbellekte.
+  - Aktif satırda simge, kelimesi söylenince yayla 1,2×'e "pop" eder (response 0,22, damping 0,55; ~220 ms'de tepe). Geçmiş satırda 1× ve %40 opak; gelecekte ve henüz söylenmemiş kelimede gizli.
+  - Eşleme sözler gelince `LyricsOverlayController`'da asenkron; parça değiştiyse sonuç atılır. `lyrics.preferEmoji` açıksa SF Symbol yerine emoji.
+  - Ölçüm (aynı bench, `-LirevoBenchStyle fisheyeVisual`): CPU %6,8, GPU 0,9–1,8 ms.
 - `Visual`: Düz satırlar, eşleşen kelimenin yanında SF Symbol/emoji "pop" (yay animasyonu, 220 ms).
 - `estimated` kalitede kelime geçişi yumuşak dolma; `exact` kalitede keskin yanma.
 - Hareketi Azalt açıksa: 3D ve lens kapalı, yalnız renk geçişi.

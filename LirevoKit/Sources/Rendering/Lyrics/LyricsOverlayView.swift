@@ -13,6 +13,8 @@ public final class LyricsPresentationModel {
     public var colors: LyricsColors = .fallback
     public var appearance = LyricsAppearance()
     public var style: LyricsStyle = .visual
+    /// Fisheye Visual simgeleri (eşleyici sözlerden sonra doldurur); başka parçanınsa çizilmez.
+    public var icons: LyricsIconSet?
     /// Çalmıyorken zaman durur, görünüm kare üretmez.
     public var isPlaying = false
     /// Güç bütçesinin kare hızı (M4-T7).
@@ -42,8 +44,8 @@ public struct LyricsOverlayView: View {
                                          isInstrumental: timeline.document.isInstrumental, colors: model.colors,
                                          appearance: model.appearance)
                     }
-                case .fisheye, .ship:
-                    MetalLyricsView(style: model.style, timeline: timeline, colors: model.colors,
+                case .fisheye, .ship, .fisheyeVisual:
+                    MetalLyricsView(style: model.style, timeline: timeline, icons: model.icons, colors: model.colors,
                                     appearance: model.appearance, isPlaying: model.isPlaying,
                                     maxFramesPerSecond: model.maxFramesPerSecond, position: model.position)
                 }

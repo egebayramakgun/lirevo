@@ -63,11 +63,12 @@ final class AppEnvironment {
         analysisMonitor = AnalysisMonitor(eventBus: eventBus)
         overlay = OverlayController(eventBus: eventBus)
         let clock = nowPlaying.clock
-        lyricsOverlay = LyricsOverlayController(eventBus: eventBus, position: { clock.reading().lyricsPosition })
         power = PowerGovernor(eventBus: eventBus)
         screenSleep = ScreenSleepMonitor(eventBus: eventBus)
         symbols = SymbolMapper(database: database,
                                userSeedURL: storage.applicationSupport.appending(path: "symbols/seed.json"))
+        lyricsOverlay = LyricsOverlayController(eventBus: eventBus, position: { clock.reading().lyricsPosition },
+                                                symbols: symbols)
 
         #if DEBUG || LIREVO_BENCH
         // M5-T10 Fisheye CPU ölçümü: diğer servisler başlamaz (ölçüme karışmasın).

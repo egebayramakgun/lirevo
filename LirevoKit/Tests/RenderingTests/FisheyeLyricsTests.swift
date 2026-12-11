@@ -3,6 +3,7 @@
 import Foundation
 import Lyrics
 import SwiftUI
+import Language
 import Testing
 @testable import Rendering
 
@@ -102,7 +103,8 @@ import Testing
         #expect(LyricsStyle(setting: "fisheye") == .fisheye)
         #expect(LyricsStyle(setting: "visual") == .visual)
         #expect(LyricsStyle(setting: "ship") == .ship)
-        #expect(LyricsStyle(setting: "fisheyeVisual") == nil)   // M5-T12'ye kadar
+        #expect(LyricsStyle(setting: "fisheyeVisual") == .fisheyeVisual && LyricsStyle.fisheyeVisual.isMetal)
+        #expect(LyricsStyle(setting: "other") == nil)
         #expect(LyricsStyle.ship.isMetal && LyricsStyle.fisheye.isMetal && !LyricsStyle.visual.isMetal)
         #expect(LyricsStyle(setting: nil) == nil)
         #expect(LyricsAppearance(fontSize: 44).contentHeight(for: .fisheye) > LyricsAppearance(fontSize: 44).contentHeight(for: .visual))
@@ -198,6 +200,63 @@ import Testing
     }
 }
 
+@MainActor
+@Suite struct FisheyeVisualIconTests {
+    static func match(_ concept: String, _ symbol: String?, _ emoji: String) -> SymbolMatch {
+        SymbolMatch(symbol: symbol, emoji: emoji, source: .seed, score: 1, concept: concept)
+    }
+
+    /// Satır başına en çok iki farklı kavram, kelime sırasıyla; "emoji tercih et" SF Symbol'ü bırakır.
+    @Test func iconSetPicksFirstDistinctConcepts() {
+        let heart = Self.match("heart", "heart.fill", "❤️"), rain = Self.match("rain", "cloud.rain.fill", "🌧️")
+        let star = Self.match("star", "star.fill", "⭐")
+        let set = LyricsIconSet.make(trackID: "t", matches: [[nil, heart, heart, rain, star], [], [nil]], preferEmoji: false)
+        #expect(set.lines[0] == [LineIcon(wordIndex: 1, symbol: "heart.fill", emoji: "❤️"),
+                                 LineIcon(wordIndex: 3, symbol: "cloud.rain.fill", emoji: "🌧️")])
+        #expect(set.lines[1].isEmpty && set.lines[2].isEmpty && set.icons(forLine: 9).isEmpty)
+        let emoji = LyricsIconSet.make(trackID: "t", matches: [[heart]], preferEmoji: true)
+        #expect(emoji.lines[0][0].symbol == nil && emoji.lines[0][0].emoji == "❤️")
+    }
+
+    /// Pop: kelime söylenince 0'dan aşmalı yayla 1,2'ye (220 ms civarında tepe); geçmiş satır 1× %40; gelecek gizli.
+    @Test func iconPopFollowsTheWord() {
+        #expect(IconPop.popScale(0) == 0)
+        let samples = stride(from: 0.0, through: 1.0, by: 0.005).map(IconPop.popScale)
+        #expect(samples.max()! > 1.25 && samples.max()! < 1.45)          // aşma
+        #expect(abs(IconPop.popScale(0.6) - 1.2) < 0.02)                 // yerleşti
+        let tl = GPUSuites.VisualLyricsSnapshotTests.timeline
+        let line = tl.lines[1]                                          // "Paper ships are sailing out" 5–7,6
+        let icon = LineIcon(wordIndex: 1, symbol: "ferry.fill", emoji: "⛴️")   // "ships" 5,6
+        #expect(IconPop.state(icon, line: line, lineIndex: 1, frame: tl.frame(at: 5.3)).opacity == 0)   // kelime gelmedi
+        let popping = IconPop.state(icon, line: line, lineIndex: 1, frame: tl.frame(at: 5.7))
+        #expect(popping.opacity == 1 && popping.scale > 0.5)
+        #expect(IconPop.state(icon, line: line, lineIndex: 1, frame: tl.frame(at: 9.5)) == (1, 0.4))     // geçmiş
+        #expect(IconPop.state(icon, line: line, lineIndex: 1, frame: tl.frame(at: 2.0)).opacity == 0)   // gelecek
+    }
+
+    /// Simge yuvaları satırla birlikte ortalanır ve son kelimeden sonra gelir; doku kaplamasına çizilmez.
+    @Test func rasterReservesIconSlotsAfterTheWords() {
+        let line = GPUSuites.VisualLyricsSnapshotTests.lines[1]
+        let plain = LyricLineRaster.make(line, fontSize: 40, maxWidth: 900, scale: 1)
+        let withIcons = LyricLineRaster.make(line, fontSize: 40, maxWidth: 900, scale: 1, iconSlots: 2)
+        #expect(plain.icons.isEmpty && withIcons.icons.count == 2)
+        #expect(withIcons.words.count == plain.words.count)
+        #expect(withIcons.icons[0].x0 > withIcons.words.last!.x1 && withIcons.icons[1].x0 > withIcons.icons[0].x1)
+        #expect(withIcons.width > plain.width)
+        let first = withIcons.words.first!.x0, last = withIcons.icons.last!.x1
+        #expect(abs((first + last) / 2 - Float(withIcons.width) / 2) < 2)          // birlikte ortalı
+    }
+
+    @Test func iconTexturesRasterizeSymbolsAndEmoji() throws {
+        let symbol = try #require(IconTextures.rasterize(LineIcon(wordIndex: 0, symbol: "heart.fill", emoji: "❤️"), side: 64))
+        #expect(symbol.1 && symbol.0.contains { $0 > 200 })               // beyaz şablon
+        let emoji = try #require(IconTextures.rasterize(LineIcon(wordIndex: 0, symbol: nil, emoji: "🌧️"), side: 64))
+        #expect(!emoji.1 && stride(from: 3, to: emoji.0.count, by: 4).contains { emoji.0[$0] > 200 })
+        let missing = try #require(IconTextures.rasterize(LineIcon(wordIndex: 0, symbol: "no.such.symbol.x", emoji: "⭐"), side: 32))
+        #expect(!missing.1)                                                // bulunamayan sembol → emoji
+    }
+}
+
 extension GPUSuites {
 @MainActor
 @Suite(.serialized) struct FisheyeSnapshotTests {
@@ -235,6 +294,38 @@ extension GPUSuites {
     @Test func shipSettled() throws { try snapshots.assertSnapshot(try ship(at: 6.6), "ship-settled") }
     /// Ship: satır 1'den 2'ye kayarken.
     @Test func shipMidScroll() throws { try snapshots.assertSnapshot(try ship(at: 8.55), "ship-mid-scroll") }
+    static let icons = LyricsIconSet(trackID: "t", lines: [
+        [LineIcon(wordIndex: 1, symbol: "ferry.fill", emoji: "⛴️")],                               // "gemiler"
+        [LineIcon(wordIndex: 1, symbol: "ferry.fill", emoji: "⛴️"), LineIcon(wordIndex: 3, symbol: nil, emoji: "⛵")],
+        [LineIcon(wordIndex: 3, symbol: "lightbulb.fill", emoji: "💡")],                         // "lights"
+        [],
+    ])
+
+    func fisheyeVisual(at time: TimeInterval) throws -> CGImage {
+        let renderer = try LyricsMetalRenderer()
+        let image = renderer.renderImage(style: .fisheyeVisual, timeline: GPUSuites.VisualLyricsSnapshotTests.timeline, time: time,
+                                         colors: GPUSuites.VisualLyricsSnapshotTests.colors,
+                                         appearance: LyricsAppearance(fontSize: 44, maxWidth: 760),
+                                         size: Self.size, scale: 1, background: SIMD3(0.35, 0.42, 0.5), icons: Self.icons)
+        return try #require(image)
+    }
+
+    /// Fisheye Visual: aktif satırda "ships" simgesi 1,2× (vurgu rengi), "sailing" emojisi pop ortasında; üstte geçmiş
+    /// satırın simgesi %40; alttaki gelecek satırın simgesi gizli.
+    @Test func fisheyeVisualActiveLine() throws { try snapshots.assertSnapshot(try fisheyeVisual(at: 6.5), "fisheye-visual-active") }
+    /// Başka parçanın simgeleri çizilmez (Fisheye ile aynı görüntü değil, ama simgesiz).
+    @Test func iconsOfAnotherTrackAreIgnored() throws {
+        let renderer = try LyricsMetalRenderer()
+        let tl = GPUSuites.VisualLyricsSnapshotTests.timeline
+        let appearance = LyricsAppearance(fontSize: 44, maxWidth: 760)
+        let other = LyricsIconSet(trackID: "other", lines: Self.icons.lines)
+        let a = try #require(renderer.renderImage(style: .fisheyeVisual, timeline: tl, time: 6.5, colors: .fallback, appearance: appearance,
+                                                  size: Self.size, background: SIMD3(0, 0, 0), icons: other))
+        let b = try #require(renderer.renderImage(style: .fisheye, timeline: tl, time: 6.5, colors: .fallback, appearance: appearance,
+                                                  size: Self.size, background: SIMD3(0, 0, 0)))
+        #expect(a.dataProvider?.data as Data? == b.dataProvider?.data as Data?)
+    }
+
     /// Ship, Hareketi Azalt: düz duvar, büyüme ve parıltı yok.
     @Test func shipReduceMotion() throws { try snapshots.assertSnapshot(try ship(at: 6.6, reduceMotion: true), "ship-reduce-motion") }
 

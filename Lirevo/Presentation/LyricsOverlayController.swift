@@ -2,6 +2,7 @@
 
 import AppKit
 import Core
+import Language
 import Lyrics
 import NowPlaying
 import os
@@ -17,11 +18,14 @@ import SwiftUI
 ///   aynı kural; tam `VisibilityPolicy` sonra).
 /// - Parça değişince eski sözler hemen kalkar; yeni parçanın `LyricsReady`'si gelince görünür.
 /// - Renkler paletten, kare hızı güç bütçesinden; ekranlar uyurken kare üretilmez.
-/// - Konum ve stil ayarları (M7) gelene kadar: ortada, 44 pt; stil `lyrics.style` (`visual` varsayılan, `fisheye`),
-///   `defaults write` ile değişir ve görünürken 1 sn içinde uygulanır.
+/// - Konum ve stil ayarları (M7) gelene kadar: ortada, 44 pt; stil `lyrics.style` (`visual` varsayılan, `fisheye`,
+///   `ship`, `fisheyeVisual`) ve `lyrics.preferEmoji` `defaults write` ile değişir, görünürken 1 sn içinde uygulanır.
+/// - Sözler gelince kelime simgeleri `SymbolMapper` ile asenkron bulunur (M5-T12); sonuç parça değiştiyse atılır.
 @MainActor
 final class LyricsOverlayController {
     static let styleKey = "lyrics.style"
+    /// Şemadaki `icons.preferEmoji` (docs/backend_schema.md §4); varsayılan kapalı.
+    static let preferEmojiKey = "lyrics.preferEmoji"
 
     let model = LyricsPresentationModel()
     let windows: OverlayWindowManager
@@ -37,12 +41,19 @@ final class LyricsOverlayController {
     private var prefsTask: Task<Void, Never>?
     private var reduceMotionObserver: NSObjectProtocol?
     private let logger = Log.logger(.presentation)
+    private let symbols: SymbolMapper?
+    private var iconTask: Task<Void, Never>?
+    /// Son parçanın eşleşmeleri (emoji tercihi değişince simgeler yeniden kurulur).
+    private var lastMatches: (trackID: String, matches: [[SymbolMatch?]])?
+    private var preferEmoji = false
 
     init(eventBus: EventBus, position: @escaping @MainActor () -> TimeInterval, idleDelay: Duration = .seconds(30),
-         defaults: UserDefaults = .standard,
+         defaults: UserDefaults = .standard, symbols: SymbolMapper? = nil,
          reduceMotion: @escaping @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }) {
         self.eventBus = eventBus
         self.defaults = defaults
+        self.symbols = symbols
+        preferEmoji = defaults.bool(forKey: Self.preferEmojiKey)
         self.idleDelay = idleDelay
         self.reduceMotion = reduceMotion
         model.position = position
@@ -98,6 +109,11 @@ final class LyricsOverlayController {
 
     /// `lyrics.style` değiştiyse uygular; pencere yüksekliği stile bağlı olduğu için pencereler yeniden kurulur.
     func reloadStyle() {
+        let emoji = defaults.bool(forKey: Self.preferEmojiKey)
+        if emoji != preferEmoji {
+            preferEmoji = emoji
+            if let lastMatches { model.icons = LyricsIconSet.make(trackID: lastMatches.trackID, matches: lastMatches.matches, preferEmoji: emoji) }
+        }
         let style = LyricsStyle(setting: defaults.string(forKey: Self.styleKey)) ?? .visual
         guard style != model.style else { return }
         logger.notice("Söz stili: \(style.rawValue, privacy: .public)")
@@ -110,6 +126,7 @@ final class LyricsOverlayController {
         tasks = []
         prefsTask?.cancel()
         prefsTask = nil
+        iconTask?.cancel()
         hideTask?.cancel()
         if let reduceMotionObserver { NSWorkspace.shared.notificationCenter.removeObserver(reduceMotionObserver) }
         reduceMotionObserver = nil
@@ -119,6 +136,8 @@ final class LyricsOverlayController {
     func trackChanged(_ trackID: String) {
         guard trackID != currentTrackID else { return }
         currentTrackID = trackID
+        iconTask?.cancel()
+        model.icons = nil
         withAnimation(.easeOut(duration: 0.3)) { model.timeline = nil }
         updateVisibility()
     }
@@ -128,7 +147,26 @@ final class LyricsOverlayController {
         logger.notice("Sözler gösteriliyor: \(document.lines.count, privacy: .public) satır, \(document.quality.rawValue, privacy: .public)")
         withAnimation(.easeIn(duration: 0.3)) { model.timeline = LyricsTimeline(document: document) }
         updateVisibility()
+        findIcons(for: document)
     }
+
+    /// Kelime simgeleri (Fisheye Visual): eşleyici asenkron; bittiğinde parça hâlâ aynıysa modele yazılır.
+    private func findIcons(for document: LyricsDocument) {
+        iconTask?.cancel()
+        guard let symbols else { return }
+        iconTask = Task { [weak self] in
+            let matches = await symbols.matches(for: document)
+            guard !Task.isCancelled, let self, self.currentTrackID == document.trackID else { return }
+            self.lastMatches = (document.trackID, matches)
+            let icons = LyricsIconSet.make(trackID: document.trackID, matches: matches, preferEmoji: self.preferEmoji)
+            self.model.icons = icons
+            let lines = icons.lines.filter { !$0.isEmpty }.count
+            self.logger.notice("Söz simgeleri: \(lines, privacy: .public)/\(document.lines.count, privacy: .public) satır")
+        }
+    }
+
+    /// Testler: süren simge aramasının bitmesini bekler.
+    func waitForIcons() async { await iconTask?.value }
 
     func lyricsUnavailable(_ trackID: String) {
         guard trackID == currentTrackID else { return }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/// Metal ile çizilen söz stillerinin shader'ları: Fisheye (M5-T10) ve Ship (M5-T11). Çalışma zamanında bir kez derlenir
+/// Metal ile çizilen söz stillerinin shader'ları: Fisheye (M5-T10), Ship (M5-T11) ve Fisheye Visual simgeleri (M5-T12). Çalışma zamanında bir kez derlenir
 /// (docs/trd.md §1 shader yerleşimi: saf Metal shader'lar `Rendering` paketinde Swift metni; `swift test` Metal
 /// Toolchain istemez).
 ///
@@ -157,6 +157,46 @@ enum LyricsMetalShader {
         float2 uv = (q - (line.center - line.size * 0.5)) / line.size;
         if (any(uv < 0.0) || any(uv > 1.0)) { discard_fragment(); }
         float4 color = shadeLine(line, coverage, uv * line.textureSize) * edgeFade(in.position.y, frame.viewSize.y);
+        if (color.a <= 0.0) { discard_fragment(); }
+        return color;
+    }
+
+    // MARK: Fisheye Visual simgeleri
+
+    struct IconUniforms {
+        float2 center;       // görünümde piksel
+        float2 size;         // görünümde piksel (ölçek 1'de)
+        float expand;        // lensin en büyük kayması (piksel)
+        float opacity;
+        float scale;         // pop ölçeği
+        float isTemplate;    // 1: SF Symbol şablonu (tint ile renklenir), 0: emoji
+        float4 tint;
+    };
+
+    vertex LineOut fisheyeIconVertex(uint vid [[vertex_id]],
+                                     constant FrameUniforms &frame [[buffer(0)]],
+                                     constant IconUniforms &icon [[buffer(1)]]) {
+        float2 corner = float2(vid & 1, (vid >> 1) & 1);
+        float2 half_ = icon.size * icon.scale * 0.5 + icon.expand;
+        float2 p = clamp(icon.center - half_ + corner * half_ * 2.0, float2(0.0), frame.viewSize);
+        LineOut out;
+        out.position = float4(p.x / frame.viewSize.x * 2.0 - 1.0, 1.0 - p.y / frame.viewSize.y * 2.0, 0.0, 1.0);
+        out.viewPoint = p;
+        out.uv = float2(0.0);
+        return out;
+    }
+
+    fragment float4 fisheyeIconFragment(LineOut in [[stage_in]],
+                                        constant FrameUniforms &frame [[buffer(0)]],
+                                        constant IconUniforms &icon [[buffer(1)]],
+                                        texture2d<float> image [[texture(0)]]) {
+        float2 q = lensSource(in.viewPoint, frame.viewSize * 0.5, frame.lensRadius, frame.lensPower);
+        float2 size = icon.size * icon.scale;
+        float2 uv = (q - (icon.center - size * 0.5)) / size;
+        if (any(uv < 0.0) || any(uv > 1.0)) { discard_fragment(); }
+        float4 c = image.sample(coverageSampler, uv);         // önceden çarpılmış
+        float4 color = icon.isTemplate > 0.5 ? float4(icon.tint.rgb * c.a, c.a) : c;
+        color *= icon.opacity * edgeFade(in.position.y, frame.viewSize.y);
         if (color.a <= 0.0) { discard_fragment(); }
         return color;
     }

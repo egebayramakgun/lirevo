@@ -8,11 +8,13 @@ import QuartzCore
 import SwiftUI
 import os
 
-/// Söz stili (docs/backend_schema.md §4 `lyrics.style`). Fisheye Visual sonraki görevde (M5-T12).
+/// Söz stili (docs/backend_schema.md §4 `lyrics.style`).
 public enum LyricsStyle: String, Sendable, CaseIterable {
     case visual
     case fisheye
     case ship
+    /// Fisheye + satır sonunda kelime simgeleri (M5-T12).
+    case fisheyeVisual
 
     /// Metal ile çizilen stiller (`MetalLyricsView`); diğerleri SwiftUI.
     public var isMetal: Bool { self != .visual }
@@ -126,17 +128,19 @@ enum FisheyeStack {
 public struct MetalLyricsView: View {
     let style: LyricsStyle
     let timeline: LyricsTimeline
+    let icons: LyricsIconSet?
     let colors: LyricsColors
     let appearance: LyricsAppearance
     let isPlaying: Bool
     let maxFramesPerSecond: Int
     let position: @MainActor () -> TimeInterval
 
-    public init(style: LyricsStyle, timeline: LyricsTimeline, colors: LyricsColors = .fallback,
+    public init(style: LyricsStyle, timeline: LyricsTimeline, icons: LyricsIconSet? = nil, colors: LyricsColors = .fallback,
                 appearance: LyricsAppearance = LyricsAppearance(), isPlaying: Bool, maxFramesPerSecond: Int = 60,
                 position: @escaping @MainActor () -> TimeInterval) {
         self.style = style
         self.timeline = timeline
+        self.icons = icons
         self.colors = colors
         self.appearance = appearance
         self.isPlaying = isPlaying
@@ -151,7 +155,7 @@ public struct MetalLyricsView: View {
                                  isInstrumental: timeline.document.isInstrumental, colors: colors, appearance: appearance)
             }
         } else {
-            LyricsMetalRepresentable(style: style, timeline: timeline, colors: colors, appearance: appearance,
+            LyricsMetalRepresentable(style: style, timeline: timeline, icons: icons, colors: colors, appearance: appearance,
                                      isPlaying: isPlaying, maxFramesPerSecond: maxFramesPerSecond, position: position)
                 .accessibilityIdentifier("lyrics.\(style.rawValue)")
         }
@@ -161,6 +165,7 @@ public struct MetalLyricsView: View {
 private struct LyricsMetalRepresentable: NSViewRepresentable {
     let style: LyricsStyle
     let timeline: LyricsTimeline
+    let icons: LyricsIconSet?
     let colors: LyricsColors
     let appearance: LyricsAppearance
     let isPlaying: Bool
@@ -172,7 +177,7 @@ private struct LyricsMetalRepresentable: NSViewRepresentable {
     }
 
     func updateNSView(_ view: LyricsMetalView, context: Context) {
-        view.update(style: style, timeline: timeline, colors: colors, appearance: appearance, isPlaying: isPlaying,
+        view.update(style: style, timeline: timeline, icons: icons, colors: colors, appearance: appearance, isPlaying: isPlaying,
                     maxFramesPerSecond: maxFramesPerSecond, position: position)
     }
 
@@ -197,6 +202,7 @@ public final class LyricsMetalView: NSView {
     private var link: CADisplayLink?
     private var style = LyricsStyle.fisheye
     private var timeline: LyricsTimeline?
+    private var icons: LyricsIconSet?
     private var colors = LyricsColors.fallback
     private var lyricsAppearance = LyricsAppearance()
     private var isPlaying = false
@@ -223,10 +229,11 @@ public final class LyricsMetalView: NSView {
 
     override public func makeBackingLayer() -> CALayer { metalLayer }
 
-    func update(style: LyricsStyle, timeline: LyricsTimeline, colors: LyricsColors, appearance: LyricsAppearance, isPlaying: Bool,
+    func update(style: LyricsStyle, timeline: LyricsTimeline, icons: LyricsIconSet?, colors: LyricsColors, appearance: LyricsAppearance, isPlaying: Bool,
                 maxFramesPerSecond: Int, position: @escaping @MainActor () -> TimeInterval) {
         self.style = style
         self.timeline = timeline
+        self.icons = icons
         self.colors = colors
         self.lyricsAppearance = appearance
         self.isPlaying = isPlaying
@@ -284,7 +291,7 @@ public final class LyricsMetalView: NSView {
     private func draw() {
         guard let timeline, window != nil, bounds.width > 0, bounds.height > 0 else { return }
         renderer.render(layer: metalLayer, style: style, timeline: timeline, time: position(), colors: colors, appearance: lyricsAppearance,
-                        viewSize: bounds.size, scale: backingScale)
+                        viewSize: bounds.size, scale: backingScale, icons: icons)
         frameCount += 1
     }
 }

@@ -44,6 +44,17 @@ struct LyricsLineUniforms {
     var secondary: SIMD4<Float>
 }
 
+/// MSL `IconUniforms` ile birebir.
+struct LyricsIconUniforms {
+    var center: SIMD2<Float>
+    var size: SIMD2<Float>
+    var expand: Float
+    var opacity: Float
+    var scale: Float
+    var isTemplate: Float
+    var tint: SIMD4<Float>
+}
+
 public enum LyricsMetalError: Error {
     case noDevice
     case compile(String)
@@ -95,7 +106,7 @@ enum ShipWall {
     }
 }
 
-/// Metal ile çizilen söz stilleri: Fisheye (M5-T10) ve Ship (M5-T11); docs/spikes/S6.md "Metal yolu".
+/// Metal ile çizilen söz stilleri: Fisheye (M5-T10), Ship (M5-T11), Fisheye Visual (M5-T12); docs/spikes/S6.md "Metal yolu".
 ///
 /// - Satır dokuları (`LyricLineRaster`) bir kez üretilir ve görünür satırlar için önbellekte tutulur; karelerde yazı
 ///   işi yoktur. Uzak (küçük) satırlar mipmap'ten örneklenir. Dokular ekran ölçeğinin 1,5 katında (Fisheye lensi
@@ -123,6 +134,8 @@ public final class LyricsMetalRenderer {
     private let fisheyePipeline: MTLRenderPipelineState
     private let shipPipeline: MTLRenderPipelineState
     private let scrimPipeline: MTLRenderPipelineState
+    private let iconPipeline: MTLRenderPipelineState
+    private let iconTextures: IconTextures
     private var textures: [Int: (raster: LyricLineRaster, texture: MTLTexture)] = [:]
     private var cacheKey: CacheKey?
     private let timings = OSAllocatedUnfairLock(initialState: [Double]())
@@ -161,6 +174,8 @@ public final class LyricsMetalRenderer {
         fisheyePipeline = try pipeline("fisheyeLineVertex", "fisheyeLineFragment")
         shipPipeline = try pipeline("shipLineVertex", "shipLineFragment")
         scrimPipeline = try pipeline("lyricsScrimVertex", "lyricsScrimFragment")
+        iconPipeline = try pipeline("fisheyeIconVertex", "fisheyeIconFragment")
+        iconTextures = IconTextures(device: device, queue: queue)
     }
 
     static func library(for device: MTLDevice) throws -> MTLLibrary {
@@ -175,10 +190,11 @@ public final class LyricsMetalRenderer {
         }
     }
 
-    /// Bir kareyi `texture`'a kodlar. `viewSize` pt, `scale` piksel/pt. `style` Fisheye ya da Ship (diğerleri Fisheye
-    /// gibi çizilir; SwiftUI stilleri bu yoldan geçmez).
+    /// Bir kareyi `texture`'a kodlar. `viewSize` pt, `scale` piksel/pt. `style` Fisheye, Fisheye Visual ya da Ship
+    /// (SwiftUI stilleri bu yoldan geçmez). `icons` yalnız Fisheye Visual'da ve aynı parçaya aitse çizilir.
     public func encode(into buffer: MTLCommandBuffer, texture: MTLTexture, style: LyricsStyle, timeline: LyricsTimeline,
-                       time: TimeInterval, colors: LyricsColors, appearance: LyricsAppearance, viewSize: CGSize, scale: CGFloat) {
+                       time: TimeInterval, colors: LyricsColors, appearance: LyricsAppearance, viewSize: CGSize, scale: CGFloat,
+                       icons: LyricsIconSet? = nil) {
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = texture
         pass.colorAttachments[0].loadAction = .clear
@@ -216,7 +232,10 @@ public final class LyricsMetalRenderer {
 
         let range = ship ? ShipWall.visibleRange(position: position, count: lines.count)
             : FisheyeScroll.visibleRange(position: position, count: lines.count)
-        let entries = range.map { line(at: $0, lines: lines, appearance: appearance, rasterScale: rasterScale) }
+        let iconSet = style == .fisheyeVisual && icons?.trackID == timeline.document.trackID ? icons : nil
+        let entries = range.map {
+            line(at: $0, lines: lines, appearance: appearance, rasterScale: rasterScale, iconSlots: iconSet?.icons(forLine: $0).count ?? 0)
+        }
         // Görünümde (piksel) satır yükseklikleri: doku yüksekliği / örnekleme payı.
         let toView = Float(scale / rasterScale)
         let heights = entries.map { CGFloat(Float($0.raster.height) * toView) }
@@ -228,6 +247,7 @@ public final class LyricsMetalRenderer {
         let expand: Float = ship ? Float(appearance.fontSize * scale) * 0.1
             : max(frameUniforms.lensRadius.x, frameUniforms.lensRadius.y) * Self.lensPower * 0.4
 
+        var iconDraws: [(uniforms: LyricsIconUniforms, texture: MTLTexture)] = []
         encoder.setRenderPipelineState(ship ? shipPipeline : fisheyePipeline)
         encoder.setVertexBytes(&frameUniforms, length: MemoryLayout<LyricsFrameUniforms>.stride, index: 0)
         encoder.setFragmentBytes(&frameUniforms, length: MemoryLayout<LyricsFrameUniforms>.stride, index: 0)
@@ -256,6 +276,34 @@ public final class LyricsMetalRenderer {
             encoder.setVertexBytes(&u, length: MemoryLayout<LyricsLineUniforms>.stride, index: 1)
             encoder.setFragmentBytes(&u, length: MemoryLayout<LyricsLineUniforms>.stride, index: 1)
             encoder.setFragmentTexture(entry.texture, index: 0)
+            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
+
+            // Fisheye Visual: satır sonundaki simgeler (dokudaki yuvaların görünümdeki yeri, satırla aynı ölçekte).
+            if let iconSet {
+                let lineIcons = iconSet.icons(forLine: index)
+                let side = Int(LyricLineRaster.iconSide(fontSize: appearance.fontSize, scale: scale).rounded())
+                for (slot, icon) in zip(raster.icons, lineIcons) {
+                    let state = IconPop.state(icon, line: lines[index], lineIndex: index, frame: frame)
+                    guard state.opacity > 0, state.scale > 0.01,
+                          let image = iconTextures.texture(for: icon, side: max(side, 8)) else { continue }
+                    let slotCenter = SIMD2((slot.x0 + slot.x1) / 2, raster.rowTop + (Float(slot.row) + 0.5) * raster.rowHeight)
+                    let offset = (slotCenter - u.textureSize / 2) * toView * Float(lineScale(distance))
+                    let iconSide = (slot.x1 - slot.x0) * toView * Float(lineScale(distance))
+                    let active = frame.lineIndex == index
+                    let tint = active ? SIMD4(colors.highlight.float, 1) : SIMD4(colors.lyric.float, 1)
+                    iconDraws.append((LyricsIconUniforms(
+                        center: u.center + offset, size: SIMD2(iconSide, iconSide), expand: expand,
+                        opacity: Float(state.opacity * opacity), scale: Float(state.scale), isTemplate: image.isTemplate ? 1 : 0,
+                        tint: tint), image.texture))
+                }
+            }
+        }
+        guard !iconDraws.isEmpty else { return }
+        encoder.setRenderPipelineState(iconPipeline)
+        for var draw in iconDraws {
+            encoder.setVertexBytes(&draw.uniforms, length: MemoryLayout<LyricsIconUniforms>.stride, index: 1)
+            encoder.setFragmentBytes(&draw.uniforms, length: MemoryLayout<LyricsIconUniforms>.stride, index: 1)
+            encoder.setFragmentTexture(draw.texture, index: 0)
             encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
         }
     }
@@ -297,10 +345,12 @@ public final class LyricsMetalRenderer {
         }
     }
 
-    private func line(at index: Int, lines: [LyricLine], appearance: LyricsAppearance,
-                      rasterScale: CGFloat) -> (raster: LyricLineRaster, texture: MTLTexture) {
-        if let cached = textures[index] { return cached }
-        let raster = LyricLineRaster.make(lines[index], fontSize: appearance.fontSize, maxWidth: appearance.maxWidth, scale: rasterScale)
+    private func line(at index: Int, lines: [LyricLine], appearance: LyricsAppearance, rasterScale: CGFloat,
+                      iconSlots: Int) -> (raster: LyricLineRaster, texture: MTLTexture) {
+        // Simgeler sözlerden sonra gelir (eşleyici asenkron): yuva sayısı değişince satır yeniden rasterleştirilir.
+        if let cached = textures[index], cached.raster.icons.count == iconSlots { return cached }
+        let raster = LyricLineRaster.make(lines[index], fontSize: appearance.fontSize, maxWidth: appearance.maxWidth,
+                                          scale: rasterScale, iconSlots: iconSlots)
         let texture = makeTexture(raster)
         // Görünür aralığın dışında kalanları bırak (en çok ~14 doku).
         if textures.count > 14 {
@@ -332,10 +382,11 @@ public final class LyricsMetalRenderer {
 
     /// Katmana çizip sunar.
     public func render(layer: CAMetalLayer, style: LyricsStyle, timeline: LyricsTimeline, time: TimeInterval,
-                       colors: LyricsColors, appearance: LyricsAppearance, viewSize: CGSize, scale: CGFloat) {
+                       colors: LyricsColors, appearance: LyricsAppearance, viewSize: CGSize, scale: CGFloat,
+                       icons: LyricsIconSet? = nil) {
         guard let drawable = layer.nextDrawable(), let buffer = queue.makeCommandBuffer() else { return }
         encode(into: buffer, texture: drawable.texture, style: style, timeline: timeline, time: time, colors: colors,
-               appearance: appearance, viewSize: viewSize, scale: scale)
+               appearance: appearance, viewSize: viewSize, scale: scale, icons: icons)
         buffer.present(drawable)
         let timings = timings
         buffer.addCompletedHandler { b in
@@ -350,14 +401,15 @@ public final class LyricsMetalRenderer {
 
     /// Çevrimdışı çizim (testler, ölçüm): doku ve GPU süresi (sn); tamamlanmayı bekler.
     public func renderTexture(style: LyricsStyle = .fisheye, timeline: LyricsTimeline, time: TimeInterval, colors: LyricsColors,
-                              appearance: LyricsAppearance, size: CGSize, scale: CGFloat = 1) -> (texture: MTLTexture, gpuSeconds: Double)? {
+                              appearance: LyricsAppearance, size: CGSize, scale: CGFloat = 1,
+                              icons: LyricsIconSet? = nil) -> (texture: MTLTexture, gpuSeconds: Double)? {
         let width = Int(size.width * scale), height = Int(size.height * scale)
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: Self.pixelFormat, width: width, height: height, mipmapped: false)
         descriptor.usage = [.renderTarget, .shaderRead]
         descriptor.storageMode = .shared
         guard let texture = device.makeTexture(descriptor: descriptor), let buffer = queue.makeCommandBuffer() else { return nil }
         encode(into: buffer, texture: texture, style: style, timeline: timeline, time: time, colors: colors,
-               appearance: appearance, viewSize: size, scale: scale)
+               appearance: appearance, viewSize: size, scale: scale, icons: icons)
         buffer.commit()
         buffer.waitUntilCompleted()
         return (texture, buffer.gpuEndTime - buffer.gpuStartTime)
@@ -366,9 +418,9 @@ public final class LyricsMetalRenderer {
     /// Çevrimdışı çizim (testler): RGBA8 görüntü döndürür.
     public func renderImage(style: LyricsStyle = .fisheye, timeline: LyricsTimeline, time: TimeInterval, colors: LyricsColors,
                             appearance: LyricsAppearance, size: CGSize, scale: CGFloat = 1,
-                            background: SIMD3<Double>? = nil) -> CGImage? {
+                            background: SIMD3<Double>? = nil, icons: LyricsIconSet? = nil) -> CGImage? {
         guard let texture = renderTexture(style: style, timeline: timeline, time: time, colors: colors, appearance: appearance,
-                                          size: size, scale: scale)?.texture else { return nil }
+                                          size: size, scale: scale, icons: icons)?.texture else { return nil }
         let width = texture.width, height = texture.height
         var bgra = [UInt8](repeating: 0, count: width * height * 4)
         texture.getBytes(&bgra, bytesPerRow: width * 4, from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)

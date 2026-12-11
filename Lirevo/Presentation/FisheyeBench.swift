@@ -4,6 +4,7 @@
 import AppKit
 import Core
 import Darwin
+import Language
 import Lyrics
 import os
 import Rendering
@@ -16,7 +17,7 @@ import SwiftUI
 /// lens açık, 60 fps. 2 sn ısınmadan sonra ölçülür; sonuç stdout'a ve loga yazılır, uygulama kapanır. Esc erken çıkar.
 ///
 /// Seçenekler: `-LirevoBenchDuration <sn>` (15), `-LirevoBenchFPS <n>` (60), `-LirevoBenchReduceMotion YES` (lens ve
-/// kayma kapalı), `-LirevoBenchStyle visual` (karşılaştırma için Visual stil).
+/// kayma kapalı), `-LirevoBenchStyle visual|ship|fisheyeVisual` (varsayılan fisheye).
 ///
 /// Yalnız Debug ya da `LIREVO_BENCH` derlemesinde vardır. Release ölçümü:
 /// `xcodebuild … -configuration Release "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) LIREVO_BENCH" build`.
@@ -47,6 +48,13 @@ enum FisheyeBench {
         let start = Date()
         model.position = { Date().timeIntervalSince(start).truncatingRemainder(dividingBy: loop) }
         model.timeline = LyricsTimeline(document: document)
+        if style == .fisheyeVisual {
+            // Simgeler sentetik sözlerden gerçek eşleyiciyle (ölçüm başlamadan, ısınma süresinde).
+            Task {
+                let matches = await SymbolMapper(database: nil).matches(for: document)
+                model.icons = LyricsIconSet.make(trackID: document.trackID, matches: matches, preferEmoji: false)
+            }
+        }
 
         let window = NSWindow(contentRect: screen.frame, styleMask: [.borderless], backing: .buffered, defer: false, screen: screen)
         window.contentView = NSHostingView(rootView: LyricsOverlayView(model: model)

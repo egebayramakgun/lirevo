@@ -2,6 +2,7 @@
 
 import AppKit
 import Core
+import Language
 import Lyrics
 import NowPlaying
 import Palette
@@ -54,7 +55,10 @@ import Testing
         defaults.set("ship", forKey: LyricsOverlayController.styleKey)
         c.reloadStyle()
         #expect(c.model.style == .ship)
-        defaults.set("fisheyeVisual", forKey: LyricsOverlayController.styleKey)   // henüz yok (M5-T12) → Visual
+        defaults.set("fisheyeVisual", forKey: LyricsOverlayController.styleKey)
+        c.reloadStyle()
+        #expect(c.model.style == .fisheyeVisual)
+        defaults.set("bogus", forKey: LyricsOverlayController.styleKey)          // bilinmeyen → Visual
         c.reloadStyle()
         #expect(c.model.style == .visual)
     }
@@ -67,7 +71,7 @@ import Testing
     }
 
     /// Fisheye ve Ship gerçek katman penceresinde Metal ile kare üretir; duraklatınca durur (M5-T10, M5-T11).
-    @Test(arguments: ["fisheye", "ship"])
+    @Test(arguments: ["fisheye", "ship", "fisheyeVisual"])
     func metalStyleDrawsWhilePlaying(style: String) async throws {
         let defaults = Self.freshDefaults()
         defaults.set(style, forKey: LyricsOverlayController.styleKey)
@@ -88,6 +92,42 @@ import Testing
         let paused = view.frameCount
         try await Task.sleep(for: .milliseconds(300))
         #expect(view.frameCount - paused <= 1, "duraklatınca kare üretimi sürdü")
+    }
+
+    /// M5-T12: sözler gelince simgeler eşleyiciden asenkron gelir; parça değişince eski sonuç atılır; emoji tercihi
+    /// değişince simgeler yeniden kurulur.
+    @Test func iconsArriveAfterLyricsAndFollowTheTrack() async throws {
+        let defaults = Self.freshDefaults()
+        let mapper = SymbolMapper(database: nil, flags: FeatureFlags(enabled: []), symbolExists: { _ in true })
+        let c = LyricsOverlayController(eventBus: EventBus(), position: { 1.5 }, idleDelay: .seconds(30), defaults: defaults,
+                                        symbols: mapper, reduceMotion: { false })
+        defer { c.stop() }
+        let doc = LyricsDocument(trackID: "A", provider: .lrclib, language: "en", isInstrumental: false, lines: [
+            LyricLine(index: 0, start: 1, end: 3, text: "my heart in the rain", words: [
+                LyricWord(text: "my", start: 1, end: 1.2, quality: .estimated),
+                LyricWord(text: "heart", start: 1.2, end: 1.8, quality: .estimated),
+                LyricWord(text: "in", start: 1.8, end: 2, quality: .estimated),
+                LyricWord(text: "the", start: 2, end: 2.2, quality: .estimated),
+                LyricWord(text: "rain", start: 2.2, end: 3, quality: .estimated),
+            ]),
+        ], quality: .estimated)
+        c.trackChanged("A")
+        c.lyricsReady(doc)
+        await c.waitForIcons()
+        let icons = try #require(c.model.icons)
+        #expect(icons.trackID == "A" && icons.lines[0].map(\.wordIndex) == [1, 4] && icons.lines[0][0].symbol == "heart.fill")
+
+        defaults.set(true, forKey: LyricsOverlayController.preferEmojiKey)
+        c.reloadStyle()
+        #expect(c.model.icons?.lines[0][0].symbol == nil && c.model.icons?.lines[0][0].emoji == "❤️")
+
+        c.trackChanged("B")
+        #expect(c.model.icons == nil)
+        c.trackChanged("A")
+        c.lyricsReady(doc)
+        c.trackChanged("C")                                            // simge araması bitmeden parça değişti
+        await c.waitForIcons()
+        #expect(c.model.icons == nil)
     }
 
     @Test func showsOnlyWhilePlayingWithLyricsForCurrentTrack() {

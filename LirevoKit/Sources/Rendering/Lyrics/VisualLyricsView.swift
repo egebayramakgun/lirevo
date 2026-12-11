@@ -52,7 +52,7 @@ public struct LyricsAppearance: Sendable, Equatable {
     public func contentHeight(for style: LyricsStyle) -> CGFloat {
         switch style {
         case .visual: contentHeight
-        case .fisheye, .ship: fontSize * 8.5
+        case .fisheye, .ship, .fisheyeVisual: fontSize * 8.5
         }
     }
 }
@@ -62,7 +62,7 @@ public struct LyricsAppearance: Sendable, Equatable {
 ///
 /// Kelime dolgusu soldan sağa ilerlemeyle: `exact` keskin kenar, `estimated` yumuşak kenar (karaoke dolgusu). Satır
 /// geçişi yay animasyonu (Hareketi Azalt'ta yalnız opaklık). Görünüm saf: aynı `frame` aynı görüntüyü verir.
-/// Simgeler (aktif kelimenin yanında) M5-T13'te.
+/// Simgeler (aktif kelimenin yanında, ui_ux_brief §7.2) henüz yok; Fisheye Visual'da satır sonunda (M5-T12).
 public struct VisualLyricsView: View {
     let lines: [LyricLine]
     let frame: LyricsFrame
