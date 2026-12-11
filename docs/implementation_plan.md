@@ -153,7 +153,7 @@ Bu aşama sonunda uygulama tek başına anlamlıdır (Lumn-eşdeğeri). **İç d
 | M5-T10 | Stil: Fisheye (Metal; SwiftUI `distortionEffect` yolu ölçütü karşılamadı, 2026-12-02) | 60 fps; Sahne Modu'nda süreç CPU'su < %15 (M1 Pro, 60 fps; S6 başlangıç değeri %42) — ölçülen %10,6–11,5 |
 | M5-T11 | Stil: Ship (3D duvar, sürüklenme; Metal, Fisheye ile ortak renderer) | — (ölçülen CPU %7,7–7,9, 60 fps) |
 | M5-T12 | Stil: Fisheye Visual | — |
-| M5-T13 | `SymbolMapper`: tohum sözlük (~300 kelime TR+EN, kendi hazırladığımız), `NLEmbedding` genişletme, SF Symbol doğrulama, önbellek | Eşleme kapsamı raporu |
+| M5-T13 | `SymbolMapper`: tohum sözlük (~300 kelime TR+EN, kendi hazırladığımız), `NLEmbedding` genişletme, SF Symbol doğrulama, önbellek | Eşleme kapsamı raporu (`Tools/LirevoBench/Results/symbols-2026-12-11.json`: en satırların %46,8'i, tr %45,2) |
 | M5-T14 | Senkron düzeltme (menü kaydırıcısı + `track_offset`) | Parça değişince doğru offset |
 | M5-T15 | Enstrümantal + "söz yok" + "senkronsuz söz" durumları | — |
 

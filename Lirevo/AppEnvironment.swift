@@ -4,6 +4,7 @@ import Analysis
 import AppKit
 import SwiftUI
 import Core
+import Language
 import Lyrics
 import NowPlaying
 import Observation
@@ -29,6 +30,8 @@ final class AppEnvironment {
     let lyricsOverlay: LyricsOverlayController
     let power: PowerGovernor
     let screenSleep: ScreenSleepMonitor
+    /// Kelime → simge eşleyicisi (M5-T13); Fisheye Visual ve Visual simgeleri (M5-T12) kullanır.
+    let symbols: SymbolMapper
     private var audioActivation: Task<Void, Never>?
 
     /// Kullanıcı sistem sesi analizine izin verdi mi ("İzin ver…" tıklandı). İzin istemi yalnız bundan sonra çıkar.
@@ -63,6 +66,8 @@ final class AppEnvironment {
         lyricsOverlay = LyricsOverlayController(eventBus: eventBus, position: { clock.reading().lyricsPosition })
         power = PowerGovernor(eventBus: eventBus)
         screenSleep = ScreenSleepMonitor(eventBus: eventBus)
+        symbols = SymbolMapper(database: database,
+                               userSeedURL: storage.applicationSupport.appending(path: "symbols/seed.json"))
 
         #if DEBUG || LIREVO_BENCH
         // M5-T10 Fisheye CPU ölçümü: diğer servisler başlamaz (ölçüme karışmasın).
@@ -78,6 +83,7 @@ final class AppEnvironment {
         let status = systemStatus
         let sources = nowPlaying.sources
         let palette = nowPlaying.palette
+        let symbols = symbols
         let lyrics = nowPlaying.lyrics
         let audio = audioAnalysis
         let rimHealth = overlay.health
@@ -88,6 +94,7 @@ final class AppEnvironment {
             await registry.register(audio)
             await registry.register(lyrics)
             await registry.register(palette)
+            await registry.register(symbols)
             await registry.register(rimHealth)
             await registry.register(power)
             for service in samples { await registry.register(service) }
@@ -144,6 +151,9 @@ final class AppEnvironment {
     func statusDetail(for entry: HealthEntry) -> Text? {
         if entry.id == .power { return Self.powerDetail(power.currentBudget) }
         if entry.id == .lyrics { return Self.lyricsDetail(nowPlaying.lyrics.status) }
+        if entry.id == .symbols, entry.state.isOperational {
+            return Self.symbolsDetail(wordCount: symbols.seedWordCount, usesEmbedding: symbols.usesEmbedding)
+        }
         guard entry.id == .systemAudio, entry.state.isOperational else { return nil }
         switch analysisMonitor.mode {
         case .idle:
@@ -156,6 +166,11 @@ final class AppEnvironment {
             }
             return Text("Analyzing")
         }
+    }
+
+    /// "Kelime simgeleri" satırı açıklaması: sözlük boyutu ve gömme genişletmesi.
+    static func symbolsDetail(wordCount: Int, usesEmbedding: Bool) -> Text {
+        usesEmbedding ? Text("\(wordCount) words · similar words included") : Text("\(wordCount) words")
     }
 
     /// "Söz kaynağı" satırı açıklaması: bu şarkı için kaynak ve zamanlama kalitesi (docs/app_flow.md §11).

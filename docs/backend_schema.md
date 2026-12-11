@@ -111,10 +111,10 @@ CREATE TABLE palette_cache (
 -- Kelime → simge eşleme önbelleği
 CREATE TABLE symbol_cache (
     lang             TEXT NOT NULL,
-    word             TEXT NOT NULL,             -- küçük harf, lemma
-    symbol           TEXT,                      -- SF Symbol adı; NULL = eşleşme yok
+    word             TEXT NOT NULL,             -- küçük harf yüzey biçim (noktalamasız)
+    symbol           TEXT,                      -- SF Symbol adı; NULL = eşleşme yok ya da yalnız emoji
     emoji            TEXT,
-    source           TEXT NOT NULL,             -- 'seed' | 'embedding' | 'user'
+    source           TEXT NOT NULL,             -- 'embedding' | 'none' (eşik altı); M5-T13'te yalnız gömme sonuçları yazılır, tohum bellekte
     score            REAL,
     PRIMARY KEY (lang, word)
 );

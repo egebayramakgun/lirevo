@@ -421,11 +421,14 @@ protocol PresentationHost: AnyObject {
 | Odak | `INFocusStatusCenter` yetkisi istenirse "Odak açıkken sessiz sahne" |
 
 ### 4.9 Language
-- `SymbolMapper`:
-  1. El ile seçilmiş tohum sözlük (~300 kelime, TR+EN) → SF Symbol adı veya emoji.
-  2. Genişletme: `NLEmbedding.wordEmbedding(for:)` ile kelimenin tohum kelimelere kosinüs benzerliği > 0.62 ise eşle.
-  3. Her SF Symbol `NSImage(systemSymbolName:)` ile doğrulanır; yoksa emoji.
-  4. Sonuçlar `symbol_cache` tablosunda.
+- `SymbolMapper` (M5-T13, `Language/SymbolMapper.swift`, `SymbolSeed.swift`, `WordNormalizer.swift`; Sistem Durumu "Kelime simgeleri"):
+  1. El ile seçilmiş tohum sözlük (`Language/Resources/symbol-seed.json`: 128 kavram, 718 kelime, TR+EN) → SF Symbol adı ve emoji. Kullanıcı eklemeleri `symbols/seed.json` (aynı biçim, paketle geleni geçersiz kılar). Ek alınca başka kelimeye dönüşen ya da dolgu gibi çok sık geçen kısa kelimeler bilerek yok (tr: kar→kara, sır→sıra, iş→işte, bak, yer, tek; en: baby, hey, here, way, say, see, look, think).
+  2. Kelime adayları: dile göre küçük harf + noktalama/kesme işareti sonrası atılır. İngilizce NLTagger lemma + basit ek soyma; Türkçe küçük kök bulucu (en çok 3 ek, yalnız sözlükte tam eşleşen kök; ünsüz yumuşaması ve kaynaştırma y'si geri alınır; 1–2 harfli köklerde yalnız iyelik/hâl eki).
+  3. Genişletme (`symbolMapperML`): `NLEmbedding.wordEmbedding` ile en yakın tohum kelimenin kosinüs benzerliği > **0,66** ise eşle (0,62'den yükseltildi: 0,62–0,64 aralığı hell→wait, crazy→talk gibi anlamsız eşleşmelerle doluydu). `distance(.cosine)` normalize vektörler arası Öklid mesafesidir; benzerlik = 1 − d²/2. macOS'ta Türkçe gömme yok, genişletme fiilen İngilizce; ≥ 4 harf ve işlev kelimesi değil.
+  4. SF Symbol `NSImage(systemSymbolName:)` ile doğrulanır; yoksa yalnız emoji (sözlükteki adların ≥ %95'i bu sistemde var).
+  5. Yalnız gömme sonuçları (eşleşmeme dahil) `symbol_cache`'e yazılır; tohum her seferinde bellekte aranır.
+  6. Yalnız "en" ve "tr"; belge dil bildirmiyorsa metinden tanınır.
+  - Kapsam (LirevoBench `symbols`, 189 parça, 2026-12-11): en satırların %46,8'i / kelimelerin %9,6'sı, tr %45,2 / %13,0; diğer diller ~0.
   - Not: Rakip ürünün eşleme tablosu kopyalanmaz.
 - `Translator`: Translation framework, satır bazlı toplu çeviri, sonuç önbellekte. Dil paketi yoksa sistem indirme istemi.
 - `Romanizer`: Japonca için `CFStringTokenizer` (`kCFStringTokenizerAttributeLatinTranscription`), Korece/Kiril/Yunanca için `applyingTransform(.toLatin)`.

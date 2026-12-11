@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import Core
+import Language
 import SwiftUI
 
 /// Alt sistemlerin kullanıcıya görünen adları (docs/app_flow.md §11).
@@ -12,6 +13,7 @@ extension SubsystemID {
         .systemAudio: "System audio",
         .lyrics: "Lyrics source",
         .palette: "Album colors",
+        .symbols: "Word icons",
         .rimLight: "Edge light",
         .lockScreen: "Lock screen layer",
         .power: "Power",

@@ -33,7 +33,7 @@ let package = Package(
         .target(name: "Analysis", dependencies: ["Core", "CAtomics"]),
         .target(name: "Palette", dependencies: ["Core", "Persistence"]),
         .target(name: "Lyrics", dependencies: ["Core", "Persistence"]),
-        .target(name: "Language", dependencies: ["Core", "Persistence"]),
+        .target(name: "Language", dependencies: ["Core", "Persistence", "Lyrics"], resources: [.copy("Resources/symbol-seed.json")]),
         .target(name: "SceneEngine", dependencies: ["Core", "NowPlaying", "Lyrics", "Palette", "Analysis"]),
         .target(name: "Rendering", dependencies: ["Core", "SceneEngine", "Language", "Lyrics"]),
         .target(name: "Presentation", dependencies: ["Core", "SceneEngine", "Rendering", "Platform"]),
@@ -48,6 +48,7 @@ let package = Package(
         .testTarget(name: "SceneEngineTests", dependencies: ["SceneEngine", "Analysis"]),
         .testTarget(name: "PlatformTests", dependencies: ["Platform", "Core"]),
         .testTarget(name: "LyricsTests", dependencies: ["Lyrics", "Core", "Persistence"], resources: [.copy("Fixtures")]),
+        .testTarget(name: "LanguageTests", dependencies: ["Language", "Lyrics", "Core", "Persistence"]),
         .testTarget(name: "PersistenceTests", dependencies: ["Persistence", "Core", .product(name: "GRDB", package: "GRDB.swift")]),
         .testTarget(name: "PackageStructureTests", dependencies: [
             "Core", "Persistence", "NowPlaying", "Lyrics", "Palette", "Analysis",

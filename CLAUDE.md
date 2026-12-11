@@ -79,6 +79,9 @@ xcodebuild -project Lirevo.xcodeproj -scheme Lirevo -configuration Release -dest
 # Söz isabet raporu (LRCLIB'e karşı 200 parçalık korpus; ağ gerekir, ~3 dk)
 swift run --package-path Tools/LirevoBench -c release LirevoBench lrclib --out Tools/LirevoBench/Results/lrclib-$(date +%F).json
 
+# Kelime → simge kapsam raporu (aynı korpus; ağ gerekir, ~3 dk)
+swift run --package-path Tools/LirevoBench -c release LirevoBench symbols --out Tools/LirevoBench/Results/symbols-$(date +%F).json
+
 # Loglar
 log stream --level debug --predicate 'subsystem BEGINSWITH "app.lirevo"'
 

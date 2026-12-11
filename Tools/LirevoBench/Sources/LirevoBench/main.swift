@@ -83,8 +83,8 @@ func argument(_ name: String, default value: String) -> String {
 }
 
 let mode = CommandLine.arguments.dropFirst().first ?? "lrclib"
-guard mode == "lrclib" || mode == "timing" else {
-    print("Kullanım: LirevoBench lrclib|timing [--corpus Spikes/Data] [--out dosya.json] [--pause-ms 250] [--limit N]")
+guard ["lrclib", "timing", "symbols"].contains(mode) else {
+    print("Kullanım: LirevoBench lrclib|timing|symbols [--corpus Spikes/Data] [--out dosya.json] [--pause-ms 250] [--limit N]")
     exit(2)
 }
 
@@ -103,6 +103,10 @@ let provider = LRCLIBProvider(fetch: { request in
 let items = limit > 0 ? Array(corpus.prefix(limit)) : corpus
 if mode == "timing" {
     try await runTiming()
+    exit(0)
+}
+if mode == "symbols" {
+    try await runSymbols()
     exit(0)
 }
 var rows: [Row] = []

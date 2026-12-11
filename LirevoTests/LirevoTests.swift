@@ -3,6 +3,7 @@
 import Analysis
 import AppKit
 import Core
+import Language
 import Foundation
 import NowPlaying
 import Persistence
@@ -130,7 +131,7 @@ import Testing
         #expect(!environment.usesSampleServices)
         #expect(environment.database.isPersistent)
         let registered = await eventually {
-            environment.systemStatus.entries.map(\.id) == [.spotify, .music, .systemAudio, .lyrics, .palette, .rimLight, .power, .persistence]
+            environment.systemStatus.entries.map(\.id) == [.spotify, .music, .systemAudio, .lyrics, .palette, .symbols, .rimLight, .power, .persistence]
         }
         #expect(registered)
         #expect(FileManager.default.fileExists(atPath: storage.databaseURL.path(percentEncoded: false)))
@@ -183,7 +184,7 @@ import Testing
 
     @Test func knownSubsystemsHaveTranslatedNames() throws {
         let known: [SubsystemID] = [
-            .spotify, .music, .systemAudio, .lyrics, .palette, .rimLight,
+            .spotify, .music, .systemAudio, .lyrics, .palette, .symbols, .rimLight,
             .lockScreen, .power, .persistence, .updates, .capabilities,
         ]
         let path = try #require(Bundle.main.path(forResource: "tr", ofType: "lproj"))

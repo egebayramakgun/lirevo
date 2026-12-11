@@ -229,6 +229,7 @@ Sahne düzenleme kuralı: Bir sahne seçiliyken Işık/Sözler sekmesindeki değ
 | Müzik bağlantısı | Aynı | Aynı |
 | Sistem sesi | Çalışıyor / Kullanılamıyor (izin istenmedi) / Kısıtlı (çalarken sessizlik: izin kapalı olabilir) | "İzin ver…" (istem) / "Ayarları Aç" |
 | Söz kaynağı | Bu şarkı: LRCLIB, exact veya estimated / Bulunamadı | Dosya ekle |
+| Kelime simgeleri (M5-T13) | Çalışıyor, açıklama: "724 kelime · benzer kelimeler dahil" (gömme genişletmesi açıkken) / Kullanılamıyor (tohum sözlük yüklenemedi) | — |
 | Kilit ekranı katmanı | Kapalı / Etkin / Bu macOS'ta desteklenmiyor | Sahne Modu'nu dene |
 | Güç | Çalışıyor, açıklama: "Fişe takılı · 60 fps" / "Pilde · 30 fps" / "Düşük Güç Modu · 24 fps"; Kısıtlı: "Mac ısındı · ışık durduruldu" (termal) | — |
 | Güncelleme | Güncel / Yeni sürüm var | Güncelle |

@@ -1,0 +1,147 @@
+{
+  "byLanguage" : {
+    "en" : {
+      "bySource" : {
+        "embedding" : 74,
+        "seed" : 1227
+      },
+      "lineRate" : 0.468,
+      "lines" : 1996,
+      "linesWithIcon" : 935,
+      "tracks" : 40,
+      "wordRate" : 0.0961,
+      "words" : 13542,
+      "wordsWithIcon" : 1301
+    },
+    "es" : {
+      "bySource" : {
+        "embedding" : 2,
+        "seed" : 93
+      },
+      "lineRate" : 0.03,
+      "lines" : 1971,
+      "linesWithIcon" : 59,
+      "tracks" : 40,
+      "wordRate" : 0.0081,
+      "words" : 11754,
+      "wordsWithIcon" : 95
+    },
+    "ja" : {
+      "bySource" : {
+
+      },
+      "lineRate" : 0,
+      "lines" : 1435,
+      "linesWithIcon" : 0,
+      "tracks" : 34,
+      "wordRate" : 0,
+      "words" : 11081,
+      "wordsWithIcon" : 0
+    },
+    "ko" : {
+      "bySource" : {
+        "embedding" : 1,
+        "seed" : 23
+      },
+      "lineRate" : 0.013,
+      "lines" : 1559,
+      "linesWithIcon" : 20,
+      "tracks" : 37,
+      "wordRate" : 0.0029,
+      "words" : 8313,
+      "wordsWithIcon" : 24
+    },
+    "tr" : {
+      "bySource" : {
+        "embedding" : 8,
+        "seed" : 904
+      },
+      "lineRate" : 0.452,
+      "lines" : 1581,
+      "linesWithIcon" : 714,
+      "tracks" : 38,
+      "wordRate" : 0.1295,
+      "words" : 7044,
+      "wordsWithIcon" : 912
+    }
+  },
+  "date" : "2026-12-11",
+  "embedding" : true,
+  "overall" : {
+    "bySource" : {
+      "embedding" : 85,
+      "seed" : 2247
+    },
+    "lineRate" : 0.202,
+    "lines" : 8542,
+    "linesWithIcon" : 1728,
+    "tracks" : 189,
+    "wordRate" : 0.0451,
+    "words" : 51734,
+    "wordsWithIcon" : 2332
+  },
+  "seedWords" : 718,
+  "tool" : "LirevoBench symbols",
+  "topConcepts" : {
+    "en" : {
+      "game" : 21,
+      "heart" : 110,
+      "hello" : 39,
+      "light" : 22,
+      "mind" : 35,
+      "money" : 21,
+      "night" : 129,
+      "pray" : 21,
+      "rain" : 30,
+      "run" : 35,
+      "song" : 23,
+      "talk" : 30,
+      "tear" : 38,
+      "time" : 47,
+      "today" : 58
+    },
+    "es" : {
+      "dance" : 4,
+      "ear" : 1,
+      "game" : 2,
+      "heart" : 61,
+      "night" : 4,
+      "party" : 2,
+      "plane" : 2,
+      "power" : 1,
+      "rise" : 1,
+      "run" : 1,
+      "song" : 2,
+      "tear" : 3,
+      "time" : 3,
+      "wait" : 4,
+      "world" : 1
+    },
+    "ko" : {
+      "heart" : 2,
+      "night" : 3,
+      "paint" : 1,
+      "sleep" : 9,
+      "today" : 5,
+      "wine" : 3,
+      "wound" : 1
+    },
+    "tr" : {
+      "alone" : 18,
+      "city" : 38,
+      "eye" : 52,
+      "hand" : 37,
+      "heart" : 104,
+      "kiss" : 19,
+      "leave" : 55,
+      "night" : 24,
+      "road" : 26,
+      "sad" : 27,
+      "sunset" : 22,
+      "time" : 61,
+      "today" : 34,
+      "world" : 30,
+      "wound" : 18
+    }
+  }
+}
