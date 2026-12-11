@@ -150,7 +150,7 @@ final class LyricsOverlayController {
         findIcons(for: document)
     }
 
-    /// Kelime simgeleri (Fisheye Visual): eşleyici asenkron; bittiğinde parça hâlâ aynıysa modele yazılır.
+    /// Kelime simgeleri (Visual ve Fisheye Visual): eşleyici asenkron; bittiğinde parça hâlâ aynıysa modele yazılır.
     private func findIcons(for document: LyricsDocument) {
         iconTask?.cancel()
         guard let symbols else { return }

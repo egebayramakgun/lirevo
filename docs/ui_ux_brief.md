@@ -137,9 +137,10 @@ Genel: 720×520 pt, `NavigationSplitView`, sağda form. Her değişiklik **canl�
 | Ship | Satırlar dikey duvar, 3D eğim 18°, yavaş sürüklenme (Y ekseni ±6°, 20 sn) | Vurgu rengi, ölçek 1.06, hafif glow | Söz rengi %90 opak | İkincil renk %45 |
 | Fisheye | Dikey yığın, merkez satır büyük, dışbükey eliptik lens (güç 0.35; dikey yarıçap yüksekliğin %40'ı, yatay satır genişliğinin %60'ı) | Merkezde, en büyük, vurgu rengi | Yukarı kayar, lens dışında küçülür | Aşağıda, küçük |
 | Fisheye Visual | Fisheye + simgeler satır sonunda | + simge 1.2× pop | Simge %40 opak | Simge gizli |
-| Visual | Düz 2–3 satır, ortalı | Vurgu rengi + yanında simge pop (yay, 220 ms) | Söz rengi | İkincil |
+| Visual | Düz 2–3 satır, ortalı | Vurgu rengi + yanında simge pop (yay, 220 ms) | Söz rengi; simge söz rengi %40 (satır bitince) | İkincil; simge ikincil renk %35, 0.85× |
 
 - Kelime "yanma" animasyonu: `exact/aligned` → 60 ms renk geçişi + soldan sağa maske. `estimated` → kelime süresi boyunca soldan sağa dolma (karaoke dolgusu), keskin geçiş yok.
+- Visual'da simge eşleşen kelimenin hemen sağında, satır boyunca yeri ayrılı (çıkınca kelimeler kaymaz). Söylenmeden önce soluk görünür; gizli olsaydı satır ortasında boşluk kalırdı (M5-T12 ek işi, 2026-12-12).
 - Satır geçişi: 320 ms, spring (response 0.45, damping 0.85).
 - Enstrümantal: üç nokta, her biri 1.2 sn döngüde sırayla parlar.
 - Tipografi: masaüstünde L = 44 pt, Sahne Modu'nda ekran yüksekliğinin %7'si. Satır aralığı 1.15. Maks. satır genişliği ekranın %70'i, uzun satırlar dengeli bölünür.

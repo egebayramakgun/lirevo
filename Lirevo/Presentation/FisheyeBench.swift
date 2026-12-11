@@ -48,7 +48,7 @@ enum FisheyeBench {
         let start = Date()
         model.position = { Date().timeIntervalSince(start).truncatingRemainder(dividingBy: loop) }
         model.timeline = LyricsTimeline(document: document)
-        if style == .fisheyeVisual {
+        if style == .fisheyeVisual || style == .visual {
             // Simgeler sentetik sözlerden gerçek eşleyiciyle (ölçüm başlamadan, ısınma süresinde).
             Task {
                 let matches = await SymbolMapper(database: nil).matches(for: document)

@@ -62,19 +62,24 @@ public struct LyricsAppearance: Sendable, Equatable {
 ///
 /// Kelime dolgusu soldan sağa ilerlemeyle: `exact` keskin kenar, `estimated` yumuşak kenar (karaoke dolgusu). Satır
 /// geçişi yay animasyonu (Hareketi Azalt'ta yalnız opaklık). Görünüm saf: aynı `frame` aynı görüntüyü verir.
-/// Simgeler (aktif kelimenin yanında, ui_ux_brief §7.2) henüz yok; Fisheye Visual'da satır sonunda (M5-T12).
+///
+/// Kelime simgeleri (ui_ux_brief §7.2): eşleşen kelimenin hemen yanında. Yeri satır boyunca ayrılmıştır (simge
+/// çıkınca kelimeler kaymaz); kelime söylenmeden önce ikincil renkte soluk (yoksa satır ortasında boşluk kalır),
+/// söylenince vurgu renginde 1,2× pop, satır bitince söz renginde %40.
 public struct VisualLyricsView: View {
     let lines: [LyricLine]
     let frame: LyricsFrame
     let isInstrumental: Bool
+    let icons: LyricsIconSet?
     let colors: LyricsColors
     let appearance: LyricsAppearance
 
-    public init(lines: [LyricLine], frame: LyricsFrame, isInstrumental: Bool = false, colors: LyricsColors = .fallback,
-                appearance: LyricsAppearance = LyricsAppearance()) {
+    public init(lines: [LyricLine], frame: LyricsFrame, isInstrumental: Bool = false, icons: LyricsIconSet? = nil,
+                colors: LyricsColors = .fallback, appearance: LyricsAppearance = LyricsAppearance()) {
         self.lines = lines
         self.frame = frame
         self.isInstrumental = isInstrumental
+        self.icons = icons
         self.colors = colors
         self.appearance = appearance
     }
@@ -89,7 +94,7 @@ public struct VisualLyricsView: View {
             } else if let focus {
                 VStack(spacing: appearance.fontSize * 0.35) {
                     FocusLine(line: lines[focus], frame: frame, isActive: frame.lineIndex == focus, colors: colors,
-                              appearance: appearance)
+                              appearance: appearance, lineIndex: focus, icons: icons?.icons(forLine: focus) ?? [])
                     if focus + 1 < lines.count {
                         Text(lines[focus + 1].text)
                             .font(Self.font(appearance.fontSize * LyricsAppearance.nextLineScale))
@@ -141,6 +146,9 @@ struct FocusLine: View {
     let isActive: Bool
     let colors: LyricsColors
     let appearance: LyricsAppearance
+    var lineIndex = 0
+    /// Bu satırın simgeleri (kelime indeksine bağlı).
+    var icons: [LineIcon] = []
 
     var body: some View {
         if line.words.isEmpty {
@@ -157,8 +165,18 @@ struct FocusLine: View {
     var words: some View {
         BalancedFlowLayout(spacing: appearance.fontSize * 0.28, lineSpacing: appearance.fontSize * LyricsAppearance.lineSpacing) {
             ForEach(Array(line.words.enumerated()), id: \.offset) { index, word in
-                WordView(text: word.text, state: state(index), soft: word.quality == .estimated, colors: colors,
-                         size: appearance.fontSize)
+                let wordView = WordView(text: word.text, state: state(index), soft: word.quality == .estimated, colors: colors,
+                                        size: appearance.fontSize)
+                if let icon = icons.first(where: { $0.wordIndex == index }) {
+                    // Kelime ve simgesi tek parça: sıra sonunda birlikte kayar.
+                    HStack(spacing: appearance.fontSize * 0.18) {
+                        wordView
+                        WordIconView(icon: icon, pop: IconPop.state(icon, line: line, lineIndex: lineIndex, frame: frame),
+                                     isActiveLine: isActive, colors: colors, size: appearance.fontSize)
+                    }
+                } else {
+                    wordView
+                }
             }
         }
         .frame(maxWidth: appearance.maxWidth)
@@ -201,6 +219,45 @@ struct WordView: View {
                         .mask { FillMask(progress: progress, feather: soft ? 0.35 : 0.02) }
                 }
         }
+    }
+}
+
+/// Kelimenin yanındaki simge. Kutusu her zaman yer kaplar; durum yalnız renk, opaklık ve ölçekle değişir.
+struct WordIconView: View {
+    let icon: LineIcon
+    let pop: (scale: Double, opacity: Double)
+    let isActiveLine: Bool
+    let colors: LyricsColors
+    let size: CGFloat
+
+    /// Simge kutusu punto değerine oranla (pop 1,2× ile yazı yüksekliğine yaklaşır).
+    static let side: CGFloat = 0.72
+    /// Kelimesi henüz söylenmemiş simge: ikincil renkte, küçük ve soluk.
+    static let pendingScale = 0.85
+    static let pendingOpacity = 0.35
+
+    /// (renk, ölçek, opaklık).
+    var look: (color: SIMD3<Double>, scale: Double, opacity: Double) {
+        if pop.opacity == 0 { return (colors.secondary, Self.pendingScale, Self.pendingOpacity) }
+        return (isActiveLine ? colors.highlight : colors.lyric, pop.scale, pop.opacity)
+    }
+
+    var body: some View {
+        let side = size * Self.side
+        let look = look
+        Group {
+            if let symbol = icon.symbol {
+                Image(systemName: symbol)
+                    .font(.system(size: side * 0.82, weight: .semibold))
+                    .foregroundStyle(LyricsColors.color(look.color))
+            } else {
+                Text(icon.emoji).font(.system(size: side * 0.8))
+            }
+        }
+        .frame(width: side, height: side)
+        .scaleEffect(look.scale)
+        .opacity(look.opacity)
+        .accessibilityHidden(true)
     }
 }
 

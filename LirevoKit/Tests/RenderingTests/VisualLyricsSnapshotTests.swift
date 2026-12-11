@@ -57,6 +57,36 @@ extension GPUSuites {
     @Test func longLineWrapsBalanced() throws { try assertSnapshot(try visual(at: 14.5), "visual-long-balanced") }
     @Test func instrumentalDots() throws { try assertSnapshot(try visual(at: 0.5, instrumental: true), "visual-instrumental") }
 
+    /// Simgeler: satır 0'da "gemiler" (SF Symbol) ve "çıkar" (emoji); satır 1'de "ships" (emoji).
+    static let icons = LyricsIconSet(trackID: "t", lines: [
+        [LineIcon(wordIndex: 1, symbol: "sailboat.fill", emoji: "⛵"), LineIcon(wordIndex: 3, symbol: nil, emoji: "🌊")],
+        [LineIcon(wordIndex: 1, symbol: nil, emoji: "⛵")],
+    ])
+
+    func visualIcons(at time: TimeInterval) throws -> CGImage {
+        let tl = Self.timeline
+        return try render(VisualLyricsView(lines: tl.lines, frame: tl.frame(at: time), icons: Self.icons, colors: Self.colors,
+                                           appearance: LyricsAppearance(fontSize: 44, maxWidth: 760)))
+    }
+
+    /// "gemiler" söyleniyor: simgesi vurgu renginde pop'ta; "çıkar"ın emojisi henüz soluk.
+    @Test func iconPopsNextToActiveWord() throws { try assertSnapshot(try visualIcons(at: 2.4), "visual-icon-active") }
+    /// Boşlukta sıradaki satır: simgesi soluk bekliyor (satır ortasında boşluk yok).
+    @Test func iconPendingOnUpcomingLine() throws { try assertSnapshot(try visualIcons(at: 4.5), "visual-icon-pending") }
+    /// Simge durumları: kelimeden önce soluk ikincil, söylenince vurgu renginde pop, satır bitince söz renginde %40.
+    @Test func iconStates() {
+        let tl = Self.timeline, line = tl.lines[0], icon = Self.icons.lines[0][0]
+        func look(_ t: TimeInterval, active: Bool) -> (SIMD3<Double>, Double, Double) {
+            let l = WordIconView(icon: icon, pop: IconPop.state(icon, line: line, lineIndex: 0, frame: tl.frame(at: t)),
+                                 isActiveLine: active, colors: Self.colors, size: 44).look
+            return (l.color, l.scale, l.opacity)
+        }
+        #expect(look(1.2, active: true) == (Self.colors.secondary, 0.85, 0.35))
+        let popping = look(2.0, active: true)
+        #expect(popping.0 == Self.colors.highlight && popping.2 == 1 && popping.1 > 1)
+        #expect(look(4.5, active: false) == (Self.colors.lyric, 1, 0.4))
+    }
+
     @Test func balancedRowsAvoidOrphans() {
         // 5 eşit kelime, sığan genişlik 4 kelime: açgözlü 4+1, dengeli 3+2.
         let rows = BalancedFlowLayout.rows([100, 100, 100, 100, 100], maxWidth: 440, spacing: 10)
