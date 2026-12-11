@@ -140,7 +140,10 @@ public actor SourceArbiter {
     @discardableResult
     public func setUserOffset(_ offset: TimeInterval) async -> TimeInterval {
         let applied = clock.setUserOffset(offset)
-        if let track = publishedTrack { await offsetStore?.setOffset(applied, for: track) }
+        if let track = publishedTrack {
+            eventBus.publish(TrackOffsetChanged(trackID: track.id, offset: applied))
+            await offsetStore?.setOffset(applied, for: track)
+        }
         return applied
     }
 
@@ -240,6 +243,7 @@ public actor SourceArbiter {
     private func loadOffset(for track: Track) {
         offsetTask?.cancel()
         clock.setUserOffset(0)
+        eventBus.publish(TrackOffsetChanged(trackID: track.id, offset: 0))
         guard let offsetStore else { return }
         offsetTask = Task { [weak self] in
             await offsetStore.trackPlayed(track)
@@ -251,6 +255,7 @@ public actor SourceArbiter {
 
     private func applyStoredOffset(_ offset: TimeInterval, for track: Track) {
         guard let current = publishedTrack, current.isSameRecording(as: track) else { return }
-        clock.setUserOffset(offset)
+        let applied = clock.setUserOffset(offset)
+        eventBus.publish(TrackOffsetChanged(trackID: current.id, offset: applied))
     }
 }

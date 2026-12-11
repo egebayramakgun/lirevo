@@ -172,7 +172,8 @@ private struct PaletteSwatches: View {
     }
 }
 
-/// Senkron kaydırıcısı: ±2 sn, ortada sıfır işareti, değer etiketi, çift tıklama sıfırlar (docs/ui_ux_brief.md §4).
+/// Senkron kaydırıcısı: ±2 sn, ortada sıfır işareti, değer etiketi, çift tıklama ve Sıfırla düğmesi sıfırlar
+/// (docs/ui_ux_brief.md §4, docs/app_flow.md §4).
 private struct SyncSlider: View {
     let model: NowPlayingModel
 
@@ -196,6 +197,16 @@ private struct SyncSlider: View {
                 .font(.system(size: 11).monospacedDigit())
                 .frame(width: 48, alignment: .trailing)
                 .accessibilityIdentifier("panel.sync.value")
+            // Sıfırla (docs/app_flow.md §4): yalnız düzeltme varken; yer her zaman ayrılı, kaydırıcı kaymaz.
+            Button { model.setUserOffset(0) } label: {
+                Image(systemName: "arrow.counterclockwise").font(.system(size: 10, weight: .semibold))
+            }
+            .buttonStyle(.borderless)
+            .help(Text("Reset sync"))
+            .accessibilityLabel(Text("Reset sync"))
+            .accessibilityIdentifier("panel.sync.reset")
+            .opacity(model.userOffset == 0 ? 0 : 1)
+            .disabled(model.userOffset == 0)
         }
     }
 }

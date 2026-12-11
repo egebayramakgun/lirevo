@@ -154,7 +154,7 @@ Bu aşama sonunda uygulama tek başına anlamlıdır (Lumn-eşdeğeri). **İç d
 | M5-T11 | Stil: Ship (3D duvar, sürüklenme; Metal, Fisheye ile ortak renderer) | — (ölçülen CPU %7,7–7,9, 60 fps) |
 | M5-T12 | Stil: Fisheye Visual (M5-T13'ten sonra yapıldı, 2026-12-11); Visual stile kelime simgeleri (2026-12-12) | — (ölçülen CPU %6,8, 60 fps; Visual simgeli %19,2, simgesiz %18,4) |
 | M5-T13 | `SymbolMapper`: tohum sözlük (~300 kelime TR+EN, kendi hazırladığımız), `NLEmbedding` genişletme, SF Symbol doğrulama, önbellek | Eşleme kapsamı raporu (`Tools/LirevoBench/Results/symbols-2026-12-11.json`: en satırların %46,8'i, tr %45,2) |
-| M5-T14 | Senkron düzeltme (menü kaydırıcısı + `track_offset`) | Parça değişince doğru offset |
+| M5-T14 | Senkron düzeltme (menü kaydırıcısı + `track_offset`; saat, kayıt ve kaydırıcı M2'de yapıldı, T14'te `TrackOffsetChanged` ve Sıfırla eklendi; kısayollar M7-T5) | Parça değişince doğru offset (`NowPlayingModelTests.syncSliderFollowsTrackOffset`, `SourceArbiterTests`) |
 | M5-T15 | Enstrümantal + "söz yok" + "senkronsuz söz" durumları | — |
 
 ---

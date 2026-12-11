@@ -47,7 +47,7 @@ Ayarlar penceresi (tek pencere, kenar çubuklu)
 - Sahne kartları: 96×64 pt, canlı mini önizleme (statik görsel + aktif sahnede hafif animasyon), alt yazı 11 pt. Seçili kart 2 pt vurgu çerçevesi (palet primary rengi).
 - Hızlı geçişler: 4 adet ikon+etiket düğmesi, 2×2 ızgara; açık durumda dolgu.
 - Söz stili: segment kontrol.
-- Senkron kaydırıcı: ortada sıfır işareti, değer etiketi "+0.3 sn", çift tıklama sıfırlar.
+- Senkron kaydırıcı: ortada sıfır işareti, değer etiketi "+0.3 sn", çift tıklama sıfırlar; düzeltme varken sağında Sıfırla düğmesi (↺).
 - Alt satır: metin düğmeleri.
 - Uyarı durumu: Bir alt sistem `unavailable` ise panelin en üstünde tek satırlık sarı bilgi şeridi, tıklanınca Sistem Durumu açılır.
 

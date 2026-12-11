@@ -577,6 +577,22 @@
         }
       }
     },
+    "Reset sync" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset sync"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senkronu sıfırla"
+          }
+        }
+      }
+    },
     "Sample data (debug build)" : {
       "localizations" : {
         "en" : {

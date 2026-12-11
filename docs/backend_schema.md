@@ -315,7 +315,7 @@ struct AnalysisFrame: Sendable {
 
 ## 6. Olay kataloğu (EventBus)
 
-Her olay ayrı bir `BusEvent` tipidir ve yayınlayan servisin modülünde tanımlanır (`trd.md` §3.1). Aşağıdaki adlar o tiplerin adlarıdır (`trackChanged` → `TrackChanged`). Şu an tanımlı olanlar: `Core.HealthChanged`, `NowPlaying.PlaybackChanged`, `NowPlaying.TrackChanged`, `NowPlaying.ArtworkChanged`, `NowPlaying.SeekDetected`, `Palette.PaletteReady`, `Analysis.AnalysisFrame` (tampon 8). `playbackChanged` her konum örneğinde değil, yalnız durum/parça/seek/aktif kaynak değişiminde yayınlanır.
+Her olay ayrı bir `BusEvent` tipidir ve yayınlayan servisin modülünde tanımlanır (`trd.md` §3.1). Aşağıdaki adlar o tiplerin adlarıdır (`trackChanged` → `TrackChanged`). Şu an tanımlı olanlar: `Core.HealthChanged`, `NowPlaying.PlaybackChanged`, `NowPlaying.TrackChanged`, `NowPlaying.ArtworkChanged`, `NowPlaying.SeekDetected`, `NowPlaying.TrackOffsetChanged`, `Palette.PaletteReady`, `Analysis.AnalysisFrame` (tampon 8). `playbackChanged` her konum örneğinde değil, yalnız durum/parça/seek/aktif kaynak değişiminde yayınlanır.
 
 | Olay | Yayınlayan | Yük | Tüketenler |
 |---|---|---|---|
@@ -323,6 +323,7 @@ Her olay ayrı bir `BusEvent` tipidir ve yayınlayan servisin modülünde tanım
 | `trackChanged` | NowPlaying | `Track` | Lyrics, Palette, SceneEngine, ClipBuffer |
 | `artworkChanged` | NowPlaying | `Track` (aynı kayıt, kapak geldi/değişti) | Palette, kart |
 | `seekDetected` | PlaybackClock | `from`, `to` | SceneEngine |
+| `trackOffsetChanged` | NowPlaying (SourceArbiter) | `trackID`, `offset` (sn) | Menü senkron kaydırıcısı |
 | `lyricsReady` | Lyrics | `LyricsDocument` | SceneEngine, Translator |
 | `lyricsUnavailable` | Lyrics | `trackID`, `reason` | SceneEngine, Menü |
 | `paletteReady` | Palette | `trackID?`, `ResolvedPalette`, `ExtractedPalette?` | SceneEngine, menü paneli |

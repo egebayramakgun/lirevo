@@ -46,20 +46,23 @@ private struct Recorder {
     let playback: AsyncStream<PlaybackChanged>
     let tracks: AsyncStream<TrackChanged>
     let artwork: AsyncStream<ArtworkChanged>
+    let offsets: AsyncStream<TrackOffsetChanged>
 
     init() {
         playback = bus.subscribe(to: PlaybackChanged.self)
         tracks = bus.subscribe(to: TrackChanged.self)
         artwork = bus.subscribe(to: ArtworkChanged.self)
+        offsets = bus.subscribe(to: TrackOffsetChanged.self)
     }
 
-    func finish() async -> (playback: [PlaybackChanged], tracks: [Track], artwork: [Track]) {
+    func finish() async -> (playback: [PlaybackChanged], tracks: [Track], artwork: [Track], offsets: [TrackOffsetChanged]) {
         bus.finishAll()
-        var p: [PlaybackChanged] = [], t: [Track] = [], a: [Track] = []
+        var p: [PlaybackChanged] = [], t: [Track] = [], a: [Track] = [], o: [TrackOffsetChanged] = []
         for await event in playback { p.append(event) }
         for await event in tracks { t.append(event.track) }
         for await event in artwork { a.append(event.track) }
-        return (p, t, a)
+        for await event in offsets { o.append(event) }
+        return (p, t, a, o)
     }
 }
 
@@ -236,7 +239,10 @@ private func makeArbiter(_ recorder: Recorder, clock: PlaybackClock = PlaybackCl
         // Eski parçaya dönünce kayıtlı değer geri gelir.
         await arbiter.handle(snap(spotifySong, .playing, 0, at: 9), from: .spotify)
         try await waitUntil { abs(clock.userOffset + 0.2) < 1e-9 }
-        _ = await recorder.finish()
+
+        // Her değişim menüye olarak yayınlanır: sıfırlama, kayıtlı değer, kullanıcı adımı.
+        let offsets = await recorder.finish().offsets.map { "\($0.trackID == spotifySong.id ? "s1" : "s2") \(($0.offset * 10).rounded() / 10)" }
+        #expect(offsets == ["s1 0.0", "s1 -0.3", "s1 -0.2", "s2 0.0", "s1 0.0", "s1 -0.2"])
     }
 
     @Test func commandsGoToActiveSource() async throws {

@@ -50,6 +50,41 @@ import Testing
         #expect(model.item == nil && model.state == .stopped && model.artwork == nil)
     }
 
+    /// M5-T14 kabul ölçütü: parça değişince kaydırıcı o parçanın düzeltmesini gösterir; olay parçadan önce ya da sonra
+    /// gelebilir, başka parçanın olayı yok sayılır.
+    @Test func syncSliderFollowsTrackOffset() {
+        let (model, _, _, _, _) = make()
+        let playing = PlaybackSample(position: 0, machTime: 1, state: .playing)
+        model.apply(PlaybackChanged(sample: playing, track: song))
+        model.apply(TrackOffsetChanged(trackID: song.id, offset: -0.3))
+        #expect(model.userOffset == -0.3)
+
+        // Olay parça değişiminden önce geldi (ayrı akışlar): yeni parça gelince uygulanır.
+        model.apply(TrackOffsetChanged(trackID: other.id, offset: 0.5))
+        #expect(model.userOffset == -0.3)
+        model.apply(PlaybackChanged(sample: playing, track: other))
+        #expect(model.userOffset == 0.5)
+
+        // Kaydı olmayan parçaya dönüş: olay gelmeden 0, kayıtlı değer gelince o.
+        model.apply(PlaybackChanged(sample: playing, track: song))
+        #expect(model.userOffset == 0)
+        model.apply(TrackOffsetChanged(trackID: other.id, offset: 1))
+        #expect(model.userOffset == 0)
+        model.apply(TrackOffsetChanged(trackID: song.id, offset: -0.3))
+        #expect(model.userOffset == -0.3)
+    }
+
+    /// Kaydırıcı hakem üzerinden saate ve olaya ulaşır; sıfırla 0'a döndürür.
+    @Test func sliderChangesReachClockAndReset() async {
+        let (model, _, clock, _, _) = make()
+        model.apply(PlaybackChanged(sample: PlaybackSample(position: 0, machTime: 1, state: .playing), track: song))
+        model.setUserOffset(0.74)
+        #expect(model.userOffset == 0.7)
+        #expect(await eventually { abs(clock.userOffset - 0.7) < 1e-9 })
+        model.setUserOffset(0)
+        #expect(await eventually { clock.userOffset == 0 && model.userOffset == 0 })
+    }
+
     @Test func artworkFromDataAndURL() async {
         let data = Self.png()
         let (model, _, _, _, _) = make(fetch: { _ in data })

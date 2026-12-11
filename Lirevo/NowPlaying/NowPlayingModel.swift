@@ -34,6 +34,9 @@ final class NowPlayingModel {
     @ObservationIgnored private let eventBus: EventBus
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
+    /// Son `TrackOffsetChanged`. Olay parça değişiminden önce de gelebilir (ayrı akışlar), bu yüzden parça kimliğiyle
+    /// saklanır ve yeni parça gelince eşleşirse uygulanır.
+    @ObservationIgnored private var lastOffset: TrackOffsetChanged?
     @ObservationIgnored private var artworkTask: Task<Void, Never>?
     @ObservationIgnored private var artworkRef: ArtworkRef?
     @ObservationIgnored private let fetchImage: @Sendable (URL) async -> Data?
@@ -62,7 +65,9 @@ final class NowPlayingModel {
         let playback = eventBus.subscribe(to: PlaybackChanged.self)
         let artworkChanges = eventBus.subscribe(to: ArtworkChanged.self)
         let palettes = eventBus.subscribe(to: PaletteReady.self)
+        let offsets = eventBus.subscribe(to: TrackOffsetChanged.self)
         tasks = [
+            Task { [weak self] in for await event in offsets { self?.apply(event) } },
             Task { [weak self] in for await event in playback { self?.apply(event) } },
             Task { [weak self] in for await event in artworkChanges { self?.updateArtwork(event.track.artwork) } },
             Task { [weak self] in for await event in palettes { self?.apply(event) } },
@@ -89,7 +94,7 @@ final class NowPlayingModel {
         if new != item {
             if new.trackID != item?.trackID { palette = nil }
             item = new
-            refreshOffsetSoon()
+            userOffset = lastOffset?.trackID == new.trackID ? lastOffset?.offset ?? 0 : 0
         }
         updateArtwork(track.artwork)
     }
@@ -124,13 +129,10 @@ final class NowPlayingModel {
         artwork = image
     }
 
-    /// Hakem kayıtlı düzeltmeyi parça değişiminden hemen sonra eşzamansız yükler.
-    private func refreshOffsetSoon() {
-        userOffset = clock.userOffset
-        Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(300))
-            self?.refreshOffset()
-        }
+    /// Hakem düzeltmeyi yeni parçada sıfırlar, kayıtlı değeri eşzamansız yükler ya da kullanıcı ayarını uygular.
+    func apply(_ event: TrackOffsetChanged) {
+        lastOffset = event
+        if event.trackID == item?.trackID { userOffset = event.offset }
     }
 
     func refreshOffset() { userOffset = clock.userOffset }

@@ -23,3 +23,16 @@ public struct TrackChanged: BusEvent, Equatable {
         self.track = track
     }
 }
+
+/// Çalan parçanın senkron düzeltmesi değişti: yeni parçada sıfırlandı, kayıtlı değer yüklendi ya da kullanıcı
+/// ayarladı. Tüketiciler: menü kaydırıcısı.
+public struct TrackOffsetChanged: BusEvent, Equatable {
+    public let trackID: String
+    /// Saniye, ±2.
+    public let offset: Double
+
+    public init(trackID: String, offset: Double) {
+        self.trackID = trackID
+        self.offset = offset
+    }
+}
