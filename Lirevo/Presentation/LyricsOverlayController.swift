@@ -21,6 +21,8 @@ import SwiftUI
 /// - Konum ve stil ayarları (M7) gelene kadar: ortada, 44 pt; stil `lyrics.style` (`visual` varsayılan, `fisheye`,
 ///   `ship`, `fisheyeVisual`) ve `lyrics.preferEmoji` `defaults write` ile değişir, görünürken 1 sn içinde uygulanır.
 /// - Sözler gelince kelime simgeleri `SymbolMapper` ile asenkron bulunur (M5-T12); sonuç parça değiştiyse atılır.
+/// - Söz yoksa menü satırı (`menu`, M5-T15): bulunamadı → dosya ekle; yalnız senkronsuz → kullanıcı isterse yavaş
+///   kayan belge (tercih bu oturumda parça başına hatırlanır).
 @MainActor
 final class LyricsOverlayController {
     static let styleKey = "lyrics.style"
@@ -28,6 +30,11 @@ final class LyricsOverlayController {
     static let preferEmojiKey = "lyrics.preferEmoji"
 
     let model = LyricsPresentationModel()
+    let menu = LyricsMenuState()
+    /// Yalnız senkronsuz sözü olan çalan parçanın yavaş kayan belgesi.
+    private var unsyncedDocument: LyricsDocument?
+    /// "Yine de göster" denmiş parçalar (oturum boyunca).
+    private var showUnsyncedTracks: Set<String> = []
     let windows: OverlayWindowManager
     private(set) var currentTrackID: String?
     private(set) var isPlaying = false
@@ -92,7 +99,7 @@ final class LyricsOverlayController {
             Task { [weak self] in for await e in tracks { self?.trackChanged(e.track.id) } },
             Task { [weak self] in for await e in playback { self?.playbackChanged(e.sample.state, trackID: e.track?.id) } },
             Task { [weak self] in for await e in ready { self?.lyricsReady(e.document) } },
-            Task { [weak self] in for await e in unavailable { self?.lyricsUnavailable(e.trackID) } },
+            Task { [weak self] in for await e in unavailable { self?.lyricsUnavailable(e) } },
             Task { [weak self] in for await e in palettes { self?.apply(e.palette) } },
             Task { [weak self] in for await e in budgets { self?.model.maxFramesPerSecond = e.maxFramesPerSecond } },
             Task { [weak self] in for await e in sleeps { self?.setScreensAsleep(e.isAsleep) } },
@@ -138,12 +145,20 @@ final class LyricsOverlayController {
         currentTrackID = trackID
         iconTask?.cancel()
         model.icons = nil
+        unsyncedDocument = nil
+        menu.status = .none
         withAnimation(.easeOut(duration: 0.3)) { model.timeline = nil }
         updateVisibility()
     }
 
     func lyricsReady(_ document: LyricsDocument) {
         guard document.trackID == currentTrackID else { return }
+        menu.status = .none
+        unsyncedDocument = nil
+        present(document)
+    }
+
+    private func present(_ document: LyricsDocument) {
         logger.notice("Sözler gösteriliyor: \(document.lines.count, privacy: .public) satır, \(document.quality.rawValue, privacy: .public)")
         withAnimation(.easeIn(duration: 0.3)) { model.timeline = LyricsTimeline(document: document) }
         updateVisibility()
@@ -168,10 +183,35 @@ final class LyricsOverlayController {
     /// Testler: süren simge aramasının bitmesini bekler.
     func waitForIcons() async { await iconTask?.value }
 
-    func lyricsUnavailable(_ trackID: String) {
-        guard trackID == currentTrackID else { return }
+    func lyricsUnavailable(_ event: LyricsUnavailable) {
+        guard event.trackID == currentTrackID else { return }
         model.timeline = nil
+        unsyncedDocument = nil
+        switch event.reason {
+        case .notFound: menu.status = .notFound
+        case .unreachable: menu.status = .unreachable
+        case .unsyncedOnly:
+            unsyncedDocument = event.unsynced
+            menu.status = event.unsynced == nil ? .notFound : .unsynced(showing: false)
+            if event.unsynced != nil, showUnsyncedTracks.contains(event.trackID) { setShowUnsynced(true) }
+        }
         updateVisibility()
+    }
+
+    /// "Yine de göster" / "Gizle": senkronsuz sözleri yavaş kayan modda gösterir ya da kaldırır.
+    func setShowUnsynced(_ show: Bool) {
+        guard let trackID = currentTrackID, let document = unsyncedDocument else { return }
+        if show { showUnsyncedTracks.insert(trackID) } else { showUnsyncedTracks.remove(trackID) }
+        menu.status = .unsynced(showing: show)
+        if show {
+            logger.notice("Senkronsuz sözler gösteriliyor (yavaş kayan): \(document.lines.count, privacy: .public) satır")
+            present(document)
+        } else {
+            iconTask?.cancel()
+            model.icons = nil
+            withAnimation(.easeOut(duration: 0.3)) { model.timeline = nil }
+            updateVisibility()
+        }
     }
 
     func playbackChanged(_ state: PlaybackState, trackID: String?) {

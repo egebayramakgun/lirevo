@@ -165,6 +165,22 @@ import Testing
         LyricsMetalRenderer.applyState(&u, line: lines[0], index: 0, raster: exactRaster, frame: tl.frame(at: 2.2))
         #expect(u.state == 2 && u.feather == 1)                    // exact → keskin
     }
+
+    /// M5-T15 yavaş kayan mod: kelime zamanı olmayan aktif satır bütün olarak söz renginde, sonrakiler gelecek.
+    @Test func wordlessActiveLineIsLitAsAWhole() {
+        let lines = [LyricLine(index: 0, start: 1, end: 5, text: "plain words only", words: []),
+                     LyricLine(index: 1, start: 5, end: 9, text: "next plain line", words: [])]
+        let tl = LyricsTimeline(document: LyricsDocument(trackID: "u", provider: .local, language: "en", isInstrumental: false,
+                                                         lines: lines, quality: .estimated))
+        func state(_ index: Int, _ t: Double) -> Float {
+            let raster = LyricLineRaster.make(lines[index], fontSize: 40, maxWidth: 800, scale: 1)
+            var u = LyricsLineUniforms(center: .zero, size: .zero, textureSize: .zero, expand: 0, opacity: 1, state: 0, rowTop: 0,
+                                       rowHeight: 1, lyric: .zero, highlight: .zero, secondary: .zero)
+            LyricsMetalRenderer.applyState(&u, line: lines[index], index: index, raster: raster, frame: tl.frame(at: t))
+            return u.state
+        }
+        #expect(state(0, 3) == 0 && state(1, 3) == 1 && state(0, 6) == 0)
+    }
 }
 
 @Suite struct ShipWallTests {

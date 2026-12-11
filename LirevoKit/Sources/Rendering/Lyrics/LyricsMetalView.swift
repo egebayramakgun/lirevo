@@ -134,6 +134,10 @@ public struct MetalLyricsView: View {
     let isPlaying: Bool
     let maxFramesPerSecond: Int
     let position: @MainActor () -> TimeInterval
+    /// Uzun enstrümantal ara (`LyricsFrame.isInstrumentalBreak`): Metal görünümü söner ve durur, yerine üç nokta.
+    /// Durum her karede değil, `breakPollInterval`'da bir okunur; gövde yalnız değişince yeniden kurulur.
+    @State private var inBreak = false
+    static let breakPollInterval: Duration = .milliseconds(200)
 
     public init(style: LyricsStyle, timeline: LyricsTimeline, icons: LyricsIconSet? = nil, colors: LyricsColors = .fallback,
                 appearance: LyricsAppearance = LyricsAppearance(), isPlaying: Bool, maxFramesPerSecond: Int = 60,
@@ -155,9 +159,26 @@ public struct MetalLyricsView: View {
                                  isInstrumental: timeline.document.isInstrumental, colors: colors, appearance: appearance)
             }
         } else {
-            LyricsMetalRepresentable(style: style, timeline: timeline, icons: icons, colors: colors, appearance: appearance,
-                                     isPlaying: isPlaying, maxFramesPerSecond: maxFramesPerSecond, position: position)
-                .accessibilityIdentifier("lyrics.\(style.rawValue)")
+            ZStack {
+                LyricsMetalRepresentable(style: style, timeline: timeline, icons: icons, colors: colors, appearance: appearance,
+                                         isPlaying: isPlaying && !inBreak, maxFramesPerSecond: maxFramesPerSecond, position: position)
+                    .opacity(inBreak ? 0 : 1)
+                    .accessibilityIdentifier("lyrics.\(style.rawValue)")
+                if inBreak {
+                    TimelineView(.animation(minimumInterval: 1 / Double(max(maxFramesPerSecond, 1)), paused: !isPlaying)) { _ in
+                        InstrumentalBreakView(time: position(), colors: colors, appearance: appearance)
+                    }
+                    .transition(.opacity)
+                }
+            }
+            .animation(.easeInOut(duration: 0.35), value: inBreak)
+            .task(id: timeline.document.trackID) {
+                while !Task.isCancelled {
+                    let now = timeline.frame(at: position()).isInstrumentalBreak
+                    if now != inBreak { inBreak = now }
+                    try? await Task.sleep(for: Self.breakPollInterval)
+                }
+            }
         }
     }
 }

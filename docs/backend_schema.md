@@ -325,7 +325,7 @@ Her olay ayrı bir `BusEvent` tipidir ve yayınlayan servisin modülünde tanım
 | `seekDetected` | PlaybackClock | `from`, `to` | SceneEngine |
 | `trackOffsetChanged` | NowPlaying (SourceArbiter) | `trackID`, `offset` (sn) | Menü senkron kaydırıcısı |
 | `lyricsReady` | Lyrics | `LyricsDocument` | SceneEngine, Translator |
-| `lyricsUnavailable` | Lyrics | `trackID`, `reason` | SceneEngine, Menü |
+| `lyricsUnavailable` | Lyrics | `trackID`, `reason`, `unsynced: LyricsDocument?` (yalnız `unsyncedOnly`, yavaş kayan belge) | SceneEngine, Menü |
 | `paletteReady` | Palette | `trackID?`, `ResolvedPalette`, `ExtractedPalette?` | SceneEngine, menü paneli |
 | `analysisFrame` | Analysis | `AnalysisFrame` (≈ 94 Hz) | SceneEngine, ClipBuffer |
 | `lockStateChanged` | LockStateMonitor | `isLocked` | VisibilityPolicy, Presentation |

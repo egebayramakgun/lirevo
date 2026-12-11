@@ -8,6 +8,7 @@ import Language
 import Lyrics
 import NowPlaying
 import Observation
+import os
 import Persistence
 import Platform
 
@@ -69,6 +70,8 @@ final class AppEnvironment {
                                userSeedURL: storage.applicationSupport.appending(path: "symbols/seed.json"))
         lyricsOverlay = LyricsOverlayController(eventBus: eventBus, position: { clock.reading().lyricsPosition },
                                                 symbols: symbols)
+        lyricsOverlay.menu.onShowUnsynced = { [weak lyricsOverlay] show in lyricsOverlay?.setShowUnsynced(show) }
+        lyricsOverlay.menu.onAddFile = { [weak self] in self?.addLyricsFile() }
 
         #if DEBUG || LIREVO_BENCH
         // M5-T10 Fisheye CPU ölçümü: diğer servisler başlamaz (ölçüme karışmasın).
@@ -125,6 +128,33 @@ final class AppEnvironment {
 
     /// Sistem Durumu satırı için kullanıcı eylemi (varsa). Oynatıcı satırlarında Otomasyon izni:
     /// sorulmadıysa "İzin ver…" (sistem istemi), reddedildiyse "Ayarları Aç" (docs/app_flow.md §2, §11).
+    /// "Söz dosyası ekle" (M5-T15): dosya seçilir, yerel söz klasörüne parçanın adıyla kopyalanır, söz yeniden aranır.
+    func addLyricsFile() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = LyricsFileImporter.allowedTypes
+        panel.allowsMultipleSelection = false
+        panel.canChooseDirectories = false
+        panel.message = String(localized: "Choose a lyrics file (.lrc or .ttml) for this song.")
+        NSApp.activate()
+        let arbiter = nowPlaying.arbiter, lyrics = nowPlaying.lyrics, menu = lyricsOverlay.menu, logger = Log.logger(.lyrics)
+        panel.begin { response in
+            guard response == .OK, let url = panel.url else { return }
+            Task { @MainActor in
+                guard let track = await arbiter.state.track else { return }
+                do {
+                    let target = try LyricsFileImporter.importFile(url, artist: track.artist, title: track.title)
+                    logger.notice("Söz dosyası eklendi: \(target.lastPathComponent, privacy: .private)")
+                    menu.importFailed = false
+                    menu.status = .importing
+                    await lyrics.refresh(NowPlayingServices.query(track))
+                } catch {
+                    logger.error("Söz dosyası eklenemedi: \(String(describing: error), privacy: .public)")
+                    menu.importFailed = true
+                }
+            }
+        }
+    }
+
     func statusAction(for entry: HealthEntry) -> StatusRowAction? {
         if entry.id == .systemAudio { return audioAction(for: entry.state) }
         guard let player = NowPlayingServices.player(for: entry.id), case let .unavailable(reason) = entry.state else { return nil }

@@ -27,6 +27,29 @@ import Testing
         #expect(timeline.frame(at: -5).focusLineIndex() == 0)          // önceki yok → sonraki
     }
 
+    /// M5-T15: ≥ 5 sn satırsız boşluk (giriş dahil) enstrümantal ara; önceki satırdan sonra 0,8 sn o satır kalır,
+    /// sonraki satırdan 1,2 sn önce satır geri gelir. Kısa boşluk ara değildir.
+    @Test func instrumentalBreaks() {
+        let line = { (i: Int, start: Double, end: Double) in
+            LyricLine(index: i, start: start, end: end, text: "line \(i)", words: [LyricWord(text: "line", start: start, end: end, quality: .estimated)])
+        }
+        let tl = LyricsTimeline(document: LyricsDocument(trackID: "b", provider: .local, language: "en", isInstrumental: false,
+                                                         lines: [line(0, 12, 15), line(1, 17, 20), line(2, 30, 33)], quality: .estimated))
+        // Giriş 0–12: ara, 10,8'den itibaren satır 0 hazırlanır.
+        #expect(tl.frame(at: 0).isInstrumentalBreak && tl.frame(at: 10.7).isInstrumentalBreak)
+        #expect(!tl.frame(at: 10.9).isInstrumentalBreak)
+        // 15–17 kısa boşluk: ara değil.
+        #expect(!tl.frame(at: 16).isInstrumentalBreak)
+        // 20–30: 20,8'den 28,8'e kadar ara.
+        #expect(!tl.frame(at: 20.5).isInstrumentalBreak)
+        #expect(tl.frame(at: 21).isInstrumentalBreak && tl.frame(at: 28.7).isInstrumentalBreak)
+        #expect(!tl.frame(at: 28.9).isInstrumentalBreak && !tl.frame(at: 31).isInstrumentalBreak)
+        // Son satırdan sonra (çıkış süresi bilinmiyor) ara gösterilmez.
+        #expect(!tl.frame(at: 60).isInstrumentalBreak)
+        // Fixture: giriş 1 sn ve 5–8 boşluğu kısa.
+        #expect(!timeline.frame(at: 0.2).isInstrumentalBreak && !timeline.frame(at: 6).isInstrumentalBreak)
+    }
+
     @Test func activeLineWordAndProgress() {
         let f = timeline.frame(at: 2.75)
         #expect(f.lineIndex == 0 && f.wordIndex == 1)

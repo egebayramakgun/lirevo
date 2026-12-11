@@ -55,6 +55,23 @@ extension GPUSuites {
     @Test func estimatedSoftFill() throws { try assertSnapshot(try visual(at: 6.6), "visual-estimated-soft") }
     @Test func gapShowsUpcomingLine() throws { try assertSnapshot(try visual(at: 8.7), "visual-gap-upcoming") }
     @Test func longLineWrapsBalanced() throws { try assertSnapshot(try visual(at: 14.5), "visual-long-balanced") }
+    /// M5-T15: uzun enstrümantal arada (3–20 sn) Visual satır yerine noktaları çizer.
+    @Test func instrumentalBreakShowsDots() throws {
+        let line = { (i: Int, start: Double, end: Double) in
+            LyricLine(index: i, start: start, end: end, text: "line \(i)", words: [LyricWord(text: "line", start: start, end: end, quality: .estimated)])
+        }
+        let tl = LyricsTimeline(document: LyricsDocument(trackID: "b", provider: .local, language: "en", isInstrumental: false,
+                                                         lines: [line(0, 1, 3), line(1, 20, 22)], quality: .estimated))
+        #expect(tl.frame(at: 10).isInstrumentalBreak)
+        let breakImage = try render(VisualLyricsView(lines: tl.lines, frame: tl.frame(at: 10), colors: Self.colors,
+                                                     appearance: LyricsAppearance(fontSize: 44, maxWidth: 760)))
+        let dots = try render(VisualLyricsView(lines: tl.lines, frame: tl.frame(at: 10), isInstrumental: true, colors: Self.colors,
+                                               appearance: LyricsAppearance(fontSize: 44, maxWidth: 760)))
+        // Ara görüntüsü enstrümantal noktalarla aynı (satır metni yok).
+        let a = try rgba(breakImage), b = try rgba(dots)
+        #expect(zip(a, b).filter { abs(Int($0) - Int($1)) > 24 }.count == 0)
+    }
+
     @Test func instrumentalDots() throws { try assertSnapshot(try visual(at: 0.5, instrumental: true), "visual-instrumental") }
 
     /// Simgeler: satır 0'da "gemiler" (SF Symbol) ve "çıkar" (emoji); satır 1'de "ships" (emoji).

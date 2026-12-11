@@ -158,8 +158,67 @@ import Testing
         #expect(!c.model.hasContent && !c.windows.isVisible)
         c.lyricsReady(Self.document("B"))
         #expect(c.windows.isVisible)
-        c.lyricsUnavailable("B")
+        c.lyricsUnavailable(LyricsUnavailable(trackID: "B", reason: .notFound))
         #expect(!c.windows.isVisible)
+    }
+
+    /// M5-T15: söz gösterilemeyen durumlar menü satırına yansır; senkronsuz söz kullanıcı isterse yavaş kayan modda
+    /// gösterilir, tercih parça başına (oturumda) hatırlanır.
+    @Test func menuStatusAndUnsyncedMode() {
+        let c = controller()
+        defer { c.stop() }
+        c.trackChanged("A")
+        c.playbackChanged(.playing, trackID: "A")
+        c.lyricsUnavailable(LyricsUnavailable(trackID: "A", reason: .notFound))
+        #expect(c.menu.status == .notFound && !c.windows.isVisible)
+        c.lyricsUnavailable(LyricsUnavailable(trackID: "A", reason: .unreachable))
+        #expect(c.menu.status == .unreachable)
+        c.lyricsUnavailable(LyricsUnavailable(trackID: "OTHER", reason: .notFound))
+        #expect(c.menu.status == .unreachable)                          // başka parçanın olayı yok sayılır
+
+        let plain = LyricsDocument(trackID: "A", provider: .lrclib, language: "en", isInstrumental: false, lines: [
+            LyricLine(index: 0, start: 1, end: 5, text: "plain words", words: []),
+        ], quality: .estimated)
+        c.lyricsUnavailable(LyricsUnavailable(trackID: "A", reason: .unsyncedOnly, unsynced: plain))
+        #expect(c.menu.status == .unsynced(showing: false) && !c.windows.isVisible)
+        c.setShowUnsynced(true)
+        #expect(c.menu.status == .unsynced(showing: true) && c.windows.isVisible)
+        #expect(c.model.timeline?.lines.first?.words.isEmpty == true)
+        c.setShowUnsynced(false)
+        #expect(c.menu.status == .unsynced(showing: false) && !c.windows.isVisible)
+
+        // Senkronsuz belge olmadan gelen unsyncedOnly: gösterilecek bir şey yok, "bulunamadı" gibi.
+        c.lyricsUnavailable(LyricsUnavailable(trackID: "A", reason: .unsyncedOnly))
+        #expect(c.menu.status == .notFound)
+
+        // Tercih hatırlanır: parçaya dönünce kendiliğinden gösterilir.
+        c.lyricsUnavailable(LyricsUnavailable(trackID: "A", reason: .unsyncedOnly, unsynced: plain))
+        c.setShowUnsynced(true)
+        c.trackChanged("B")
+        #expect(c.menu.status == .none && !c.windows.isVisible)
+        c.lyricsReady(Self.document("B"))
+        #expect(c.menu.status == .none)
+        c.trackChanged("A")
+        c.lyricsUnavailable(LyricsUnavailable(trackID: "A", reason: .unsyncedOnly, unsynced: plain))
+        #expect(c.menu.status == .unsynced(showing: true) && c.windows.isVisible)
+    }
+
+    /// "Dosya ekle": parçanın adıyla yerel söz klasörüne kopyalanır, aynı ad varsa değiştirilir; ad güvenli.
+    @Test func lyricsFileImportNamesAndReplaces() throws {
+        #expect(LyricsFileImporter.fileName(artist: "AC/DC", title: "Back: Again", extension: "LRC") == "AC-DC - Back- Again.lrc")
+        #expect(LyricsFileImporter.fileName(artist: "..hidden", title: " ", extension: "ttml") == "hidden - Unknown.ttml")
+        let tmp = FileManager.default.temporaryDirectory.appending(path: "lirevo-import-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: tmp) }
+        try FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
+        let source = tmp.appending(path: "download.lrc")
+        try "[00:01.00]first".write(to: source, atomically: true, encoding: .utf8)
+        let folder = tmp.appending(path: "Lyrics")
+        let target = try LyricsFileImporter.importFile(source, artist: "Artist", title: "Song", folder: folder)
+        #expect(target.lastPathComponent == "Artist - Song.lrc")
+        try "[00:02.00]second".write(to: source, atomically: true, encoding: .utf8)
+        _ = try LyricsFileImporter.importFile(source, artist: "Artist", title: "Song", folder: folder)
+        #expect(try String(contentsOf: target, encoding: .utf8) == "[00:02.00]second")
+        #expect(FileManager.default.fileExists(atPath: source.path))       // kaynak yerinde kalır
     }
 
     @Test func pauseFreezesThenHidesAfterIdleDelay() async throws {

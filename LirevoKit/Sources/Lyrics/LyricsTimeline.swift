@@ -19,6 +19,9 @@ public struct LyricsFrame: Sendable, Equatable {
     public var nextLineIndex: Int?
     /// Sonraki satıra kalan süre; sonraki satır yoksa `nil`.
     public var timeToNextLine: TimeInterval?
+    /// Uzun enstrümantal ara (prd F-03: > 5 sn boşluk; giriş dahil): görünümler satır yerine üç nokta gösterir.
+    /// Aranın başında ve sonraki satırdan `LyricsTimeline.breakLeadIn` önce `false` olur.
+    public var isInstrumentalBreak = false
 
     public static func empty(at time: TimeInterval) -> LyricsFrame {
         LyricsFrame(time: time, lineIndex: nil, wordIndex: nil, wordProgress: 0, lineProgress: 0,
@@ -48,6 +51,12 @@ public struct LyricsTimeline: Sendable {
 
     /// Örtüşme için geriye bakılan satır sayısı.
     static let overlapLookback = 4
+    /// Enstrümantal ara: satırsız boşluk en az bu kadar sürmeli (prd F-03 "> 5 sn boşluk").
+    public static let breakMinimum: TimeInterval = 5
+    /// Ara bitmeden bu kadar önce sonraki satır geri gelir (okumaya hazırlık).
+    public static let breakLeadIn: TimeInterval = 1.2
+    /// Önceki satır bittikten sonra bu kadar o satır kalır, sonra noktalar.
+    public static let breakLeadOut: TimeInterval = 0.8
 
     public init(document: LyricsDocument) {
         // Satırlar başlangıca göre sıralı olmalı (LyricsDocumentBuilder sıralı üretir); değilse sırala.
@@ -73,7 +82,10 @@ public struct LyricsTimeline: Sendable {
         let next = last + 1 < count ? last + 1 : nil
         frame.nextLineIndex = next
         frame.timeToNextLine = next.map { lineStarts[$0] - t }
-        guard last >= 0 else { return frame }
+        guard last >= 0 else {
+            frame.isInstrumentalBreak = Self.isBreak(t, from: 0, to: lineStarts[0], leadOut: 0)
+            return frame
+        }
 
         var active: Int?
         if t < lineEnds[last] {
@@ -87,6 +99,9 @@ public struct LyricsTimeline: Sendable {
         }
         guard let line = active else {
             frame.previousLineIndex = last
+            // Örtüşen satırlarda en geç biten önceki satırın bitişi.
+            let gapStart = lineEnds[max(0, last - Self.overlapLookback)...last].max() ?? lineEnds[last]
+            if let next { frame.isInstrumentalBreak = Self.isBreak(t, from: gapStart, to: lineStarts[next], leadOut: Self.breakLeadOut) }
             return frame
         }
         frame.lineIndex = line
@@ -102,6 +117,12 @@ public struct LyricsTimeline: Sendable {
             frame.wordProgress = end > start ? min(max((t - start) / (end - start), 0), 1) : 1
         }
         return frame
+    }
+
+    /// Satırsız `[from, to)` boşluğu ara sayılacak kadar uzunsa ve t, baştaki `leadOut` ile sondaki `breakLeadIn`
+    /// dışında kalıyorsa.
+    static func isBreak(_ t: TimeInterval, from: TimeInterval, to: TimeInterval, leadOut: TimeInterval) -> Bool {
+        to - from >= breakMinimum && t >= from + leadOut && t < to - breakLeadIn
     }
 
     /// `values` artan sırada; `values[i] <= t` olan en büyük i, yoksa -1.

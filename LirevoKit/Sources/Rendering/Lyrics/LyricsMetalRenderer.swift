@@ -315,7 +315,8 @@ public final class LyricsMetalRenderer {
                                        frame: LyricsFrame) {
         let isActive = frame.lineIndex == index
         guard isActive, !raster.words.isEmpty, !line.words.isEmpty else {
-            u.state = frame.time >= line.end ? 0 : 1
+            // Kelime zamanı olmayan aktif satır (senkronsuz yavaş kayan mod) bütün olarak söz renginde.
+            u.state = isActive || frame.time >= line.end ? 0 : 1
             return
         }
         u.state = 2

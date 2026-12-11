@@ -17,6 +17,22 @@
         }
       }
     },
+    "Add file…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Add file…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dosya ekle…"
+          }
+        }
+      }
+    },
     "Album colors" : {
       "localizations" : {
         "en" : {
@@ -97,6 +113,38 @@
         }
       }
     },
+    "Choose a lyrics file (.lrc or .ttml) for this song." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose a lyrics file (.lrc or .ttml) for this song."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu şarkı için bir söz dosyası seç (.lrc veya .ttml)."
+          }
+        }
+      }
+    },
+    "Couldn't copy the lyrics file." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't copy the lyrics file."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söz dosyası kopyalanamadı."
+          }
+        }
+      }
+    },
     "Database" : {
       "localizations" : {
         "en" : {
@@ -125,6 +173,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kenar ışığı"
+          }
+        }
+      }
+    },
+    "Hide" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizle"
           }
         }
       }
@@ -225,6 +289,22 @@
         }
       }
     },
+    "Looking for lyrics…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Looking for lyrics…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sözler aranıyor…"
+          }
+        }
+      }
+    },
     "Low Power Mode · %lld fps" : {
       "localizations" : {
         "en" : {
@@ -253,6 +333,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sözler"
+          }
+        }
+      }
+    },
+    "Lyrics couldn't be reached right now." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics couldn't be reached right now."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sözlere şu an ulaşılamıyor."
           }
         }
       }
@@ -369,6 +465,22 @@
         }
       }
     },
+    "No lyrics found for this song." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No lyrics found for this song."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu şarkı için söz bulunamadı."
+          }
+        }
+      }
+    },
     "Off" : {
       "localizations" : {
         "en" : {
@@ -413,6 +525,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu şarkı için yalnız senkronsuz söz var"
+          }
+        }
+      }
+    },
+    "Only unsynced lyrics for this song." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only unsynced lyrics for this song."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu şarkının yalnız senkronsuz sözü var."
           }
         }
       }
@@ -637,6 +765,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İkincil metin"
+          }
+        }
+      }
+    },
+    "Show anyway" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show anyway"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yine de göster"
           }
         }
       }

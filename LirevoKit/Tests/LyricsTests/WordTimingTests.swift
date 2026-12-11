@@ -90,6 +90,21 @@ import Testing
         LyricsResult(provider: .lrclib, raw: text, parsed: try LyricsParser.parse(text, format: format), language: language)
     }
 
+    /// M5-T15: senkronsuz söz için yavaş kayan belge: satırlar parçanın %6'sından %94'üne, uzunlukla orantılı, kesintisiz;
+    /// kelime zamanı yok. Süre bilinmiyorsa satır başına 4 sn.
+    @Test func unsyncedDocumentSpreadsLines() throws {
+        let plain = try result("short one\n\na much longer line of plain words here\nend", format: .plain)
+        let doc = try #require(LyricsDocumentBuilder.buildUnsynced(plain, trackID: "u", trackDuration: 200))
+        #expect(doc.lines.map(\.text) == ["short one", "a much longer line of plain words here", "end"])
+        #expect(doc.lines.allSatisfy(\.words.isEmpty) && !doc.isInstrumental)
+        #expect(abs(doc.lines[0].start - 12) < 1e-9 && abs(doc.lines[2].end - 188) < 1e-9)
+        #expect(zip(doc.lines, doc.lines.dropFirst()).allSatisfy { abs($0.end - $1.start) < 1e-9 })
+        #expect(doc.lines[1].end - doc.lines[1].start > 3 * (doc.lines[0].end - doc.lines[0].start))
+        let noDuration = try #require(LyricsDocumentBuilder.buildUnsynced(plain, trackID: "u", trackDuration: nil))
+        #expect(abs(noDuration.lines.last!.end - (2 + 3 * 4)) < 1e-9)
+        #expect(LyricsDocumentBuilder.buildUnsynced(LyricsResult(provider: .lrclib, raw: "", parsed: ParsedLyrics(format: .plain, lines: [])), trackID: "u", trackDuration: 100) == nil)
+    }
+
     @Test func lineEndsFromNextLineGapsAndOpenLast() throws {
         let doc = try #require(LyricsDocumentBuilder.build(try result("""
             [00:01.00]first line here

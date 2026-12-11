@@ -342,6 +342,9 @@ struct SceneFrame: Sendable {
   - Kare hızı güç bütçesinden; ekran uyurken durur. Konum/stil ayarları M7'de.
 - **`LyricsService`** (`Lyrics/LyricsService.swift`):
   - `TrackChanged` → zincir → `LyricsDocumentBuilder` → `LyricsReady` / `LyricsUnavailable(notFound | unsyncedOnly | unreachable)`. Yeni parça önceki aramayı iptal eder.
+  - `unsyncedOnly` olayı yavaş kayan belgeyi taşır (`LyricsDocumentBuilder.buildUnsynced`: satırlar parçanın %6–%94'üne metin uzunluğuyla orantılı, kelime zamanı yok). Katman yalnız kullanıcı menüden "Yine de göster" derse onu gösterir; tercih oturumda parça başına hatırlanır.
+- **Enstrümantal ara** (M5-T15): `LyricsFrame.isInstrumentalBreak`, satırsız boşluk ≥ 5 sn (giriş dahil, çıkış hariç: parça sonu bilinmiyor). Önceki satır bittikten 0,8 sn sonra başlar, sonraki satırdan 1,2 sn önce biter. Visual noktaları çizer; Metal stillerde Metal görünümü söner ve durur (CPU), yerine SwiftUI noktalar; durum 200 ms'de bir okunur.
+- **Menü söz satırı** (M5-T15, `LyricsMenuState`): bulunamadı → "Dosya ekle…" (dosya seçici; `~/Music/Lyrics/Sanatçı - Başlık.uzantı` olarak kopyalanır, `LyricsService.refresh`); ulaşılamıyor; senkronsuz → Yine de göster / Gizle.
   - Sistem Durumu "Söz kaynağı": sağlık (ulaşılamıyorsa `degraded`) + açıklama (kaynak ve kalite).
   - LRCLIB `lrclibProvider` bayrağı açıksa zincire girer.
 - `LyricsTimeline` (M5-T8, `Lyrics/LyricsTimeline.swift`): zamandan `LyricsFrame`.

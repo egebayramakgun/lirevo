@@ -83,8 +83,9 @@ sequenceDiagram
 
 Kurallar:
 - Hızlı atlamalarda (parçalar arası < 1.5 sn) önceki istek iptal edilir (`Task.cancel`).
-- Söz `none` dönerse söz katmanı gizlenir; menüde "Bu şarkı için söz bulunamadı → Dosya ekle" seçeneği.
-- `plainLyrics` var ama senkron yoksa: söz katmanı gösterilmez (yanlış senkron göstermektense hiç göstermemek), cam kartta "senkronsuz söz var" küçük ikonu → kullanıcı isterse yavaş kayan mod.
+- Söz `none` dönerse söz katmanı gizlenir; menüde "Bu şarkı için söz bulunamadı → Dosya ekle…" seçeneği. Seçilen dosya `~/Music/Lyrics` klasörüne `Sanatçı - Başlık.uzantı` adıyla kopyalanır ve söz hemen yeniden aranır.
+- `plainLyrics` var ama senkron yoksa: söz katmanı varsayılan olarak gösterilmez (yanlış senkron göstermektense hiç göstermemek). Menüde "yalnız senkronsuz söz var" satırı ve "Yine de göster" düğmesi → yavaş kayan mod (satırlar parçaya eşit dağılır, kelime dolgusu yok). Tercih oturumda parça başına hatırlanır. Cam kart ikonu M7'de.
+- Uzun enstrümantal ara (satırsız boşluk ≥ 5 sn, giriş dahil): tüm stillerde satır yerine üç nokta.
 
 ## 4. Çalma saati ve senkron düzeltme
 

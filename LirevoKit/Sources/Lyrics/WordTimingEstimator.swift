@@ -110,6 +110,33 @@ public enum LyricsDocumentBuilder {
                               lines: lines, quality: quality)
     }
 
+    /// Yalnız senkronsuz söz için "yavaş kayan" belge (docs/app_flow.md §3, kullanıcı isterse): satırlar parçanın
+    /// %6'sından %94'üne, metin uzunluğuyla orantılı dağıtılır. Kelime zamanı yok (dolgu yapılmaz, satır bütün yanar).
+    /// Süre bilinmiyorsa satır başına `unsyncedLineFallback`.
+    public static func buildUnsynced(_ result: LyricsResult, trackID: String, trackDuration: TimeInterval?) -> LyricsDocument? {
+        let texts = result.parsed.lines.map { $0.text.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard !texts.isEmpty else { return nil }
+        let weights = texts.map { Double(max($0.count, 8)) }
+        let total = weights.reduce(0, +)
+        let span: (start: Double, length: Double) = if let trackDuration, trackDuration > 0 {
+            (trackDuration * 0.06, trackDuration * 0.88)
+        } else {
+            (2, Double(texts.count) * unsyncedLineFallback)
+        }
+        var start = span.start
+        var lines: [LyricLine] = []
+        for (i, text) in texts.enumerated() {
+            let length = span.length * weights[i] / total
+            lines.append(LyricLine(index: i, start: start, end: start + length, text: text, words: []))
+            start += length
+        }
+        let language = result.language ?? WordTimingEstimator.detectLanguage(texts.joined(separator: "\n"))
+        return LyricsDocument(trackID: trackID, provider: result.provider, language: language, isInstrumental: false,
+                              lines: lines, quality: .estimated)
+    }
+
+    static let unsyncedLineFallback: TimeInterval = 4
+
     static func buildLines(_ parsed: ParsedLyrics, language: String?, trackDuration: TimeInterval?) -> [LyricLine] {
         let source = parsed.lines.sorted { $0.start < $1.start }
         var out: [LyricLine] = []

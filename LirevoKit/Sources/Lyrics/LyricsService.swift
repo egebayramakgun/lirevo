@@ -23,9 +23,12 @@ public struct LyricsUnavailable: BusEvent, Equatable {
 
     public let trackID: String
     public let reason: Reason
-    public init(trackID: String, reason: Reason) {
+    /// `unsyncedOnly`: kullanıcı isterse gösterilecek yavaş kayan belge (`LyricsDocumentBuilder.buildUnsynced`).
+    public let unsynced: LyricsDocument?
+    public init(trackID: String, reason: Reason, unsynced: LyricsDocument? = nil) {
         self.trackID = trackID
         self.reason = reason
+        self.unsynced = unsynced
     }
 }
 
@@ -129,7 +132,11 @@ public actor LyricsService: HealthReporting {
         logger.notice("Söz yok: \(reason.rawValue, privacy: .public), kaynak \(source, privacy: .public), hata [\(failures, privacy: .public)]")
         setStatus(LyricsStatus(trackID: query.trackID, kind: .unavailable(reason)))
         setHealth(reason == .unreachable ? .degraded(reason: "unreachable") : .ok)
-        eventBus.publish(LyricsUnavailable(trackID: query.trackID, reason: reason))
+        var unsynced: LyricsDocument?
+        if case let .unsyncedOnly(result) = resolution.outcome {
+            unsynced = LyricsDocumentBuilder.buildUnsynced(result, trackID: query.trackID, trackDuration: query.duration > 0 ? query.duration : nil)
+        }
+        eventBus.publish(LyricsUnavailable(trackID: query.trackID, reason: reason, unsynced: unsynced))
     }
 
     private func setStatus(_ status: LyricsStatus) {

@@ -10,6 +10,7 @@ struct MenuPanelView: View {
     let appInfo: AppInfo
     let status: SystemStatusModel
     let nowPlaying: NowPlayingModel
+    let lyrics: LyricsMenuState
 
     @Environment(\.openWindow) private var openWindow
 
@@ -25,6 +26,7 @@ struct MenuPanelView: View {
             Divider()
             if nowPlaying.item != nil {
                 NowPlayingSection(model: nowPlaying)
+                LyricsStatusRow(state: lyrics)
             } else {
                 emptyState
             }
@@ -118,5 +120,59 @@ struct MenuPanelView: View {
         // LSUIElement uygulamada pencerenin öne gelmesi için uygulamayı etkinleştir.
         NSApplication.shared.activate()
         openWindow(id: SystemStatusView.windowID)
+    }
+}
+
+/// Söz durumu satırı (M5-T15, docs/app_flow.md §3): yalnız söz gösterilemediğinde.
+struct LyricsStatusRow: View {
+    let state: LyricsMenuState
+
+    var body: some View {
+        if let content {
+            HStack(spacing: 8) {
+                Image(systemName: content.icon)
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                Text(content.text)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                if let action = content.action {
+                    Button(action.label, action: action.run)
+                        .controlSize(.small)
+                        .accessibilityIdentifier("panel.lyrics.action")
+                }
+            }
+            .padding(.horizontal, 14)
+            .padding(.bottom, 10)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("panel.lyrics.status")
+        }
+    }
+
+    private struct Action {
+        let label: LocalizedStringKey
+        let run: () -> Void
+    }
+
+    private var content: (icon: String, text: LocalizedStringKey, action: Action?)? {
+        if state.importFailed {
+            return ("exclamationmark.triangle", "Couldn't copy the lyrics file.", Action(label: "Add file…", run: state.onAddFile))
+        }
+        switch state.status {
+        case .none: return nil
+        case .notFound:
+            return ("text.badge.xmark", "No lyrics found for this song.", Action(label: "Add file…", run: state.onAddFile))
+        case .unreachable:
+            return ("wifi.slash", "Lyrics couldn't be reached right now.", nil)
+        case .importing:
+            return ("arrow.triangle.2.circlepath", "Looking for lyrics…", nil)
+        case let .unsynced(showing):
+            return ("text.alignleft", "Only unsynced lyrics for this song.",
+                    showing ? Action(label: "Hide", run: { state.onShowUnsynced(false) })
+                            : Action(label: "Show anyway", run: { state.onShowUnsynced(true) }))
+        }
     }
 }

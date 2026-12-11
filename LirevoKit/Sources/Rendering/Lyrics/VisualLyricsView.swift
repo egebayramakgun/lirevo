@@ -89,8 +89,9 @@ public struct VisualLyricsView: View {
     public var body: some View {
         ZStack {
             Scrim(opacity: appearance.scrimOpacity)
-            if isInstrumental {
+            if isInstrumental || frame.isInstrumentalBreak {
                 InstrumentalDots(time: frame.time, color: LyricsColors.color(colors.secondary), size: appearance.fontSize)
+                    .transition(.opacity)
             } else if let focus {
                 VStack(spacing: appearance.fontSize * 0.35) {
                     FocusLine(line: lines[focus], frame: frame, isActive: frame.lineIndex == focus, colors: colors,
@@ -110,6 +111,7 @@ public struct VisualLyricsView: View {
         }
         .animation(appearance.reduceMotion ? .easeInOut(duration: 0.24) : .spring(response: 0.45, dampingFraction: 0.85),
                    value: focus)
+        .animation(.easeInOut(duration: 0.35), value: frame.isInstrumentalBreak)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("lyrics.visual")
@@ -288,6 +290,22 @@ struct Scrim: View {
                         .init(color: .clear, location: 1)],
                 center: .center, startRadiusFraction: 0, endRadiusFraction: 0.5))
             .allowsHitTesting(false)
+    }
+}
+
+/// Metal stillerde enstrümantal ara: Metal katmanı sönükken zemin ve üç nokta.
+struct InstrumentalBreakView: View {
+    let time: TimeInterval
+    let colors: LyricsColors
+    let appearance: LyricsAppearance
+
+    var body: some View {
+        ZStack {
+            Scrim(opacity: appearance.scrimOpacity)
+            InstrumentalDots(time: time, color: LyricsColors.color(colors.secondary), size: appearance.fontSize)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityIdentifier("lyrics.instrumentalBreak")
     }
 }
 

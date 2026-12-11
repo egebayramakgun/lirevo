@@ -55,7 +55,11 @@ struct ScriptedProvider: LyricsProvider {
         await s.update(q("missing")); await s.waitForIdle()
         #expect(await it.next()?.reason == .notFound)
         await s.update(q("plain")); await s.waitForIdle()
-        #expect(await it.next()?.reason == .unsyncedOnly)
+        let unsynced = await it.next()
+        #expect(unsynced?.reason == .unsyncedOnly)
+        // Yavaş kayan belge olayla gelir (kullanıcı isterse gösterilir), parça süresine yayılmış.
+        #expect(unsynced?.unsynced?.lines.map(\.text) == ["no timing", "at all"])
+        #expect((unsynced?.unsynced?.lines.last?.end ?? 0) <= 180)
         await s.update(q("offline")); await s.waitForIdle()
         #expect(await it.next()?.reason == .unreachable)
         #expect(await s.health == .degraded(reason: "unreachable"))
