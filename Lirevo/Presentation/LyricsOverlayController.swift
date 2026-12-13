@@ -31,6 +31,8 @@ final class LyricsOverlayController {
 
     let model = LyricsPresentationModel()
     let menu = LyricsMenuState()
+    /// Söz katmanı görünürlüğü değişti (ekranı uyanık tutma, M6-T4).
+    var onVisibilityChange: (@MainActor (Bool) -> Void)?
     /// Yalnız senkronsuz sözü olan çalan parçanın yavaş kayan belgesi.
     private var unsyncedDocument: LyricsDocument?
     /// "Yine de göster" denmiş parçalar (oturum boyunca).
@@ -270,5 +272,6 @@ final class LyricsOverlayController {
             prefsTask = nil
         }
         windows.setVisible(visible)
+        onVisibilityChange?(visible)
     }
 }

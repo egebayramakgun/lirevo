@@ -31,6 +31,8 @@ final class OverlayController {
     private(set) var screens: [CGDirectDisplayID: RimLightScreen] = [:]
     private(set) var params = RimParams()
     let scene: SceneEngine
+    /// Işık görünürlüğü değişti (ekranı uyanık tutma, M6-T4).
+    var onVisibilityChange: (@MainActor (Bool) -> Void)?
     var motion: RimMotion { scene.motion }
     /// Güç bütçesi (M4-T7): kare hızı, parıltı kısıtı, termal sabit mod.
     private(set) var budget = PowerBudget.ac
@@ -205,6 +207,7 @@ final class OverlayController {
 
     private func setVisible(_ visible: Bool) {
         rim.setVisible(visible)
+        onVisibilityChange?(visible)
         for light in screens.values { light.setActive(shouldDraw) }
         statsTask?.cancel()
         statsTask = nil

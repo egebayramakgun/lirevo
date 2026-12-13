@@ -11,6 +11,7 @@ import Observation
 import os
 import Persistence
 import Platform
+import Presentation
 
 /// Uygulama genelindeki servislerin sahibi (AppCoordinator'ın ilk hâli, docs/trd.md §3).
 ///
@@ -31,6 +32,9 @@ final class AppEnvironment {
     let lyricsOverlay: LyricsOverlayController
     let power: PowerGovernor
     let screenSleep: ScreenSleepMonitor
+    let lockState: LockStateMonitor
+    let displayAwake: DisplayAwake
+    private var displayAwakeTasks: [Task<Void, Never>] = []
     /// Kelime → simge eşleyicisi (M5-T13); Fisheye Visual ve Visual simgeleri (M5-T12) kullanır.
     let symbols: SymbolMapper
     private var audioActivation: Task<Void, Never>?
@@ -66,6 +70,8 @@ final class AppEnvironment {
         overlay = OverlayController(eventBus: eventBus, position: { clock.reading().lyricsPosition })
         power = PowerGovernor(eventBus: eventBus)
         screenSleep = ScreenSleepMonitor(eventBus: eventBus)
+        lockState = LockStateMonitor(eventBus: eventBus)
+        displayAwake = DisplayAwake(enabled: (defaults.object(forKey: DisplayAwake.enabledKey) as? Bool) ?? true)
         symbols = SymbolMapper(database: database,
                                userSeedURL: storage.applicationSupport.appending(path: "symbols/seed.json"))
         lyricsOverlay = LyricsOverlayController(eventBus: eventBus, position: { clock.reading().lyricsPosition },
@@ -111,6 +117,8 @@ final class AppEnvironment {
         overlay.start()
         lyricsOverlay.start()
         screenSleep.start()
+        lockState.start()
+        startDisplayAwake()
         // Işık güç bütçesine abone olduktan sonra: ilk bütçe hemen yayınlanır.
         Task { await power.start() }
         nowPlaying.start()
@@ -128,6 +136,26 @@ final class AppEnvironment {
 
     /// Sistem Durumu satırı için kullanıcı eylemi (varsa). Oynatıcı satırlarında Otomasyon izni:
     /// sorulmadıysa "İzin ver…" (sistem istemi), reddedildiyse "Ayarları Aç" (docs/app_flow.md §2, §11).
+    /// Ekranı uyanık tutma (M6-T4, docs/app_flow.md §6): çalma, kilit, ekran uykusu ve hedeflerin görünürlüğü.
+    private func startDisplayAwake() {
+        let awake = displayAwake
+        awake.setLocked(lockState.isLocked)
+        let refreshTargets: @MainActor (Bool) -> Void = { [weak self] _ in
+            guard let self else { return }
+            awake.setTargetsVisible(self.overlay.rim.isVisible || self.lyricsOverlay.windows.isVisible)
+        }
+        overlay.onVisibilityChange = refreshTargets
+        lyricsOverlay.onVisibilityChange = refreshTargets
+        let playback = eventBus.subscribe(to: PlaybackChanged.self)
+        let locks = eventBus.subscribe(to: LockStateChanged.self)
+        let sleeps = eventBus.subscribe(to: ScreenSleepChanged.self)
+        displayAwakeTasks = [
+            Task { for await e in playback { awake.setPlaying(e.sample.state == .playing) } },
+            Task { for await e in locks { awake.setLocked(e.isLocked) } },
+            Task { for await e in sleeps { awake.setScreensAsleep(e.isAsleep) } },
+        ]
+    }
+
     /// "Söz dosyası ekle" (M5-T15): dosya seçilir, yerel söz klasörüne parçanın adıyla kopyalanır, söz yeniden aranır.
     func addLyricsFile() {
         let panel = NSOpenPanel()
