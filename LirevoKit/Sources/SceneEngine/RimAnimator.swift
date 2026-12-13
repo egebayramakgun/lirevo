@@ -7,7 +7,7 @@ import Foundation
 public enum RimAnimationMode: String, Sendable, CaseIterable {
     /// Vuruşta nabız, vuruş sonrası akış hızlanması, enerji yükselişinde parlama.
     case musicSync
-    /// Söze duyarlı: kelime vurguları M6'da eklenir; o zamana kadar `musicSync` gibi davranır.
+    /// Söze duyarlı (M6-T2): `musicSync` + kelime başlangıçlarında hafif nabız.
     case lyricReactive
     /// "Sabit": akış ve nabız yok; ışık yalnız parametre/renk değişince yeniden çizilir.
     case idle
@@ -53,6 +53,8 @@ public struct RimAnimator: Sendable {
     public var beatWeight: Double
     /// Işığa duyarlılık için yumuşak flaş (`rim.softFlash`).
     public var softFlash: Bool
+    /// 0…1 (`motion.wordWeight`): söze duyarlı modda kelime nabzının genliği.
+    public var wordWeight: Double = 0.4
 
     // Zarf ve yumuşatma sabitleri (sn).
     public static let attack = 0.040
@@ -72,9 +74,14 @@ public struct RimAnimator: Sendable {
     public static let breathePeriod = 6.0
     /// Nefes dalgasının en düşük yoğunluk çarpanı (en yüksek 1).
     public static let breatheFloor = 0.65
+    /// Kelime nabzı zarfı: vuruştan kısa (kelimeler sık), yumuşak flaşta da aynı.
+    public static let wordAttack = 0.030
+    public static let wordDecay = 0.200
 
     private var lastBeatTime: Double?
     private var lastBeatAmplitude = 0.0
+    /// Son kelime başlangıcı (host saniyesi).
+    public private(set) var lastWordOnset: Double?
     private var energyTarget = 1.0
     private var energy = 1.0
     private var lastFrameTime: Double?
@@ -112,6 +119,13 @@ public struct RimAnimator: Sendable {
         lastBeatAmplitude = min(max(beatWeight, 0), 1) * Self.confidenceGain(frame.beatConfidence)
     }
 
+    /// Söylenen kelimenin başladığı an (host saniyesi; `SceneEngine` söz durumundan bulur). Yalnız `lyricReactive`
+    /// modunda etkilidir.
+    public mutating func wordOnset(at time: Double) {
+        if let lastWordOnset, time <= lastWordOnset { return }
+        lastWordOnset = time
+    }
+
     /// Nabız zarfı, `t`: vuruştan bu yana geçen süre (sn). 0…1.
     public static func envelope(_ t: Double, attack: Double, decay: Double) -> Double {
         guard t >= 0 else { return 0 }
@@ -136,7 +150,8 @@ public struct RimAnimator: Sendable {
             last = RimDynamics(intensityScale: Self.breatheFloor + (1 - Self.breatheFloor) * phase,
                                glowScale: 1, flowTime: flowTime, isContinuous: true)
         case .musicSync, .lyricReactive:
-            let pulse = pulse(at: time)
+            // Söze duyarlı (docs/trd.md §4.5): max(vuruş nabzı, kelime nabzı).
+            let pulse = mode == .lyricReactive ? max(pulse(at: time), wordPulse(at: time)) : pulse(at: time)
             let sinceBeat = lastBeatTime.map { time - $0 } ?? .infinity
             let boost = sinceBeat >= 0 ? exp(-sinceBeat / Self.flowBoostTau) * min(lastBeatAmplitude / 0.7, 1) : 0
             flowTime += dt * (1 + (Self.flowBoost - 1) * boost)
@@ -168,6 +183,12 @@ public struct RimAnimator: Sendable {
         out.glowScale = min(max(d.glowScale * (brightness / current).squareRoot(), 1), RimDynamics.maxGlowScale)
         out.intensityScale = brightness / out.glowScale
         return out
+    }
+
+    /// Kelime nabzı 0…`wordWeight`.
+    public func wordPulse(at time: Double) -> Double {
+        guard let lastWordOnset else { return 0 }
+        return min(max(wordWeight, 0), 1) * Self.envelope(time - lastWordOnset, attack: Self.wordAttack, decay: Self.wordDecay)
     }
 
     /// Anlık nabız değeri 0…1 (genlik dahil).
@@ -218,6 +239,13 @@ public final class RimMotion {
         get { animator.flashLimit }
         set { animator.flashLimit = newValue }
     }
+
+    public var wordWeight: Double {
+        get { animator.wordWeight }
+        set { animator.wordWeight = newValue }
+    }
+
+    public func wordOnset(at time: Double) { animator.wordOnset(at: time) }
 
     public var limitGlow: Bool {
         get { animator.limitGlow }

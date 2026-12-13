@@ -303,7 +303,11 @@ struct SceneFrame: Sendable {
   - `rim.softFlash`: 90 ms yükseliş, 450 ms sönüm, ×0,6.
   - `idle` ("Sabit"): akış ve nabız yok, akış konumu korunur. Ekran saati durur; yalnız renk/parametre değişince tek kare çizilir.
   - `breathe` ("Nefes"): müzikten bağımsız 6 sn'lik kosinüs dalgası (yoğunluk 0,65–1); akış sürer.
-  - `lyricReactive`: kelime vurgusu M6'da eklenecek; o zamana kadar `musicSync` ile aynı.
+  - `lyricReactive` (M6-T2): `musicSync` + kelime nabzı; nabız `max(vuruş, kelime)`.
+    - Kelime nabzının genliği `wordWeight`'tir (`motion.wordWeight`, varsayılan 0,4). Zarfı 30 ms yükselip 200 ms'de söner; vuruştan kısadır, çünkü kelimeler sıktır.
+    - Kelime başlangıcını `SceneEngine` söz durumundan bulur: (satır, kelime) değişince başlangıç anı host zamanına çevrilir.
+    - Kelime 0,25 sn'den eskiyse (atlama, geri sarma) nabız atılmaz.
+    - Flaş sınırlayıcı kelime nabızlarına da uygulanır.
   - Hareketi Azalt açıkken mod `idle` olur (`ui_ux_brief.md` §8).
   - Sahne ayarları (M7) gelene kadar mod `rim.animation`, `rim.softFlash` ve `motion.beatWeight` tercihlerinden okunur; ayar yoksa `musicSync`, yumuşak flaş **açık** (`ui_ux_brief.md` §6.3; M4-T4'te yanlışlıkla kapalıydı, M4-T5'te düzeltildi), 0,7. Işık görünürken tercihler saniyede bir yeniden okunur (geçici; M7'de ayar değişim olayıyla değişecek).
 - Flaş sınırlayıcı (M4-T5, `SceneEngine/FlashLimiter.swift`): herhangi bir 1 sn içinde ışığın göreli parlaklığında en fazla 3 flaş olabilir (WCAG 2.3.1).

@@ -66,6 +66,38 @@ struct SceneEngineTests {
         #expect(engine.frame(at: 5.1).rim.flowTime > a.rim.flowTime)
     }
 
+    /// M6-T2: söz ilerledikçe her yeni kelime bir kez ışığa iletilir (başlangıç anı host zamanına çevrilir); atlamada
+    /// eski kelime nabız atmaz.
+    @Test func wordOnsetsReachTheLight() {
+        let position = Box(0.0)
+        let engine = SceneEngine(position: { position.value })
+        engine.motion.mode = .lyricReactive
+        engine.timeline = Self.timeline(lines: 2)                   // satır 0 kelimeleri: 1,0 1,6 2,2 2,8
+        var onsets: [Double] = []
+        var t = 100.0
+        position.value = 0.9
+        while position.value < 3.0 {
+            _ = engine.frame(at: t)
+            if let onset = engine.motion.animator.lastWordOnset, onset != onsets.last { onsets.append(onset) }
+            t += 1.0 / 60
+            position.value += 1.0 / 60
+        }
+        // Dört kelime, 0,6 sn arayla (host zamanında da).
+        #expect(onsets.count == 4)
+        #expect(zip(onsets, onsets.dropFirst()).allSatisfy { abs($1 - $0 - 0.6) < 1e-6 })
+        // Kelime 1 (1,6 sn) başladığında nabız 1,6 sn'ye karşılık gelen host anında.
+        position.value = 1.0 + 0.6 + 0.1
+        let fresh = SceneEngine(position: { position.value })
+        fresh.motion.mode = .lyricReactive
+        fresh.timeline = Self.timeline(lines: 2)
+        _ = fresh.frame(at: 50)
+        #expect(abs(fresh.motion.animator.wordPulse(at: 49.9 + RimAnimator.wordAttack) - 0.4) < 1e-6)
+        // Atlama: kelimenin ortasına (0,4 sn eski) gelince nabız yok.
+        position.value = 4.0 + 0.6 + 0.4
+        _ = fresh.frame(at: 60)
+        #expect(fresh.motion.animator.wordPulse(at: 60.01) == 0)
+    }
+
     /// M6-T1 kabul ölçütü: kare başına ≤ 0,5 ms (400 satırlık söz, 94 Hz analiz, 60 fps; hata ayıklama derlemesinde).
     @Test func frameBudget() {
         let position = Box(0.0)

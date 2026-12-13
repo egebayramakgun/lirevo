@@ -86,6 +86,7 @@ final class OverlayController {
             motion.flashLimit = flashLimit
         }
         motion.beatWeight = (defaults.object(forKey: "motion.beatWeight") as? NSNumber).map { min(max($0.doubleValue, 0), 1) } ?? 0.7
+        motion.wordWeight = (defaults.object(forKey: "motion.wordWeight") as? NSNumber).map { min(max($0.doubleValue, 0), 1) } ?? 0.4
         let mode = preferredMode
         if mode != motion.mode {
             logger.notice("Işık animasyonu: \(mode.rawValue, privacy: .public)")

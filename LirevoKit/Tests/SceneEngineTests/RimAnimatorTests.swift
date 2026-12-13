@@ -18,6 +18,34 @@ struct RimAnimatorTests {
         return out
     }
 
+    /// M6-T2: söze duyarlı modda kelime başlangıcı hafif nabız atar (genlik `wordWeight`, 30 ms yükseliş, 200 ms
+    /// sönüm); nabız max(vuruş, kelime). Müzik senkronunda kelimeler yok sayılır.
+    @Test func lyricReactiveAddsWordPulse() {
+        var a = RimAnimator(mode: .lyricReactive, beatWeight: 0.7, softFlash: false)
+        a.flashLimit = false
+        a.wordOnset(at: 10)
+        #expect(abs(a.wordPulse(at: 10.03) - 0.4) < 1e-9)
+        #expect(a.wordPulse(at: 10.3) == 0)
+        _ = a.dynamics(at: 9.9)
+        let peak = a.dynamics(at: 10.03)
+        #expect(abs(peak.intensityScale - (1 + RimAnimator.pulseIntensity * 0.4)) < 1e-9)
+        a.wordOnset(at: 9)                                          // eski başlangıç yok sayılır
+        #expect(abs(a.wordPulse(at: 10.03) - 0.4) < 1e-9)
+
+        // Vuruş daha güçlüyse vuruş kazanır.
+        a.ingest(frame(11, beat: true))
+        a.wordOnset(at: 11)
+        _ = a.dynamics(at: 11.0)
+        let both = a.dynamics(at: 11.04)
+        #expect(abs(both.intensityScale - (1 + RimAnimator.pulseIntensity * max(a.pulse(at: 11.04), a.wordPulse(at: 11.04)))) < 1e-9)
+
+        var sync = RimAnimator(mode: .musicSync, beatWeight: 0.7, softFlash: false)
+        sync.flashLimit = false
+        sync.wordOnset(at: 10)
+        _ = sync.dynamics(at: 9.9)
+        #expect(sync.dynamics(at: 10.03).intensityScale == 1)
+    }
+
     @Test func envelopeRisesInAttackAndDecaysToZero() {
         let a = RimAnimator.attack, d = RimAnimator.decay
         #expect(RimAnimator.envelope(-0.01, attack: a, decay: d) == 0)

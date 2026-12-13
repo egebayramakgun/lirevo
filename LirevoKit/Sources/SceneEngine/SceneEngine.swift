@@ -29,17 +29,23 @@ public struct SceneFrame: Sendable, Equatable {
 /// - Işık dinamikleri paylaşılan `RimMotion`'dan; aynı zamanla tekrar sorulursa durum ilerlemez, aynı kare döner
 ///   (birden çok ekran aynı karede sorar).
 /// - Söz konumu her karede bir kez okunur.
+/// - Söze duyarlı ışık (M6-T2): yeni bir kelime başlayınca başlangıç anı ışığa iletilir. Atlama/geri sarmada
+///   (kelime `wordOnsetWindow`'dan eski) nabız atılmaz.
 @MainActor
 public final class SceneEngine {
     public let motion: RimMotion
     public var palette: ResolvedPalette? { didSet { invalidate() } }
     /// Gösterilen parçanın sözleri (`LyricsReady`); parça değişince `nil`.
-    public var timeline: LyricsTimeline? { didSet { invalidate() } }
+    public var timeline: LyricsTimeline? { didSet { invalidate(); lastWord = nil } }
     public var maxFramesPerSecond = 60 { didSet { invalidate() } }
     /// Söz zaman çizelgesi konumu (`PlaybackClock.reading().lyricsPosition`); `nil` döndürürse konum yok.
     public var position: @MainActor () -> Double?
 
     private var last: SceneFrame?
+    /// Son görülen (satır, kelime).
+    private var lastWord: (line: Int, word: Int)?
+    /// Kelime başlangıcı en çok bu kadar eskiyse nabız atılır (kare aralığından geniş, atlamadan dar).
+    public static let wordOnsetWindow = 0.25
 
     public init(motion: RimMotion = RimMotion(), position: @escaping @MainActor () -> Double? = { nil }) {
         self.motion = motion
@@ -52,12 +58,23 @@ public final class SceneEngine {
     public func frame(at time: Double) -> SceneFrame {
         if let last, last.time == time { return last }
         let position = position()
+        let lyrics = position.flatMap { p in timeline.map { $0.frame(at: p) } }
+        if let position, let lyrics { detectWordOnset(lyrics, position: position, time: time) }
         let frame = SceneFrame(
             time: time, position: position, palette: palette, rim: motion.dynamics(at: time),
-            lyrics: position.flatMap { p in timeline.map { $0.frame(at: p) } },
-            maxFramesPerSecond: maxFramesPerSecond)
+            lyrics: lyrics, maxFramesPerSecond: maxFramesPerSecond)
         last = frame
         return frame
+    }
+
+    private func detectWordOnset(_ lyrics: LyricsFrame, position: Double, time: Double) {
+        guard let line = lyrics.lineIndex, let word = lyrics.wordIndex, let timeline,
+              timeline.lines.indices.contains(line), timeline.lines[line].words.indices.contains(word) else { return }
+        if let lastWord, lastWord == (line, word) { return }
+        lastWord = (line, word)
+        let age = position - timeline.lines[line].words[word].start
+        guard age >= 0, age <= Self.wordOnsetWindow else { return }
+        motion.wordOnset(at: time - age)
     }
 
     /// Girdi değişti: aynı zamanla sorulsa da kare yeniden kurulur (ışık durumu yine ilerlemez).
