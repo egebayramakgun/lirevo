@@ -588,7 +588,8 @@ struct ShortcutsPane: View {
                                     .help(Text("This shortcut is used by another app or another action. Pick a different one."))
                                     .accessibilityLabel(Text("Conflict"))
                             }
-                            ShortcutRecorder(shortcut: manager.shortcuts[action] ?? nil) { manager.set(action, $0) }
+                            ShortcutRecorder(shortcut: manager.shortcuts[action] ?? nil,
+                                             onRecording: { $0 ? manager.suspend() : manager.resume() }) { manager.set(action, $0) }
                         }
                     } label: { Self.title(action) }
                 }
@@ -626,6 +627,7 @@ struct ShortcutsPane: View {
 /// Kısayol kaydedici: tıklayınca sonraki tuş birleşimini dinler (yerel olay izleyicisi). Esc vazgeçer, Sil kaldırır.
 struct ShortcutRecorder: View {
     let shortcut: Hotkeys.Shortcut?
+    var onRecording: (Bool) -> Void = { _ in }
     let onChange: (Hotkeys.Shortcut?) -> Void
     @State private var recording = false
     @State private var monitor: Any?
@@ -650,23 +652,25 @@ struct ShortcutRecorder: View {
 
     private func start() {
         recording = true
+        onRecording(true)
         monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             switch Int(event.keyCode) {
             case kVK_Escape:
                 stop()
             case kVK_Delete, kVK_ForwardDelete:
-                onChange(nil)
                 stop()
+                onChange(nil)
             default:
                 guard let new = Hotkeys.Shortcut(event: event) else { return nil }
-                onChange(new)
                 stop()
+                onChange(new)
             }
             return nil
         }
     }
 
     private func stop() {
+        if recording { onRecording(false) }
         recording = false
         if let monitor { NSEvent.removeMonitor(monitor) }
         monitor = nil

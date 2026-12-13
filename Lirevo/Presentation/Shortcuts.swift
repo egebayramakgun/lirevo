@@ -127,8 +127,26 @@ final class ShortcutManager {
 
     func setHandler(_ action: ShortcutAction, _ handler: @escaping @MainActor () -> Void) { handlers[action] = handler }
 
+    /// Kaydedici açıkken kısayollar durur: yoksa mevcut bir kısayola basmak kaydedilmek yerine eylemi çalıştırıyordu
+    /// (M7-T5 elle test bulgusu). Kayıt bitince yeniden kaydedilir.
+    private(set) var isSuspended = false
+
+    func suspend() {
+        guard !isSuspended else { return }
+        isSuspended = true
+        for id in ids.values { hotkeys.unregister(id) }
+        ids = [:]
+    }
+
+    func resume() {
+        guard isSuspended else { return }
+        isSuspended = false
+        registerAll()
+    }
+
     /// Hepsini (yeniden) kaydeder.
     func registerAll() {
+        guard !isSuspended else { return }
         for id in ids.values { hotkeys.unregister(id) }
         ids = [:]
         var conflicts = Set<ShortcutAction>()

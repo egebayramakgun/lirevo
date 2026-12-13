@@ -47,6 +47,14 @@ import Testing
         #expect(m.conflicts.isEmpty && m.shortcuts[.nextScene] == nil)
         #expect(ShortcutManager.load(d)[.nextScene] == nil)          // kalıcı
         #expect(ShortcutManager.load(d)[.stageMode] == Self.test(kVK_F13))
+        // Kayıt sırasında kısayollar durur, bitince geri gelir; durmuşken değişiklik kaydedilir, sonra çakışma görünür.
+        m.set(.nextScene, Self.test(kVK_F19))
+        m.suspend()
+        #expect(hotkeys.count == 0 && m.isSuspended)
+        m.set(.toggleRim, Self.test(kVK_F13))                            // stageMode ile aynı
+        #expect(hotkeys.count == 0)
+        m.resume()
+        #expect(m.conflicts == [.toggleRim] && hotkeys.count == ShortcutAction.allCases.count - 1)
         m.restoreDefaults()
         #expect(ShortcutManager.load(d)[.nextScene] == ShortcutAction.nextScene.defaultShortcut)
     }
