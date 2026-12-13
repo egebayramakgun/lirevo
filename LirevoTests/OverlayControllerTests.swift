@@ -2,6 +2,7 @@
 
 import AppKit
 import Core
+import Lyrics
 import Palette
 import Platform
 import Rendering
@@ -68,6 +69,31 @@ import Testing
         d.removePersistentDomain(forName: name)
         for (k, v) in values { d.set(v, forKey: k) }
         return d
+    }
+
+    /// M6-T1: ışık sahne motorundan okur; motor paleti, kare hızını ve yalnız çalan parçanın sözlerini tutar.
+    @Test func sceneEngineCollectsInputs() {
+        let controller = OverlayController(eventBus: EventBus(), idleDelay: .seconds(30), position: { 2.2 })
+        defer { controller.stop() }
+        controller.apply(.fallback)
+        #expect(controller.scene.palette == .fallback)
+        controller.apply(PowerBudget(maxFramesPerSecond: 30, limitGlow: true, staticRim: false, reason: .battery))
+        #expect(controller.scene.maxFramesPerSecond == 30)
+
+        func document(_ id: String) -> LyricsDocument {
+            LyricsDocument(trackID: id, provider: .local, language: "en", isInstrumental: false, lines: [
+                LyricLine(index: 0, start: 1, end: 3, text: "a b", words: [
+                    LyricWord(text: "a", start: 1, end: 2, quality: .estimated), LyricWord(text: "b", start: 2, end: 3, quality: .estimated),
+                ]),
+            ], quality: .estimated)
+        }
+        controller.trackChanged("A")
+        controller.lyricsReady(document("B"))                       // başka parçanın sözü yok sayılır
+        #expect(controller.scene.timeline?.document == nil)
+        controller.lyricsReady(document("A"))
+        #expect(controller.scene.frame(at: 1).lyrics?.wordIndex == 1)
+        controller.trackChanged("C")
+        #expect(controller.scene.timeline?.document == nil)
     }
 
     @Test func animationPreferenceSelectsMode() {

@@ -163,7 +163,7 @@ Bu aşama sonunda uygulama tek başına anlamlıdır (Lumn-eşdeğeri). **İç d
 
 | ID | Görev | Kabul kriteri |
 |---|---|---|
-| M6-T1 | `SceneEngine` (girdileri birleştir, `SceneFrame` üret, ≤ 0.5 ms) | Benchmark testi |
+| M6-T1 | `SceneEngine` (girdileri birleştir, `SceneFrame` üret, ≤ 0.5 ms); ışık motora taşındı, sözler değil (2026-12-13) | Benchmark testi (`SceneEngineTests.frameBudget`: ~1,7 µs/kare) |
 | M6-T2 | Söze duyarlı ışık (beat + kelime nabzı + enerji yükselişi) | Görsel inceleme |
 | M6-T3 | `Scene` modeli, `.lirevoscene` JSON, doğrulama, içe/dışa aktarma, 4 hazır sahne | Şema testleri (eksik/bilinmeyen alan, yüksek sürüm) |
 | M6-T4 | `LockStateMonitor`, ekran uyku, `DisplayAwake` | 50× kilit/aç döngüsünde sızıntı yok |

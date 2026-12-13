@@ -62,8 +62,8 @@ final class AppEnvironment {
             enabled: defaults.bool(forKey: Self.systemAudioEnabledKey))
         self.defaults = defaults
         analysisMonitor = AnalysisMonitor(eventBus: eventBus)
-        overlay = OverlayController(eventBus: eventBus)
         let clock = nowPlaying.clock
+        overlay = OverlayController(eventBus: eventBus, position: { clock.reading().lyricsPosition })
         power = PowerGovernor(eventBus: eventBus)
         screenSleep = ScreenSleepMonitor(eventBus: eventBus)
         symbols = SymbolMapper(database: database,

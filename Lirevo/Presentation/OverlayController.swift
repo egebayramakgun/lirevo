@@ -3,6 +3,7 @@
 import Analysis
 import AppKit
 import Core
+import Lyrics
 import NowPlaying
 import os
 import Palette
@@ -18,7 +19,8 @@ import SceneEngine
 /// Işık: ekran başına `RimLightScreen` (dört şerit pencere, Metal). Renk paletten (`rimPrimary`, `rimSecondary`).
 /// Metal kullanılamazsa ışık çizilmez, `rimLight` sağlığı `unavailable(metal)` olur; uygulama çalışmayı sürdürür.
 ///
-/// Animasyon (M4-T4): `AnalysisFrame`'ler paylaşılan `RimMotion`'a gider; ekranlar her karede dinamikleri sorar.
+/// Animasyon (M4-T4): `AnalysisFrame`'ler sahne motoruna (`SceneEngine`, M6-T1) gider; ekranlar her karede
+/// `SceneFrame`'i sorar. Motor ayrıca paleti, kare hızını ve çalan parçanın sözlerini tutar (söze duyarlı ışık M6-T2).
 /// Mod, sahne ayarları (M7) gelene kadar `rim.animation`, `rim.softFlash`, `rim.flashLimit`, `motion.beatWeight`
 /// tercihlerinden okunur; görünürken saniyede bir yeniden okunur. Hareketi Azalt açıkken mod `idle` olur
 /// (docs/ui_ux_brief.md §8).
@@ -28,7 +30,8 @@ final class OverlayController {
     let health: RimLightHealth
     private(set) var screens: [CGDirectDisplayID: RimLightScreen] = [:]
     private(set) var params = RimParams()
-    let motion = RimMotion()
+    let scene: SceneEngine
+    var motion: RimMotion { scene.motion }
     /// Güç bütçesi (M4-T7): kare hızı, parıltı kısıtı, termal sabit mod.
     private(set) var budget = PowerBudget.ac
     /// Ekranlar uyurken hiç çizim yapılmaz (M4-T7).
@@ -46,8 +49,9 @@ final class OverlayController {
     private let logger = Log.logger(.rendering)
 
     init(eventBus: EventBus, idleDelay: Duration = .seconds(30), renderer: RimLightRenderer? = try? RimLightRenderer(),
-         defaults: UserDefaults = .standard,
+         defaults: UserDefaults = .standard, position: @escaping @MainActor () -> Double? = { nil },
          reduceMotion: @escaping @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }) {
+        scene = SceneEngine(position: position)
         self.eventBus = eventBus
         self.idleDelay = idleDelay
         self.renderer = renderer
@@ -95,7 +99,7 @@ final class OverlayController {
         guard let renderer else { return [] }
         let id = screen.id
         screens.removeValue(forKey: id)?.invalidate()
-        let light = RimLightScreen(screen: screen, renderer: renderer, params: params, motion: motion)
+        let light = RimLightScreen(screen: screen, renderer: renderer, params: params, scene: scene)
         light.maxFramesPerSecond = budget.maxFramesPerSecond
         screens[id] = light
         light.setActive(shouldDraw)
@@ -109,12 +113,16 @@ final class OverlayController {
         let frames = eventBus.subscribe(to: AnalysisFrame.self)
         let budgets = eventBus.subscribe(to: PowerBudget.self)
         let sleeps = eventBus.subscribe(to: ScreenSleepChanged.self)
+        let tracks = eventBus.subscribe(to: TrackChanged.self)
+        let lyrics = eventBus.subscribe(to: LyricsReady.self)
         tasks = [
+            Task { [weak self] in for await event in tracks { self?.trackChanged(event.track.id) } },
+            Task { [weak self] in for await event in lyrics { self?.lyricsReady(event.document) } },
             Task { [weak self] in for await budget in budgets { self?.apply(budget) } },
             Task { [weak self] in for await event in sleeps { self?.setScreensAsleep(event.isAsleep) } },
             Task { [weak self] in for await change in playback { self?.playbackChanged(change.sample.state) } },
             Task { [weak self] in for await event in palettes { self?.apply(event.palette) } },
-            Task { [weak self] in for await frame in frames { self?.motion.ingest(frame) } },
+            Task { [weak self] in for await frame in frames { self?.scene.ingest(frame) } },
         ]
         reduceMotionObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main
@@ -138,6 +146,7 @@ final class OverlayController {
         guard budget != self.budget else { return }
         self.budget = budget
         motion.limitGlow = budget.limitGlow
+        scene.maxFramesPerSecond = budget.maxFramesPerSecond
         for light in screens.values { light.maxFramesPerSecond = budget.maxFramesPerSecond }
         reloadMotionPreferences()
     }
@@ -151,7 +160,21 @@ final class OverlayController {
 
     private var shouldDraw: Bool { rim.isVisible && !screensAsleep }
 
+    /// Sahne motorundaki sözler yalnız çalan parçanınki (M6-T2 söze duyarlı ışık için).
+    private var currentTrackID: String?
+
+    func trackChanged(_ trackID: String) {
+        currentTrackID = trackID
+        if scene.timeline?.document.trackID != trackID { scene.timeline = nil }
+    }
+
+    func lyricsReady(_ document: LyricsDocument) {
+        guard document.trackID == currentTrackID else { return }
+        scene.timeline = LyricsTimeline(document: document)
+    }
+
     func apply(_ palette: ResolvedPalette) {
+        scene.palette = palette
         params.primary = Self.linear(palette.rimPrimary)
         params.secondary = Self.linear(palette.rimSecondary)
         motion.saturatedRed = FlashLimiter.isSaturatedRed(params.primary) || FlashLimiter.isSaturatedRed(params.secondary)

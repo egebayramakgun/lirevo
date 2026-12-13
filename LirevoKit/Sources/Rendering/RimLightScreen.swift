@@ -60,14 +60,15 @@ public final class RimLightScreen {
     private let layers: [(strip: RimStrip, layer: CAMetalLayer)]
     private var link: CADisplayLink?
     private let clock: () -> Double
-    private let motion: RimMotion?
+    private let scene: SceneEngine?
+    private var motion: RimMotion? { scene?.motion }
 
     public let screen: ScreenDescriptor
 
-    public init(screen: ScreenDescriptor, renderer: RimLightRenderer, params: RimParams, motion: RimMotion? = nil,
+    public init(screen: ScreenDescriptor, renderer: RimLightRenderer, params: RimParams, scene: SceneEngine? = nil,
                 clock: @escaping () -> Double = { HostTime.seconds(from: 0, to: HostTime.now()) }) {
         self.renderer = renderer
-        self.motion = motion
+        self.scene = scene
         self.params = params
         self.clock = clock
         self.screen = screen
@@ -134,7 +135,7 @@ public final class RimLightScreen {
 
     public func draw() {
         let now = clock()
-        let dynamics = motion?.dynamics(at: now) ?? RimDynamics(intensityScale: 1, glowScale: 1, flowTime: now, isContinuous: true)
+        let dynamics = scene?.frame(at: now).rim ?? RimDynamics(intensityScale: 1, glowScale: 1, flowTime: now, isContinuous: true)
         renderer.render(layers: layers, geometry: geometry, params: params, scale: scale, time: dynamics.flowTime,
                         dynamics: dynamics)
         frameCount += 1

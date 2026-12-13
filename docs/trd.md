@@ -289,6 +289,11 @@ struct SceneFrame: Sendable {
     var card: CardParams
 }
 ```
+- **Uygulanan biçim (M6-T1, `SceneEngine/SceneEngine.swift`):** `SceneEngine` `@MainActor` bir sınıftır. Girdileri şunlardır: `ingest(AnalysisFrame)`, `palette`, `timeline` (çalan parçanın `LyricsReady`'si), `maxFramesPerSecond` ve `position` kapanışı (`clock.reading().lyricsPosition`). Çıktısı `frame(at:)` → `SceneFrame { time, position, palette, rim: RimDynamics, lyrics: LyricsFrame?, maxFramesPerSecond }`.
+  - Aynı zamanla tekrar sorulursa aynı kare döner: konum bir kez okunur, ışık ilerlemez.
+  - `RimParams` (kalınlık, glow) `Rendering`'de kalır, sahne modeliyle (M6-T3) taşınır. `VisibilityState` M6-T5'te, `CardParams` M7'de eklenir.
+  - Işık (`RimLightScreen`) kareyi motordan okur. Söz katmanı şimdilik saati doğrudan okur (kullanıcı kararı 2026-12-13: yalnız ışık taşındı).
+  - Ölçülen: ~1,7 µs/kare (hata ayıklama derlemesi, 400 satır, 94 Hz analiz, iki ekran; bütçe 500 µs).
 - Söze duyarlı ışık (N-02): `rim.pulse = max(beatPulse × beatWeight, wordOnsetPulse × wordWeight)`; enerji yükselişinde `intensity` +%20.
 - Işık animasyonu (M4-T4, `SceneEngine/RimAnimator.swift`): saf `RimAnimator` `AnalysisFrame`'leri alır ve her karede `RimDynamics` üretir: yoğunluk çarpanı, parıltı çarpanı, akış zamanı, sürekli çizim gereksinimi. Ana iş parçacığında paylaşılan `RimMotion` bunu tüm ekranlara dağıtır; aynı zamanla tekrar sorulursa durum ilerlemez.
   - `musicSync`: vuruşta nabız (40 ms doğrusal yükseliş, 280 ms `(1−u)²` sönüm). Genlik `beatWeight × min(1, 2 × beatConfidence)`: gerçek müzikte güven çoğu zaman 0,1–0,4 (M3) olduğu için güven ikiyle çarpılır, 0,5 ve üstü tam genlik.
