@@ -1,0 +1,85 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import Core
+import Foundation
+import NowPlaying
+import Platform
+import Presentation
+import Testing
+@testable import Lirevo
+
+@MainActor
+@Suite(.serialized) struct VisibilityCoordinatorTests {
+    final class Recorder { var outputs: [VisibilityOutput] = [] }
+
+    func make(idle: Duration = .milliseconds(120)) -> (VisibilityCoordinator, Recorder, UserDefaults) {
+        let name = "VisibilityCoordinatorTests-\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: name)!
+        defaults.removePersistentDomain(forName: name)
+        let recorder = Recorder()
+        let c = VisibilityCoordinator(eventBus: EventBus(), defaults: defaults, idleDelay: idle) { recorder.outputs.append($0) }
+        return (c, recorder, defaults)
+    }
+
+    /// Çalma, kilit, uyku ve boşta kalma hedeflerin iznini değiştirir; aynı sonuç tekrar uygulanmaz.
+    @Test func eventsDriveOutputs() async throws {
+        let (c, rec, _) = make()
+        c.setPlaying(true)
+        #expect(c.policy.state == .desktopVisible && rec.outputs.last?.rim == true && rec.outputs.last?.lyrics == true)
+        let count = rec.outputs.count
+        c.setPlaying(true)
+        #expect(rec.outputs.count == count)                           // değişmedi
+
+        c.update { $0.isLocked = true }
+        #expect(c.policy.state == .lockFallback && rec.outputs.last == VisibilityOutput.none)
+        c.update { $0.isLocked = false }
+        #expect(c.policy.state == .desktopVisible && rec.outputs.last?.rim == true)
+        c.update { $0.screensAsleep = true }
+        #expect(c.policy.state == .sleeping)
+        c.update { $0.screensAsleep = false }
+
+        c.setPlaying(false)                                           // duraklat: 30 sn (testte 120 ms) dolmadan görünür
+        #expect(c.policy.state == .desktopVisible)
+        try await Task.sleep(for: .milliseconds(300))
+        #expect(c.policy.state == .idle && rec.outputs.last?.rim == false)
+        c.setPlaying(true)
+        #expect(c.policy.state == .desktopVisible)
+    }
+
+    /// `visibility.mode` saniyede bir okunur: yalnız Sahne Modu masaüstünü gizler.
+    @Test func modeFromDefaults() async throws {
+        let (c, rec, defaults) = make()
+        c.start()
+        defer { c.stop() }
+        c.setPlaying(true)
+        defaults.set("stageOnly", forKey: VisibilityCoordinator.modeKey)
+        try await Task.sleep(for: .milliseconds(1300))
+        #expect(c.policy.state == .desktopHidden && rec.outputs.last?.lyrics == false)
+        defaults.removeObject(forKey: VisibilityCoordinator.modeKey)
+        try await Task.sleep(for: .milliseconds(1300))
+        #expect(c.policy.state == .desktopVisible)
+    }
+
+    /// Hedefler izin kapalıyken çalsa da gizli; izin gelince çalma durumuna göre görünür (ışık ve sözler).
+    @Test func controllersRespectPolicy() {
+        let overlay = OverlayController(eventBus: EventBus(), idleDelay: .seconds(30))
+        defer { overlay.stop() }
+        overlay.allowed = false
+        overlay.playbackChanged(.playing)
+        #expect(!overlay.rim.isVisible && overlay.wantsVisible)
+        overlay.allowed = true
+        #expect(overlay.rim.isVisible)
+        overlay.allowed = false
+        #expect(!overlay.rim.isVisible)
+
+        let lyrics = LyricsOverlayController(eventBus: EventBus(), position: { 1.5 }, reduceMotion: { false })
+        defer { lyrics.stop() }
+        lyrics.allowed = false
+        lyrics.trackChanged("A")
+        lyrics.playbackChanged(.playing, trackID: "A")
+        lyrics.lyricsReady(LyricsOverlayControllerTests.document("A"))
+        #expect(!lyrics.windows.isVisible && lyrics.wantsVisible)
+        lyrics.allowed = true
+        #expect(lyrics.windows.isVisible)
+    }
+}

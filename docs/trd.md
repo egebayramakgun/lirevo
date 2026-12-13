@@ -425,6 +425,11 @@ protocol PresentationHost: AnyObject {
   5. Kilit sırasında çökme koruması: bridge ayrı bir yardımcı süreçte (XPC servis) çalıştırılabilir → v1'de aynı süreçte, v1.5'te XPC'ye taşınması değerlendirilecek (bkz. Plan M9).
 
 **VisibilityPolicy** (durum makinesi, ayrıntı `app_flow.md` §6)
+- Uygulama (M6-T5):
+  - `Presentation/VisibilityPolicy.swift` saf bir değer tipidir: girdiler → `state` → `output` (ışık, sözler, kart, uyanık tut, ses). Zamanı (duraklatmadan 30 sn sonra `Idle`) sürücü `isIdle` ile verir.
+  - Sürücü uygulamadaki `VisibilityCoordinator`'dır. Çalma, kilit ve ekran uykusu olaylarını dinler, `visibility.mode`'u saniyede bir okur (M7'ye kadar), sonucu ışık ve söz denetleyicilerinin `allowed` iznine uygular. Denetleyiciler kendi çalma/duraklatma kurallarını izinle birleştirir.
+  - Henüz yanlış (false) sabit kalan girdiler: ön plan kuralları ve panik gizle (M6-T6), Sahne Modu (M6-T7), kilit ekranı katmanı (M9). Kart çıktısı M7'de tüketilir.
+  - Kilitliyken katman yoksa (LockFallback) ışık ve sözler gizlenir; önceden kilitte açık kalıyorlardı.
 - Girdiler: kilit durumu, ekran uyku, çalma durumu, kullanıcı modu (kilitliyken/her zaman), ön plan uygulama kuralları, panik gizle, Stage aktif mi.
 - Çıktı: her hedef için `visible | hidden`, render bütçesi.
 

@@ -33,6 +33,12 @@ final class OverlayController {
     let scene: SceneEngine
     /// Işık görünürlüğü değişti (ekranı uyanık tutma, M6-T4).
     var onVisibilityChange: (@MainActor (Bool) -> Void)?
+    /// Görünürlük kuralı ışığa izin veriyor mu (`VisibilityPolicy`, M6-T5). Kapalıyken çalsa da gizli.
+    var allowed = true {
+        didSet { if allowed != oldValue { setVisible(wantsVisible) } }
+    }
+    /// Çalma durumuna göre istenen görünürlük (izinden önce).
+    private(set) var wantsVisible = false
     var motion: RimMotion { scene.motion }
     /// Güç bütçesi (M4-T7): kare hızı, parıltı kısıtı, termal sabit mod.
     private(set) var budget = PowerBudget.ac
@@ -194,7 +200,7 @@ final class OverlayController {
             hideTask?.cancel()
             hideTask = nil
             setVisible(true)
-        } else if rim.isVisible, hideTask == nil {
+        } else if wantsVisible, hideTask == nil {
             let delay = idleDelay
             hideTask = Task { [weak self] in
                 try? await Task.sleep(for: delay)
@@ -205,7 +211,9 @@ final class OverlayController {
         }
     }
 
-    private func setVisible(_ visible: Bool) {
+    private func setVisible(_ wanted: Bool) {
+        wantsVisible = wanted
+        let visible = wanted && allowed
         rim.setVisible(visible)
         onVisibilityChange?(visible)
         for light in screens.values { light.setActive(shouldDraw) }

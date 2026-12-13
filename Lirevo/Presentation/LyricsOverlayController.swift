@@ -33,6 +33,12 @@ final class LyricsOverlayController {
     let menu = LyricsMenuState()
     /// Söz katmanı görünürlüğü değişti (ekranı uyanık tutma, M6-T4).
     var onVisibilityChange: (@MainActor (Bool) -> Void)?
+    /// Görünürlük kuralı sözlere izin veriyor mu (`VisibilityPolicy`, M6-T5).
+    var allowed = true {
+        didSet { if allowed != oldValue { setWindowsVisible(wantsVisible) } }
+    }
+    /// Çalma ve söz durumuna göre istenen görünürlük (izinden önce).
+    private(set) var wantsVisible = false
     /// Yalnız senkronsuz sözü olan çalan parçanın yavaş kayan belgesi.
     private var unsyncedDocument: LyricsDocument?
     /// "Yine de göster" denmiş parçalar (oturum boyunca).
@@ -246,7 +252,7 @@ final class LyricsOverlayController {
             hideTask?.cancel()
             hideTask = nil
             setWindowsVisible(false)
-        } else if windows.isVisible, hideTask == nil {
+        } else if wantsVisible, hideTask == nil {
             let delay = idleDelay
             hideTask = Task { [weak self] in
                 try? await Task.sleep(for: delay)
@@ -258,7 +264,9 @@ final class LyricsOverlayController {
     }
 
     /// Görünürken stil ayarı saniyede bir okunur (ayar arayüzü M7'de; ışıktaki `rim.*` ile aynı yol).
-    private func setWindowsVisible(_ visible: Bool) {
+    private func setWindowsVisible(_ wanted: Bool) {
+        wantsVisible = wanted
+        let visible = wanted && allowed
         if visible, prefsTask == nil {
             reloadStyle()
             prefsTask = Task { [weak self] in
