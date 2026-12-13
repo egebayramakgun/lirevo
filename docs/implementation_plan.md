@@ -168,7 +168,7 @@ Bu aşama sonunda uygulama tek başına anlamlıdır (Lumn-eşdeğeri). **İç d
 | M6-T3 | `Scene` modeli, `.lirevoscene` JSON, doğrulama, içe/dışa aktarma, 4 hazır sahne (sahnenin uygulanması ayar arayüzüyle M7'de) | Şema testleri (eksik/bilinmeyen alan, yüksek sürüm): `SceneFileTests`, `SceneStoreTests` |
 | M6-T4 | `LockStateMonitor`, ekran uyku (M4-T7'de yapıldı), `DisplayAwake` | 50× kilit/aç döngüsünde sızıntı yok (`LockAndAwakeTests.fiftyLockCyclesDoNotLeak`, gerçek IOKit iddiası sayılarak) |
 | M6-T5 | `VisibilityPolicy` durum makinesi (`app_flow.md` §6) | Tüm geçişler için tablo testi (`VisibilityPolicyTests`: 19 geçiş, her durum erişilebilir, çıktı tablosu; `VisibilityCoordinatorTests`) |
-| M6-T6 | `ForegroundAppMonitor` + otomatik gizleme kuralları + panik gizle | Zoom/Keynote senaryoları |
+| M6-T6 | `ForegroundAppMonitor` + otomatik gizleme kuralları + panik gizle (⌃⌥⌘H, Carbon; kısayol ayarları M7-T5) | Zoom/Keynote senaryoları (`AutoHideRulesTests.scenarios`, `VisibilityCoordinatorTests.autoHideAndPanic`) |
 | M6-T7 | `StageHost` (Sahne Modu): tam ekran, bulanık kapak zemin, girişle kapanma, boşta tetikleme | — |
 
 ---

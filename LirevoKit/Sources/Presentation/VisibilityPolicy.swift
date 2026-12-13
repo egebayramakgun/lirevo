@@ -67,6 +67,8 @@ public struct VisibilityPolicy: Sendable, Equatable {
 
     public var state: VisibilityState {
         if screensAsleep { return .sleeping }
+        // Panik gizle: tekrar basılana kadar her şey gizli, Sahne Modu ve kilit ekranı dahil (app_flow §6).
+        if panicHidden { return .desktopHidden }
         if isIdle, !isPlaying { return .idle }
         if stageActive { return .stage }
         if isLocked { return lockScreenAvailable ? .lockVisible : .lockFallback }

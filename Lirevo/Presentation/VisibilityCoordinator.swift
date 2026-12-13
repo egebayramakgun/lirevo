@@ -3,6 +3,7 @@
 import Core
 import Foundation
 import NowPlaying
+import Observation
 import os
 import Platform
 import Presentation
@@ -14,17 +15,22 @@ import Presentation
 /// - Çıktılar: ışık ve sözlerin izni (`allowed`). Kart M7'de. Ekranı uyanık tutma `DisplayAwake`'in kendi kuralıyla
 ///   aynı sonucu verir. Ses analizi çalarken açık kalır.
 @MainActor
+@Observable
 final class VisibilityCoordinator {
     static let modeKey = "visibility.mode"
 
     private(set) var policy = VisibilityPolicy()
-    private let eventBus: EventBus
-    private let defaults: UserDefaults
-    private let idleDelay: Duration
-    private let apply: @MainActor (VisibilityOutput) -> Void
-    private var tasks: [Task<Void, Never>] = []
-    private var idleTask: Task<Void, Never>?
-    private let logger = Log.logger(.presentation)
+    /// Otomatik gizleme nedeni (log ve menü); gizlenmiyorsa `nil`.
+    private(set) var autoHideReason: String?
+    @ObservationIgnored private let ownBundleID = Bundle.main.bundleIdentifier
+    @ObservationIgnored private let eventBus: EventBus
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let idleDelay: Duration
+    @ObservationIgnored private let apply: @MainActor (VisibilityOutput) -> Void
+    @ObservationIgnored private var tasks: [Task<Void, Never>] = []
+    @ObservationIgnored private var idleTask: Task<Void, Never>?
+    @ObservationIgnored private var foreground = ForegroundAppChanged(bundleID: nil, isFullscreen: false)
+    @ObservationIgnored private let logger = Log.logger(.presentation)
 
     init(eventBus: EventBus, defaults: UserDefaults = .standard, idleDelay: Duration = .seconds(30), isLocked: Bool = false,
          apply: @escaping @MainActor (VisibilityOutput) -> Void) {
@@ -45,7 +51,9 @@ final class VisibilityCoordinator {
         let playback = eventBus.subscribe(to: PlaybackChanged.self)
         let locks = eventBus.subscribe(to: LockStateChanged.self)
         let sleeps = eventBus.subscribe(to: ScreenSleepChanged.self)
+        let apps = eventBus.subscribe(to: ForegroundAppChanged.self)
         tasks = [
+            Task { [weak self] in for await e in apps { self?.foregroundChanged(e) } },
             Task { [weak self] in for await e in playback { self?.setPlaying(e.sample.state == .playing) } },
             Task { [weak self] in for await e in locks { self?.update { $0.isLocked = e.isLocked } } },
             Task { [weak self] in for await e in sleeps { self?.update { $0.screensAsleep = e.isAsleep } } },
@@ -56,6 +64,7 @@ final class VisibilityCoordinator {
                     guard let self else { return }
                     let mode = Self.mode(in: self.defaults)
                     if mode != self.policy.mode { self.update { $0.mode = mode } }
+                    self.evaluateAutoHide()                           // `autoHide.*` ayarları da değişebilir
                 }
             },
         ]
@@ -82,6 +91,28 @@ final class VisibilityCoordinator {
                 self?.update { $0.isIdle = true }
             }
         }
+    }
+
+    /// Ön plan uygulaması değişti: otomatik gizleme kuralları (M6-T6).
+    func foregroundChanged(_ event: ForegroundAppChanged) {
+        foreground = event
+        evaluateAutoHide()
+    }
+
+    private func evaluateAutoHide() {
+        let reason = AutoHideRules(defaults: defaults).reason(bundleID: foreground.bundleID, isFullscreen: foreground.isFullscreen,
+                                                               ownBundleID: ownBundleID)
+        guard reason != autoHideReason else { return }
+        autoHideReason = reason
+        logger.notice("Otomatik gizleme: \(reason ?? "kapalı", privacy: .public) (\(self.foreground.bundleID ?? "-", privacy: .public))")
+        update { $0.autoHidden = reason != nil }
+    }
+
+    /// Panik gizle (⌃⌥⌘H): her şeyi hemen gizler; tekrar çağrılınca geri açar.
+    func togglePanic() {
+        let hidden = !policy.panicHidden
+        logger.notice("Panik gizle: \(hidden ? "açık" : "kapalı", privacy: .public)")
+        update { $0.panicHidden = hidden }
     }
 
     func update(_ change: (inout VisibilityPolicy) -> Void) {

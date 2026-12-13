@@ -60,6 +60,27 @@ import Testing
         #expect(c.policy.state == .desktopVisible)
     }
 
+    /// M6-T6: ön plandaki Zoom/Keynote sunumu ve tam ekran masaüstünü gizler; panik her şeyi, tekrar basınca geri.
+    @Test func autoHideAndPanic() {
+        let (c, rec, defaults) = make()
+        c.setPlaying(true)
+        c.foregroundChanged(ForegroundAppChanged(bundleID: "us.zoom.xos", isFullscreen: false))
+        #expect(c.policy.state == .desktopHidden && c.autoHideReason == "videoCall" && rec.outputs.last?.lyrics == false)
+        c.foregroundChanged(ForegroundAppChanged(bundleID: "com.apple.iWork.Keynote", isFullscreen: false))
+        #expect(c.policy.state == .desktopVisible && c.autoHideReason == nil)
+        c.foregroundChanged(ForegroundAppChanged(bundleID: "com.apple.iWork.Keynote", isFullscreen: true))
+        #expect(c.autoHideReason == "presentation")
+        defaults.set(false, forKey: AutoHideRules.presentationKey)
+        defaults.set(false, forKey: AutoHideRules.fullscreenKey)
+        c.foregroundChanged(ForegroundAppChanged(bundleID: "com.apple.iWork.Keynote", isFullscreen: true))
+        #expect(c.policy.state == .desktopVisible)
+
+        c.togglePanic()
+        #expect(c.policy.state == .desktopHidden && rec.outputs.last == VisibilityOutput.none)
+        c.togglePanic()
+        #expect(c.policy.state == .desktopVisible && rec.outputs.last?.rim == true)
+    }
+
     /// Hedefler izin kapalıyken çalsa da gizli; izin gelince çalma durumuna göre görünür (ışık ve sözler).
     @Test func controllersRespectPolicy() {
         let overlay = OverlayController(eventBus: EventBus(), idleDelay: .seconds(30))

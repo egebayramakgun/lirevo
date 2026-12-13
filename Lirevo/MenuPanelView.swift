@@ -2,6 +2,7 @@
 
 import AppKit
 import Core
+import Presentation
 import SwiftUI
 
 /// Menü çubuğu paneli. Şimdi çalıyor bölümü M2-T8; sahneler, hızlı geçişler ve söz stili M7-T2'de eklenir
@@ -11,6 +12,7 @@ struct MenuPanelView: View {
     let status: SystemStatusModel
     let nowPlaying: NowPlayingModel
     let lyrics: LyricsMenuState
+    var visibility: VisibilityCoordinator?
 
     @Environment(\.openWindow) private var openWindow
 
@@ -23,6 +25,9 @@ struct MenuPanelView: View {
                 attentionStrip
             }
             header
+            if let visibility, visibility.policy.panicHidden {
+                PanicRow(visibility: visibility)
+            }
             Divider()
             if nowPlaying.item != nil {
                 NowPlayingSection(model: nowPlaying)
@@ -174,5 +179,28 @@ struct LyricsStatusRow: View {
                     showing ? Action(label: "Hide", run: { state.onShowUnsynced(false) })
                             : Action(label: "Show anyway", run: { state.onShowUnsynced(true) }))
         }
+    }
+}
+
+/// Panik gizle açıkken (M6-T6): ışık ve sözler gizli; düğme ya da ⌃⌥⌘H geri açar.
+struct PanicRow: View {
+    let visibility: VisibilityCoordinator
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "eye.slash")
+                .foregroundStyle(.secondary)
+                .accessibilityHidden(true)
+            Text("Hidden. Press ⌃⌥⌘H to show again.")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 4)
+            Button("Show") { visibility.togglePanic() }
+                .controlSize(.small)
+                .accessibilityIdentifier("panel.panic.show")
+        }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 8)
+        .accessibilityIdentifier("panel.panic")
     }
 }

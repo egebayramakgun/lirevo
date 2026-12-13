@@ -428,7 +428,15 @@ protocol PresentationHost: AnyObject {
 - Uygulama (M6-T5):
   - `Presentation/VisibilityPolicy.swift` saf bir değer tipidir: girdiler → `state` → `output` (ışık, sözler, kart, uyanık tut, ses). Zamanı (duraklatmadan 30 sn sonra `Idle`) sürücü `isIdle` ile verir.
   - Sürücü uygulamadaki `VisibilityCoordinator`'dır. Çalma, kilit ve ekran uykusu olaylarını dinler, `visibility.mode`'u saniyede bir okur (M7'ye kadar), sonucu ışık ve söz denetleyicilerinin `allowed` iznine uygular. Denetleyiciler kendi çalma/duraklatma kurallarını izinle birleştirir.
-  - Henüz yanlış (false) sabit kalan girdiler: ön plan kuralları ve panik gizle (M6-T6), Sahne Modu (M6-T7), kilit ekranı katmanı (M9). Kart çıktısı M7'de tüketilir.
+  - Henüz yanlış (false) sabit kalan girdiler: Sahne Modu (M6-T7), kilit ekranı katmanı (M9). Kart çıktısı M7'de tüketilir.
+  - M6-T6 otomatik gizleme (`Platform/ForegroundAppMonitor.swift`, `AutoHideRules`):
+    - Görüntülü görüşme uygulaması (Zoom, Teams, FaceTime, Webex) ön plandayken gizler.
+    - Sunum uygulaması (Keynote, PowerPoint, Önizleme) yalnız tam ekrandayken gizler; düzenlerken gizlemez.
+    - Lirevo dışında herhangi bir uygulama tam ekrandayken gizler.
+    - Özel listedeki uygulama ön plandayken gizler.
+    - Ayarlar `autoHide.*`; görünürken saniyede bir yeniden okunur.
+    - Tam ekrana geçiş etkinleşme olmadan da olduğu için ön plan saniyede bir yoklanır.
+  - Panik gizle (⌃⌥⌘H, `Platform/Hotkeys.swift`, Carbon): ekran uykusu dışında her durumu ezer (Sahne Modu ve kilit ekranı dahil), tekrar basılana kadar sürer. Menü panelinde "Gizlendi" satırı ve Göster düğmesi var. Kısayol listesi ve çakışma uyarısı M7-T5'te.
   - Kilitliyken katman yoksa (LockFallback) ışık ve sözler gizlenir; önceden kilitte açık kalıyorlardı.
 - Girdiler: kilit durumu, ekran uyku, çalma durumu, kullanıcı modu (kilitliyken/her zaman), ön plan uygulama kuralları, panik gizle, Stage aktif mi.
 - Çıktı: her hedef için `visible | hidden`, render bütçesi.

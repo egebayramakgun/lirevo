@@ -177,6 +177,22 @@
         }
       }
     },
+    "Hidden. Press ⌃⌥⌘H to show again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hidden. Press ⌃⌥⌘H to show again."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizlendi. Geri açmak için ⌃⌥⌘H'ye bas."
+          }
+        }
+      }
+    },
     "Hide" : {
       "localizations" : {
         "en" : {
@@ -765,6 +781,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İkincil metin"
+          }
+        }
+      }
+    },
+    "Show" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Göster"
           }
         }
       }

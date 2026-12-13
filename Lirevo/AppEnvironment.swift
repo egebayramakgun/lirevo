@@ -35,6 +35,8 @@ final class AppEnvironment {
     let lockState: LockStateMonitor
     let displayAwake: DisplayAwake
     private(set) var visibility: VisibilityCoordinator?
+    let foregroundApps: ForegroundAppMonitor
+    let hotkeys = Hotkeys()
     private var displayAwakeTasks: [Task<Void, Never>] = []
     /// Kelime → simge eşleyicisi (M5-T13); Fisheye Visual ve Visual simgeleri (M5-T12) kullanır.
     let symbols: SymbolMapper
@@ -72,6 +74,7 @@ final class AppEnvironment {
         power = PowerGovernor(eventBus: eventBus)
         screenSleep = ScreenSleepMonitor(eventBus: eventBus)
         lockState = LockStateMonitor(eventBus: eventBus)
+        foregroundApps = ForegroundAppMonitor(eventBus: eventBus)
         displayAwake = DisplayAwake(enabled: (defaults.object(forKey: DisplayAwake.enabledKey) as? Bool) ?? true)
         symbols = SymbolMapper(database: database,
                                userSeedURL: storage.applicationSupport.appending(path: "symbols/seed.json"))
@@ -127,6 +130,13 @@ final class AppEnvironment {
         }
         self.visibility = visibility
         visibility.start()
+        foregroundApps.start()
+        // Panik gizle (⌃⌥⌘H, M6-T6). Kısayol ayarları ve çakışma uyarısı M7-T5'te.
+        do {
+            try hotkeys.register(.panicHide) { [weak visibility] in visibility?.togglePanic() }
+        } catch {
+            Log.logger(.platform).error("Panik gizle kısayolu kaydedilemedi: \(String(describing: error), privacy: .public)")
+        }
         // Işık güç bütçesine abone olduktan sonra: ilk bütçe hemen yayınlanır.
         Task { await power.start() }
         nowPlaying.start()

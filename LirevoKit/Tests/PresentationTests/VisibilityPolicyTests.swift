@@ -26,6 +26,9 @@ struct VisibilityPolicyTests {
         ("Sahne Modu", playing { $0.stageActive = true }, .stage),
         ("Sahne Modu, mod yalnız Sahne", playing { $0.stageActive = true; $0.mode = .stageOnly }, .stage),
         ("Sahne Modu, gizleme kuralı", playing { $0.stageActive = true; $0.autoHidden = true }, .stage),
+        ("Sahne Modu, panik", playing { $0.stageActive = true; $0.panicHidden = true }, .desktopHidden),
+        ("kilitli katman var, panik", playing { $0.isLocked = true; $0.lockScreenAvailable = true; $0.panicHidden = true }, .desktopHidden),
+        ("boşta, panik", { var p = VisibilityPolicy(); p.panicHidden = true; p.rimWhenIdle = true; return p }(), .desktopHidden),
         ("kilitli, katman yok", playing { $0.isLocked = true }, .lockFallback),
         ("kilitli, katman var", playing { $0.isLocked = true; $0.lockScreenAvailable = true }, .lockVisible),
         ("kilitli, yalnız kilitliyken modu", playing { $0.isLocked = true; $0.lockScreenAvailable = true; $0.mode = .lockedOnly }, .lockVisible),
@@ -56,6 +59,7 @@ struct VisibilityPolicyTests {
         #expect(out(Self.playing { $0.mode = .stageOnly }) == [false, false, false, false, false])      // DesktopHidden
         #expect(out(Self.playing { $0.mode = .stageOnly; $0.rimWhenHidden = true }) == [true, false, false, true, true])
         #expect(out(Self.playing { $0.panicHidden = true; $0.rimWhenHidden = true }) == [false, false, false, false, false])
+        #expect(out(Self.playing { $0.panicHidden = true; $0.stageActive = true }) == [false, false, false, false, false])
         #expect(out(Self.playing { $0.stageActive = true }) == [true, true, true, true, true])          // Stage
         #expect(out(Self.playing { $0.stageActive = true; $0.card = .never }) == [true, true, false, true, true])
         #expect(out(Self.playing { $0.isLocked = true; $0.lockScreenAvailable = true }) == [true, true, true, true, true])
