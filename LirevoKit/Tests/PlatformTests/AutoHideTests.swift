@@ -59,15 +59,21 @@ struct AutoHideRulesTests {
                                    ForegroundAppChanged(bundleID: "us.zoom.xos", isFullscreen: true)])
     }
 
-    /// Çentikli ekran (1728×1117, çentik 32 pt, menü çubuğu 33 pt, Dock 74 pt): tam ekran pencere çentiğin altından
-    /// başlar ve sayılır; büyütülmüş pencere (menü altından Dock'a) ve normal pencere sayılmaz.
+    /// Çentikli ekranda ölçülen geometri (M6-T6 elle test, 2026-12-13): tam ekran Safari (0, 33, 1728, 1084) sayılır;
+    /// büyütülmüş pencere (Dock görünür ya da gizli) ve normal pencere sayılmaz. Çentiksiz ekranda tam ekran 0'dan başlar.
     @Test func fullscreenGeometryOnNotchedScreen() {
-        let area = CGRect(x: 0, y: 32, width: 1728, height: 1085)
-        #expect(ForegroundAppMonitor.covers(CGRect(x: 0, y: 32, width: 1728, height: 1085), area))      // Safari tam ekran
-        #expect(ForegroundAppMonitor.covers(CGRect(x: 0, y: 0, width: 1728, height: 1117), area))       // geçiş / çentiksiz
-        #expect(!ForegroundAppMonitor.covers(CGRect(x: 0, y: 33, width: 1728, height: 1010), area))     // büyütülmüş
-        #expect(!ForegroundAppMonitor.covers(CGRect(x: 0, y: 33, width: 1728, height: 1080), area))     // Dock gizli, büyütülmüş
-        #expect(!ForegroundAppMonitor.covers(CGRect(x: 100, y: 100, width: 800, height: 600), area))
+        let screen = CGRect(x: 0, y: 0, width: 1728, height: 1117)
+        let maxTop: CGFloat = 32 + ForegroundAppMonitor.topAllowance
+        func covers(_ r: CGRect) -> Bool { ForegroundAppMonitor.covers(r, screen: screen, maxTop: maxTop) }
+        #expect(covers(CGRect(x: 0, y: 33, width: 1728, height: 1084)))      // Safari tam ekran (ölçülen)
+        #expect(covers(CGRect(x: 0, y: 0, width: 1728, height: 1117)))       // geçiş
+        #expect(!covers(CGRect(x: 0, y: 33, width: 1728, height: 1010)))     // büyütülmüş, Dock görünür
+        #expect(!covers(CGRect(x: 0, y: 33, width: 1728, height: 1080)))     // büyütülmüş, Dock gizli (4 pt şerit)
+        #expect(!covers(CGRect(x: 0, y: 33, width: 1728, height: 75)))       // araç çubuğu penceresi
+        #expect(!covers(CGRect(x: 40, y: 45, width: 1601, height: 997)))     // normal pencere (ölçülen)
+        let plain = CGRect(x: 0, y: 0, width: 1920, height: 1080)            // çentiksiz: menü 25 pt
+        #expect(ForegroundAppMonitor.covers(CGRect(x: 0, y: 0, width: 1920, height: 1080), screen: plain, maxTop: 8))
+        #expect(!ForegroundAppMonitor.covers(CGRect(x: 0, y: 25, width: 1920, height: 1055), screen: plain, maxTop: 8))
         #expect(ForegroundAppMonitor.fullscreenAreas().count == NSScreen.screens.count)
     }
 

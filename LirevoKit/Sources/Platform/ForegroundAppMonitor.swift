@@ -143,22 +143,28 @@ public final class ForegroundAppMonitor {
         eventBus.publish(state)
     }
 
-    /// Tam ekran alanı (Quartz koordinatı, sol üst köken): çentikli ekranlarda tam ekran pencere çentik şeridini
-    /// (`safeAreaInsets.top`) kaplamaz (M6-T6 elle test bulgusu: Safari tam ekranı algılanmıyordu). Büyütülmüş
-    /// (zoom) pencere menü çubuğunun altından ve Dock'un üstünden başlar; üst ve alt kenar bu yüzden ayırt eder.
-    static func fullscreenAreas() -> [CGRect] {
+    /// Tam ekran ölçütü (Quartz koordinatı, sol üst köken). Ölçülen (M6-T6, MacBook Pro çentikli 1728×1117):
+    /// tam ekran Safari `(0, 33, 1728, 1084)`: çentik ve menü şeridinin (33 pt) altından başlar, alt kenara iner.
+    /// Geçiş animasyonunda bir an `(0, 0, 1728, 1117)`.
+    ///
+    /// Ölçüt: tam genişlik, alt kenara kadar, üst kenar en çok `çentik + topAllowance`. Büyütülmüş (zoom) pencere de
+    /// menünün altından başlar ama Dock'un (gizliyse tetik şeridinin) üstünde biter; alt kenar ayırt eder.
+    static let topAllowance: CGFloat = 8
+
+    /// Ekran dikdörtgeni (Quartz) ve üst kenar sınırı.
+    static func fullscreenAreas() -> [(screen: CGRect, maxTop: CGFloat)] {
         let mainHeight = NSScreen.screens.first?.frame.height ?? 0
         return NSScreen.screens.map { screen in
             let f = screen.frame
-            let top = screen.safeAreaInsets.top
-            return CGRect(x: f.minX, y: mainHeight - f.maxY + top, width: f.width, height: f.height - top)
+            let rect = CGRect(x: f.minX, y: mainHeight - f.maxY, width: f.width, height: f.height)
+            return (rect, rect.minY + screen.safeAreaInsets.top + topAllowance)
         }
     }
 
-    /// Pencere bir tam ekran alanını kaplıyor mu (0,5 pt tolerans).
-    static func covers(_ window: CGRect, _ area: CGRect) -> Bool {
-        window.minX <= area.minX + 0.5 && window.maxX >= area.maxX - 0.5
-            && window.minY <= area.minY + 0.5 && window.maxY >= area.maxY - 0.5
+    /// Pencere ekranı tam ekran ölçütüyle kaplıyor mu (0,5 pt tolerans).
+    static func covers(_ window: CGRect, screen: CGRect, maxTop: CGFloat) -> Bool {
+        window.minX <= screen.minX + 0.5 && window.maxX >= screen.maxX - 0.5
+            && window.maxY >= screen.maxY - 0.5 && window.minY <= maxTop
     }
 
     static func hasFullscreenWindow(pid: pid_t) -> Bool {
@@ -170,7 +176,7 @@ public final class ForegroundAppMonitor {
                   (window[kCGWindowLayer as String] as? Int) == 0,
                   let boundsDict = window[kCGWindowBounds as String] as? NSDictionary,
                   let bounds = CGRect(dictionaryRepresentation: boundsDict) else { continue }
-            if areas.contains(where: { covers(bounds, $0) }) { return true }
+            if areas.contains(where: { covers(bounds, screen: $0.screen, maxTop: $0.maxTop) }) { return true }
         }
         return false
     }
