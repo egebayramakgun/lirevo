@@ -72,6 +72,7 @@ public final class ForegroundAppMonitor {
     public private(set) var current = ForegroundAppChanged(bundleID: nil, isFullscreen: false)
     private let eventBus: EventBus
     private var observer: (any NSObjectProtocol)?
+    private var spaceObserver: (any NSObjectProtocol)?
     private var pollTask: Task<Void, Never>?
     private let logger = Log.logger(.platform)
 
@@ -81,6 +82,12 @@ public final class ForegroundAppMonitor {
         guard observer == nil else { return }
         observer = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.refresh() }
+        }
+        // Tam ekrana giriş/çıkış ayrı bir Space'e geçiştir: yoklamayı beklemeden hemen ölç.
+        spaceObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.activeSpaceDidChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.refresh() }
         }
@@ -96,6 +103,8 @@ public final class ForegroundAppMonitor {
     public func stop() {
         if let observer { NSWorkspace.shared.notificationCenter.removeObserver(observer) }
         observer = nil
+        if let spaceObserver { NSWorkspace.shared.notificationCenter.removeObserver(spaceObserver) }
+        spaceObserver = nil
         confirmTask?.cancel()
         confirmTask = nil
         pollTask?.cancel()
@@ -103,8 +112,10 @@ public final class ForegroundAppMonitor {
     }
 
     /// Tam ekran durumu bu kadar süre aynı kalmadan yayınlanmaz: tam ekrana geçiş ve çıkış animasyonunda pencere
-    /// bir anlığına ekranı kaplar (M6-T6 elle test bulgusu: geçişte ~1 sn yanlış gizleme).
-    public static let fullscreenSettle: Duration = .milliseconds(900)
+    /// bir anlığına ekranı kaplar (M6-T6 elle test bulgusu: geçişte ~1 sn yanlış gizleme). Tam ekrandan çıkış daha
+    /// kısa beklenir: çıkış animasyonundaki tam boy pencere zaten "tam ekran" okunur, yanlış gösterme olmaz.
+    public static let fullscreenSettle: Duration = .milliseconds(600)
+    public static let windowedSettle: Duration = .milliseconds(250)
     private var confirmTask: Task<Void, Never>?
 
     public func refresh() {
@@ -124,8 +135,9 @@ public final class ForegroundAppMonitor {
             return
         }
         guard confirmTask == nil else { return }
+        let settle = fullscreen ? Self.fullscreenSettle : Self.windowedSettle
         confirmTask = Task { [weak self] in
-            try? await Task.sleep(for: Self.fullscreenSettle)
+            try? await Task.sleep(for: settle)
             guard !Task.isCancelled, let self else { return }
             self.confirmTask = nil
             let app = NSWorkspace.shared.frontmostApplication
