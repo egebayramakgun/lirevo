@@ -62,7 +62,7 @@ P0 = v1 için zorunlu · P1 = v1'de olması beklenen · P2 = v1.5 · P3 = v2
 | F-01 | Menü çubuğu uygulaması, Dock ikonu yok | P0 | İkisi |
 | F-02 | Spotify ve Apple Music'te çalan parçayı, pozisyonu ve durumu okuma | P0 | İkisi |
 | F-03 | Kelime kelime yanan şarkı sözü katmanı | P0 | Verci |
-| F-04 | 4 söz stili: Ship, Fisheye, Fisheye Visual, Visual | P0 (Visual P1) | Verci |
+| F-04 | 3 söz stili: Ship, Fisheye, Visual + her stilde açılıp kapanan kelime simgeleri (Fisheye Visual 2026-12-13'te kaldırıldı: tek farkı simgelerdi) | P0 (Visual P1) | Verci |
 | F-05 | Kelime → SF Symbol/emoji eşlemesi (kendi tablomuz) | P1 | Verci |
 | F-06 | Albüm kapağından otomatik palet (3 renk) + elle renk | P0 | İkisi |
 | F-07 | Ekran kenarı ışık çerçevesi (rim light) | P0 | Lumn |

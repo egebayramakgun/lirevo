@@ -19,7 +19,7 @@ import SwiftUI
 /// - Parça değişince eski sözler hemen kalkar; yeni parçanın `LyricsReady`'si gelince görünür.
 /// - Renkler paletten, kare hızı güç bütçesinden; ekranlar uyurken kare üretilmez.
 /// - Konum ve stil ayarları (M7) gelene kadar: ortada, 44 pt; stil `lyrics.style` (`visual` varsayılan, `fisheye`,
-///   `ship`, `fisheyeVisual`) ve `lyrics.preferEmoji` `defaults write` ile değişir, görünürken 1 sn içinde uygulanır.
+///   `ship`) ve `lyrics.preferEmoji` `defaults write` ile değişir, görünürken 1 sn içinde uygulanır.
 /// - Sözler gelince kelime simgeleri `SymbolMapper` ile asenkron bulunur (M5-T12); sonuç parça değiştiyse atılır.
 /// - Söz yoksa menü satırı (`menu`, M5-T15): bulunamadı → dosya ekle; yalnız senkronsuz → kullanıcı isterse yavaş
 ///   kayan belge (tercih bu oturumda parça başına hatırlanır).

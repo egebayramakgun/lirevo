@@ -25,7 +25,7 @@ Menü çubuğu paneli
 ├─ Şimdi çalıyor (kapak, başlık, sanatçı, ◀◀ ▶ ▶▶)
 ├─ Sahneler (yatay kaydırılan kartlar)
 ├─ Hızlı geçişler: Işık · Sözler · Kart · Sahne Modu
-├─ Söz stili: Ship · Fisheye · Fisheye Visual · Visual
+├─ Söz stili: Ship · Fisheye · Visual
 ├─ Senkron: kaydırıcı ±2 sn
 └─ Ayarlar… · Sistem Durumu · Çıkış
 
@@ -164,7 +164,7 @@ Kodda karşılıkları (`Scene.builtins`, M6-T3):
 |---|---|---|---|---|
 | Ship | Satırlar dikey duvar, 3D eğim 18°, yavaş sürüklenme (Y ekseni ±6°, 20 sn) | Vurgu rengi, ölçek 1.06, hafif glow | Söz rengi %90 opak | İkincil renk %45 |
 | Fisheye | Dikey yığın, merkez satır büyük, dışbükey eliptik lens (güç 0.35; dikey yarıçap yüksekliğin %40'ı, yatay satır genişliğinin %60'ı) | Merkezde, en büyük, vurgu rengi | Yukarı kayar, lens dışında küçülür | Aşağıda, küçük |
-| Fisheye Visual | Fisheye + simgeler satır sonunda | + simge 1.2× pop | Simge %40 opak | Simge gizli |
+| (Kelime simgeleri, her stilde açılıp kapanır) | Fisheye ve Ship'te satır sonunda, Visual'da kelimenin yanında | + simge 1.2× pop | Simge %40 opak (odaktaki satırda tam) | Simge gizli |
 | Visual | Düz 2–3 satır, ortalı | Vurgu rengi + yanında simge pop (yay, 220 ms) | Söz rengi; simge söz rengi %40 (satır bitince) | İkincil; simge ikincil renk %35, 0.85× |
 
 - Kelime "yanma" animasyonu: `exact/aligned` → 60 ms renk geçişi + soldan sağa maske. `estimated` → kelime süresi boyunca soldan sağa dolma (karaoke dolgusu), keskin geçiş yok.

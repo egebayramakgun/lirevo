@@ -75,6 +75,13 @@ struct SceneFileTests {
         #expect(throws: SceneFileError.invalid(["rim.animation"])) { try decode(#"{"id": "user.i", "rim": {"animation": "strobe"}}"#) }
     }
 
+    /// Kaldırılan Fisheye Visual eski dosyalarda Fisheye olarak okunur.
+    @Test func legacyFisheyeVisualReadsAsFisheye() throws {
+        let scene = try decode(#"{"id": "user.old", "lyrics": {"style": "fisheyeVisual"}}"#)
+        #expect(scene.lyrics.style == .fisheye)
+        #expect(LirevoScene.Lyrics.Style(setting: "fisheyeVisual") == .fisheye && LirevoScene.Lyrics.Style(setting: "bogus") == nil)
+    }
+
     @Test func unreadableFiles() {
         #expect(throws: SceneFileError.unreadable) { try decode("not json") }
         #expect(throws: SceneFileError.unreadable) { try decode(#"{"name": "no id"}"#) }

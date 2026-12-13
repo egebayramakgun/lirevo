@@ -106,7 +106,7 @@ struct ScenePreview: View {
         switch scene.lyrics.style {
         case .visual:
             VStack(spacing: 4) { bar(40, accent); bar(28, .white.opacity(0.35)) }
-        case .fisheye, .fisheyeVisual:
+        case .fisheye:
             VStack(spacing: 3) { bar(26, .white.opacity(0.3), 2); bar(46, accent, 4); bar(26, .white.opacity(0.3), 2) }
         case .ship:
             VStack(spacing: 3) { bar(30, .white.opacity(0.3), 2); bar(40, .white.opacity(0.5), 3); bar(52, accent, 4) }
@@ -155,7 +155,7 @@ struct StylePicker: View {
     let onSelect: (LirevoScene.Lyrics.Style) -> Void
 
     static let options: [(LirevoScene.Lyrics.Style, LocalizedStringKey)] = [
-        (.ship, "Ship"), (.fisheye, "Fisheye"), (.fisheyeVisual, "Fisheye Visual"), (.visual, "Visual"),
+        (.ship, "Ship"), (.fisheye, "Fisheye"), (.visual, "Visual"),
     ]
 
     var body: some View {

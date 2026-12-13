@@ -135,6 +135,7 @@ public final class LyricsMetalRenderer {
     private let shipPipeline: MTLRenderPipelineState
     private let scrimPipeline: MTLRenderPipelineState
     private let iconPipeline: MTLRenderPipelineState
+    private let shipIconPipeline: MTLRenderPipelineState
     private let iconTextures: IconTextures
     private var textures: [Int: (raster: LyricLineRaster, texture: MTLTexture)] = [:]
     private var cacheKey: CacheKey?
@@ -177,6 +178,7 @@ public final class LyricsMetalRenderer {
         shipPipeline = try pipeline("shipLineVertex", "shipLineFragment")
         scrimPipeline = try pipeline("lyricsScrimVertex", "lyricsScrimFragment")
         iconPipeline = try pipeline("fisheyeIconVertex", "fisheyeIconFragment")
+        shipIconPipeline = try pipeline("shipIconVertex", "shipIconFragment")
         iconTextures = IconTextures(device: device, queue: queue)
     }
 
@@ -235,7 +237,8 @@ public final class LyricsMetalRenderer {
 
         let range = ship ? ShipWall.visibleRange(position: position, count: lines.count)
             : FisheyeScroll.visibleRange(position: position, count: lines.count)
-        let iconSet = style == .fisheyeVisual && icons?.trackID == timeline.document.trackID ? icons : nil
+        // Kelime simgeleri Fisheye ve Ship'te (Kelime simgeleri ayarı açıkken model doldurur; M7'de Fisheye Visual kaldırıldı).
+        let iconSet = icons?.trackID == timeline.document.trackID ? icons : nil
         let entries = range.map {
             line(at: $0, lines: lines, appearance: appearance, rasterScale: rasterScale, iconSlots: iconSet?.icons(forLine: $0).count ?? 0)
         }
@@ -281,7 +284,7 @@ public final class LyricsMetalRenderer {
             encoder.setFragmentTexture(entry.texture, index: 0)
             encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
 
-            // Fisheye Visual: satır sonundaki simgeler (dokudaki yuvaların görünümdeki yeri, satırla aynı ölçekte).
+            // Satır sonundaki simgeler (dokudaki yuvaların görünümdeki yeri, satırla aynı ölçekte).
             if let iconSet {
                 let lineIcons = iconSet.icons(forLine: index)
                 let side = Int(LyricLineRaster.iconSide(fontSize: appearance.fontSize, scale: scale).rounded())
@@ -303,7 +306,7 @@ public final class LyricsMetalRenderer {
             }
         }
         guard !iconDraws.isEmpty else { return }
-        encoder.setRenderPipelineState(iconPipeline)
+        encoder.setRenderPipelineState(ship ? shipIconPipeline : iconPipeline)
         for var draw in iconDraws {
             encoder.setVertexBytes(&draw.uniforms, length: MemoryLayout<LyricsIconUniforms>.stride, index: 1)
             encoder.setFragmentBytes(&draw.uniforms, length: MemoryLayout<LyricsIconUniforms>.stride, index: 1)

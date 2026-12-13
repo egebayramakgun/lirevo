@@ -57,7 +57,7 @@ public struct LyricsOverlayView: View {
                                          colors: model.colors,
                                          appearance: appearance)
                     }
-                case .fisheye, .ship, .fisheyeVisual:
+                case .fisheye, .ship:
                     MetalLyricsView(style: model.style, timeline: timeline, icons: model.icons, colors: model.colors,
                                     appearance: appearance, isPlaying: model.isPlaying,
                                     maxFramesPerSecond: model.maxFramesPerSecond, position: model.position)

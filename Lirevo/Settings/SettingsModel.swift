@@ -47,7 +47,7 @@ final class SettingsModel {
     /// değerler görünüyordu). Bir sonraki düzenleme bu değerleri sahneye de yazar.
     static func overlayLive(_ scene: LirevoScene, _ d: UserDefaults) -> LirevoScene {
         var s = scene
-        if let style = d.string(forKey: "lyrics.style").flatMap(LirevoScene.Lyrics.Style.init(rawValue:)) { s.lyrics.style = style }
+        if let style = d.string(forKey: "lyrics.style").flatMap(LirevoScene.Lyrics.Style.init(setting:)) { s.lyrics.style = style }
         if let on = d.object(forKey: "lyrics.enabled") as? Bool { s.lyrics.enabled = on }
         if let on = d.object(forKey: "rim.enabled") as? Bool { s.rim.enabled = on }
         if let show = d.string(forKey: CardSettings.showKey).flatMap(LirevoScene.Card.Show.init(rawValue:)) { s.card.show = show }

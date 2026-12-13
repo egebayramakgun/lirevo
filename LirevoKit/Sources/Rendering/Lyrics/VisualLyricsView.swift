@@ -126,7 +126,7 @@ public struct LyricsAppearance: Sendable, Equatable {
     public func contentHeight(for style: LyricsStyle) -> CGFloat {
         switch style {
         case .visual: contentHeight
-        case .fisheye, .ship, .fisheyeVisual: fontSize * 8.5
+        case .fisheye, .ship: fontSize * 8.5
         }
     }
 }

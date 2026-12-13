@@ -35,7 +35,15 @@ public struct Scene: Codable, Sendable, Equatable, Identifiable {
     // MARK: Bölümler
 
     public struct Lyrics: Codable, Sendable, Equatable {
-        public enum Style: String, Codable, Sendable, CaseIterable { case ship, fisheye, fisheyeVisual, visual }
+        public enum Style: String, Codable, Sendable, CaseIterable {
+            case ship, fisheye, visual
+
+            /// Eski `fisheyeVisual` (kaldırıldı, 2026-12-13) Fisheye olarak okunur.
+            public init?(setting: String) {
+                if setting == "fisheyeVisual" { self = .fisheye; return }
+                self.init(rawValue: setting)
+            }
+        }
         public enum Font: String, Codable, Sendable, CaseIterable { case sfProDisplay, sfProRounded, newYork, sfMono }
         public enum Weight: String, Codable, Sendable, CaseIterable { case regular, medium, semibold, bold, heavy }
         public enum Size: String, Codable, Sendable, CaseIterable { case S, M, L, XL }
@@ -206,7 +214,14 @@ extension Scene.Lyrics {
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         enabled = try c.value(.enabled, true)
-        style = try c.value(.style, .visual)
+        if let raw = try c.decodeIfPresent(String.self, forKey: .style) {
+            guard let parsed = Style(setting: raw) else {
+                throw DecodingError.dataCorruptedError(forKey: .style, in: c, debugDescription: "unknown style \(raw)")
+            }
+            style = parsed
+        } else {
+            style = .visual
+        }
         font = try c.value(.font, .sfProRounded)
         weight = try c.value(.weight, .semibold)
         size = try c.value(.size, .L)

@@ -40,7 +40,7 @@ import Testing
 
         c.setPlaying(false)                                           // duraklat: 30 sn (testte 120 ms) dolmadan görünür
         #expect(c.policy.state == .desktopVisible)
-        try await Task.sleep(for: .milliseconds(300))
+        try await waitFor { c.policy.state == .idle }
         #expect(c.policy.state == .idle && rec.outputs.last?.rim == false)
         c.setPlaying(true)
         #expect(c.policy.state == .desktopVisible)
@@ -53,10 +53,10 @@ import Testing
         defer { c.stop() }
         c.setPlaying(true)
         defaults.set("stageOnly", forKey: VisibilityCoordinator.modeKey)
-        try await Task.sleep(for: .milliseconds(1300))
+        try await waitFor { c.policy.state == .desktopHidden }
         #expect(c.policy.state == .desktopHidden && rec.outputs.last?.lyrics == false)
         defaults.removeObject(forKey: VisibilityCoordinator.modeKey)
-        try await Task.sleep(for: .milliseconds(1300))
+        try await waitFor { c.policy.state == .desktopVisible }
         #expect(c.policy.state == .desktopVisible)
     }
 
@@ -107,5 +107,10 @@ import Testing
         #expect(!lyrics.windows.isVisible && lyrics.wantsVisible)
         lyrics.allowed = true
         #expect(lyrics.windows.isVisible)
+    }
+
+    /// Koşul gerçekleşene kadar bekler (en çok 5 sn): sabit uykular yük altında yetmiyordu.
+    func waitFor(_ condition: @MainActor () -> Bool) async throws {
+        for _ in 0..<500 where !condition() { try await Task.sleep(for: .milliseconds(10)) }
     }
 }

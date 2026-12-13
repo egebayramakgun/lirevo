@@ -57,7 +57,7 @@ import Testing
         #expect(c.model.style == .ship)
         defaults.set("fisheyeVisual", forKey: LyricsOverlayController.styleKey)
         c.reloadStyle()
-        #expect(c.model.style == .fisheyeVisual)
+        #expect(c.model.style == .fisheye)                              // eski Fisheye Visual → Fisheye
         defaults.set("bogus", forKey: LyricsOverlayController.styleKey)          // bilinmeyen → Visual
         c.reloadStyle()
         #expect(c.model.style == .visual)
@@ -71,7 +71,7 @@ import Testing
     }
 
     /// Fisheye ve Ship gerçek katman penceresinde Metal ile kare üretir; duraklatınca durur (M5-T10, M5-T11).
-    @Test(arguments: ["fisheye", "ship", "fisheyeVisual"])
+    @Test(arguments: ["fisheye", "ship"])
     func metalStyleDrawsWhilePlaying(style: String) async throws {
         let defaults = Self.freshDefaults()
         defaults.set(style, forKey: LyricsOverlayController.styleKey)

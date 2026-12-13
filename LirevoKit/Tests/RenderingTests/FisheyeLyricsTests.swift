@@ -103,7 +103,7 @@ import Testing
         #expect(LyricsStyle(setting: "fisheye") == .fisheye)
         #expect(LyricsStyle(setting: "visual") == .visual)
         #expect(LyricsStyle(setting: "ship") == .ship)
-        #expect(LyricsStyle(setting: "fisheyeVisual") == .fisheyeVisual && LyricsStyle.fisheyeVisual.isMetal)
+        #expect(LyricsStyle(setting: "fisheyeVisual") == .fisheye)               // kaldırıldı: Fisheye + simgeler
         #expect(LyricsStyle(setting: "other") == nil)
         #expect(LyricsStyle.ship.isMetal && LyricsStyle.fisheye.isMetal && !LyricsStyle.visual.isMetal)
         #expect(LyricsStyle(setting: nil) == nil)
@@ -343,25 +343,27 @@ extension GPUSuites {
         [],
     ])
 
-    func fisheyeVisual(at time: TimeInterval) throws -> CGImage {
+    func withIcons(_ style: LyricsStyle, at time: TimeInterval) throws -> CGImage {
         let renderer = try LyricsMetalRenderer()
-        let image = renderer.renderImage(style: .fisheyeVisual, timeline: GPUSuites.VisualLyricsSnapshotTests.timeline, time: time,
+        let image = renderer.renderImage(style: style, timeline: GPUSuites.VisualLyricsSnapshotTests.timeline, time: time,
                                          colors: GPUSuites.VisualLyricsSnapshotTests.colors,
                                          appearance: LyricsAppearance(fontSize: 44, maxWidth: 760),
                                          size: Self.size, scale: 1, background: SIMD3(0.35, 0.42, 0.5), icons: Self.icons)
         return try #require(image)
     }
 
-    /// Fisheye Visual: aktif satırda "ships" simgesi 1,2× (vurgu rengi), "sailing" emojisi pop ortasında; üstte geçmiş
-    /// satırın simgesi %40; alttaki gelecek satırın simgesi gizli.
-    @Test func fisheyeVisualActiveLine() throws { try snapshots.assertSnapshot(try fisheyeVisual(at: 6.5), "fisheye-visual-active") }
+    /// Fisheye + simgeler (eski Fisheye Visual): aktif satırda "ships" simgesi 1,2× (vurgu rengi), "sailing" emojisi pop
+    /// ortasında; üstte geçmiş satırın simgesi %40; alttaki gelecek satırın simgesi gizli.
+    @Test func fisheyeIconsActiveLine() throws { try snapshots.assertSnapshot(try withIcons(.fisheye, at: 6.5), "fisheye-icons-active") }
+    /// Ship + simgeler: simgeler satırla aynı duvar düzleminde, satır sonunda.
+    @Test func shipIconsActiveLine() throws { try snapshots.assertSnapshot(try withIcons(.ship, at: 6.5), "ship-icons-active") }
     /// Başka parçanın simgeleri çizilmez (Fisheye ile aynı görüntü değil, ama simgesiz).
     @Test func iconsOfAnotherTrackAreIgnored() throws {
         let renderer = try LyricsMetalRenderer()
         let tl = GPUSuites.VisualLyricsSnapshotTests.timeline
         let appearance = LyricsAppearance(fontSize: 44, maxWidth: 760)
         let other = LyricsIconSet(trackID: "other", lines: Self.icons.lines)
-        let a = try #require(renderer.renderImage(style: .fisheyeVisual, timeline: tl, time: 6.5, colors: .fallback, appearance: appearance,
+        let a = try #require(renderer.renderImage(style: .fisheye, timeline: tl, time: 6.5, colors: .fallback, appearance: appearance,
                                                   size: Self.size, background: SIMD3(0, 0, 0), icons: other))
         let b = try #require(renderer.renderImage(style: .fisheye, timeline: tl, time: 6.5, colors: .fallback, appearance: appearance,
                                                   size: Self.size, background: SIMD3(0, 0, 0)))

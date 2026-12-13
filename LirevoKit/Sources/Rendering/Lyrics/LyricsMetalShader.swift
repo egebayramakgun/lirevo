@@ -231,6 +231,31 @@ enum LyricsMetalShader {
         return out;
     }
 
+    /// Ship simgeleri (M7, Fisheye Visual kaldırılınca): satırla aynı duvar düzleminde, satır sonundaki yuvada.
+    vertex LineOut shipIconVertex(uint vid [[vertex_id]],
+                                  constant FrameUniforms &frame [[buffer(0)]],
+                                  constant IconUniforms &icon [[buffer(1)]]) {
+        float2 corner = float2(vid & 1, (vid >> 1) & 1);
+        float2 size = icon.size * icon.scale;
+        float2 p = icon.center - frame.viewSize * 0.5 + (corner - 0.5) * size;
+        LineOut out;
+        out.position = shipProject(p, frame);
+        out.viewPoint = float2(0.0);
+        out.uv = corner;
+        return out;
+    }
+
+    fragment float4 shipIconFragment(LineOut in [[stage_in]],
+                                     constant FrameUniforms &frame [[buffer(0)]],
+                                     constant IconUniforms &icon [[buffer(1)]],
+                                     texture2d<float> image [[texture(0)]]) {
+        float4 c = image.sample(coverageSampler, in.uv);
+        float4 color = icon.isTemplate > 0.5 ? float4(icon.tint.rgb * c.a, c.a) : c;
+        color *= icon.opacity * edgeFade(in.position.y, frame.viewSize.y);
+        if (color.a <= 0.0) { discard_fragment(); }
+        return color;
+    }
+
     fragment float4 shipLineFragment(LineOut in [[stage_in]],
                                      constant FrameUniforms &frame [[buffer(0)]],
                                      constant LineUniforms &line [[buffer(1)]],

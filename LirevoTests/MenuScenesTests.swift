@@ -93,7 +93,7 @@ import Testing
         let d = defaults()
         let state = MenuSceneState(store: store(d), defaults: d)
         try await waitFor { state.scenes.count == 4 }
-        for style in [LirevoScene.Lyrics.Style.ship, .fisheye, .fisheyeVisual, .visual] {
+        for style in LirevoScene.Lyrics.Style.allCases {
             state.setStyle(style)
             let view = NSHostingView(rootView: MenuSceneSection(state: state, palette: nil))
             view.layoutSubtreeIfNeeded()

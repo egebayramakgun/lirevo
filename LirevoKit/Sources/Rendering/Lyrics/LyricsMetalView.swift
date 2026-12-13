@@ -13,14 +13,14 @@ public enum LyricsStyle: String, Sendable, CaseIterable {
     case visual
     case fisheye
     case ship
-    /// Fisheye + satır sonunda kelime simgeleri (M5-T12).
-    case fisheyeVisual
 
     /// Metal ile çizilen stiller (`MetalLyricsView`); diğerleri SwiftUI.
     public var isMetal: Bool { self != .visual }
 
-    /// Bilinmeyen ya da henüz uygulanmamış değerde `nil`.
+    /// Bilinmeyen değerde `nil`. Eski `fisheyeVisual` (Fisheye + simgeler; kullanıcı kararı 2026-12-13 ile kaldırıldı,
+    /// simgeler artık Kelime simgeleri ayarıyla her stilde) Fisheye olarak okunur.
     public init?(setting: String?) {
+        if setting == "fisheyeVisual" { self = .fisheye; return }
         guard let setting, let style = LyricsStyle(rawValue: setting) else { return nil }
         self = style
     }

@@ -33,7 +33,7 @@ final class MenuSceneState {
         rimOn = (defaults.object(forKey: "rim.enabled") as? Bool) ?? true
         lyricsOn = (defaults.object(forKey: "lyrics.enabled") as? Bool) ?? true
         cardOn = CardSettings(defaults: defaults).show == .always
-        style = defaults.string(forKey: "lyrics.style").flatMap(LirevoScene.Lyrics.Style.init(rawValue:)) ?? .visual
+        style = defaults.string(forKey: "lyrics.style").flatMap(LirevoScene.Lyrics.Style.init(setting:)) ?? .visual
         let store = store
         Task { [weak self] in
             let scenes = await store.all()
