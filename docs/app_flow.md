@@ -195,7 +195,7 @@ flowchart TD
 
 1. Tetikleyiciler: menü "Sahne Modu", kısayol `⌃⌥⌘S`, veya "X dk boşta kalınca Sahne Modu" (varsayılan kapalı; 1–30 dk).
 2. Açılış: 400 ms karartma → tam ekran sahne (ışık + büyük sözler + kart).
-3. Kapanış: herhangi bir tuş, tıklama veya 8 pt üzeri fare hareketi → 250 ms açılma.
+3. Kapanış: herhangi bir tuş, tıklama veya 48 pt üzeri fare hareketi → 250 ms açılma (8 pt trackpad'de küçük kıpırdamayla kapanıyordu, M6-T7 elle test).
 4. Çoklu ekran: ana ekranda sözler, diğer ekranlarda yalnız ışık + bulanık kapak (ayar).
 5. İlk kullanımda tek seferlik bilgi: "Sahne Modu kilit değildir; uzaklaşacaksan ⌃⌘Q."
 

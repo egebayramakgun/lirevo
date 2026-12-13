@@ -38,14 +38,14 @@ import Testing
         #expect(!stage.isActive && changes == [true, false])
     }
 
-    /// Kapanış: herhangi bir tuş ya da 8 pt üzeri fare hareketi; küçük hareket kapatmaz.
+    /// Kapanış: herhangi bir tuş ya da 48 pt üzeri fare hareketi; küçük hareket kapatmaz.
     @Test func inputCloses() throws {
         let (stage, _) = make()
         stage.open()
         stage.setStartMouse(CGPoint(x: 100, y: 100))
-        stage.mouseMoved(to: CGPoint(x: 105, y: 104))
+        stage.mouseMoved(to: CGPoint(x: 120, y: 125))
         #expect(stage.isActive)
-        stage.mouseMoved(to: CGPoint(x: 110, y: 100))
+        stage.mouseMoved(to: CGPoint(x: 150, y: 100))
         #expect(!stage.isActive)
 
         stage.open()

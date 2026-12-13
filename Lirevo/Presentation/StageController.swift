@@ -18,7 +18,9 @@ final class StageController {
     static let idleMinutesKey = "stage.idleMinutes"
     /// Işığın (`.screenSaver − 1`) altında, diğer her şeyin üstünde.
     static let level = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue - 2)
-    static let exitDistance: CGFloat = 8
+    /// Fare bu kadar uzaklaşınca kapanır. Belgede 8 pt'ydi; trackpad'deki küçük kıpırdamalar bile kapatıyordu
+    /// (M6-T7 elle test bulgusu), 48 pt'ye çıkarıldı.
+    static let exitDistance: CGFloat = 48
 
     private(set) var isActive = false
     /// Açılıp kapandı (görünürlük kuralına bildirilir).
@@ -176,16 +178,24 @@ struct StageView: View {
 
     var body: some View {
         ZStack {
-            Color.black
-            if let artwork = nowPlaying.artwork {
-                Image(nsImage: artwork)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .blur(radius: 80, opaque: true)
-                    .scaleEffect(zoomed ? 1.04 : 1.0)
-                    .overlay(Color.black.opacity(0.7))
-                    .clipped()
-                    .transition(.opacity)
+            // Kapak pencere boyutuna sabitlenir: "doldur" kipindeki görsel yerleşimi büyütürse sözler ortadan kayar ve
+            // alt köşedeki yazılar ekran dışına düşer (M6-T7 elle test bulgusu).
+            GeometryReader { geo in
+                ZStack {
+                    Color.black
+                    if let artwork = nowPlaying.artwork {
+                        Image(nsImage: artwork)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                            .frame(width: geo.size.width, height: geo.size.height)
+                            .blur(radius: 80, opaque: true)
+                            .scaleEffect(zoomed ? 1.04 : 1.0)
+                            .clipped()
+                            .overlay(Color.black.opacity(0.7))
+                            .transition(.opacity)
+                    }
+                }
+                .frame(width: geo.size.width, height: geo.size.height)
             }
             if let lyrics {
                 LyricsOverlayView(model: lyrics, appearance: appearance)
