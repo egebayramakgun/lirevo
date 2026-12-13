@@ -44,6 +44,7 @@ final class AppEnvironment {
     private(set) var menuScenes: MenuSceneState?
     private(set) var sceneApplier: SceneApplier?
     private(set) var settings: SettingsModel?
+    private(set) var onboarding: OnboardingController?
     private var displayAwakeTasks: [Task<Void, Never>] = []
     /// Kelime → simge eşleyicisi (M5-T13); Fisheye Visual ve Visual simgeleri (M5-T12) kullanır.
     let symbols: SymbolMapper
@@ -180,6 +181,28 @@ final class AppEnvironment {
         }
         settings.onPreview = { [weak visibility] in visibility?.preview() }
         self.settings = settings
+        // İlk açılış (M7-T4): izin adımları atlanabilir; sahne ve görünürlük seçimi canlı uygulanır.
+        let nowPlayingServices = nowPlaying, audioService = audioAnalysis
+        let onboarding = OnboardingController { close in
+            OnboardingModel(defaults: prefs, actions: .init(
+                requestAutomation: { player in await nowPlayingServices.requestAccess(for: player) },
+                openAutomationSettings: { nowPlayingServices.openAutomationSettings() },
+                requestAudio: {
+                    prefs.set(true, forKey: Self.systemAudioEnabledKey)
+                    audioService.requestAccess()
+                },
+                selectScene: { id in Task { try? await sceneStore.setActive(id: id) } },
+                setVisibility: { mode in prefs.set(mode.rawValue, forKey: VisibilityCoordinator.modeKey) },
+                finished: close))
+        }
+        self.onboarding = onboarding
+        settings.onShowOnboarding = { [weak onboarding] in onboarding?.show() }
+        if OnboardingModel.needsOnboarding(defaults) {
+            Task { @MainActor [weak onboarding] in
+                try? await Task.sleep(for: .milliseconds(600))
+                onboarding?.show()
+            }
+        }
         applier.start()
         self.visibility = visibility
         stage.onActiveChange = { [weak visibility] active in visibility?.update { $0.stageActive = active } }

@@ -421,6 +421,7 @@ struct AdvancedPane: View {
             } header: { Text("Hide automatically") }
 
             Section {
+                Button("Show the welcome guide again") { model.onShowOnboarding() }
                 Button("Open System Status") {
                     NSApplication.shared.activate()
                     openWindow(id: SystemStatusView.windowID)

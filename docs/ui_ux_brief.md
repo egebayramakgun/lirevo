@@ -61,6 +61,11 @@ Ayarlar penceresi (tek pencere, kenar çubuklu)
 - Adım göstergesi: 4 nokta (Hoş geldin · Otomasyon · Sistem sesi · Sahne).
 - Her izin adımı: ne istediğimiz (tek cümle), neden (tek cümle), ne istemediğimiz (örn. "Mikrofon kullanılmaz"), "İzin ver" (birincil) ve "Şimdilik geç" (ikincil).
 - Sahne seçimi adımı: 4 büyük kart, üzerine gelince demo sahne o presete geçer. Altında görünürlük seçimi (segment): **Her zaman** (varsayılan) / **Sadece Sahne Modu'nda**.
+- Uygulama (M7-T4):
+  - Adım paneli demo sahnenin üstünde, altta. Demo ışığı pencere içinde bir kenar parıltısıdır (masaüstü ışığı değil).
+  - Sözler sahnenin stilinde, telifsiz 6 satır (`DemoLyrics`).
+  - Ayarlar > Gelişmiş'te "Hoş geldin rehberini yeniden göster" var.
+  - Bitişteki "Bir şarkı aç" ipucu balonu henüz yok.
 
 ## 6. Ayarlar penceresi
 

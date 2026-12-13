@@ -225,6 +225,8 @@ final class SettingsModel {
 
     /// Sahneyi 5 sn masaüstünde gösterir (`VisibilityCoordinator.preview`).
     @ObservationIgnored var onPreview: @MainActor () -> Void = {}
+    /// Onboarding'i yeniden göster (Gelişmiş).
+    @ObservationIgnored var onShowOnboarding: @MainActor () -> Void = {}
     func preview() { onPreview() }
 
     /// Tercih değişti: gözlemciler yenilensin, denetleyiciler okusun.

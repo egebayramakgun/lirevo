@@ -17,6 +17,22 @@
         }
       }
     },
+    "%@ only analyzes the rhythm of the sound your Mac plays. No microphone is used and nothing is recorded." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ only analyzes the rhythm of the sound your Mac plays. No microphone is used and nothing is recorded."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ yalnızca Mac'inden çıkan sesin ritmini analiz eder. Mikrofon kullanılmaz, ses kaydedilmez."
+          }
+        }
+      }
+    },
     "%@ s" : {
       "localizations" : {
         "en" : {
@@ -161,6 +177,54 @@
         }
       }
     },
+    "Allow" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzin ver"
+          }
+        }
+      }
+    },
+    "Allow system audio" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow system audio"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem sesine izin ver"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzin verildi"
+          }
+        }
+      }
+    },
     "Allow…" : {
       "localizations" : {
         "en" : {
@@ -241,6 +305,38 @@
         }
       }
     },
+    "Asked" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asked"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soruldu"
+          }
+        }
+      }
+    },
+    "Asking…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asking…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soruluyor…"
+          }
+        }
+      }
+    },
     "Automatic" : {
       "localizations" : {
         "en" : {
@@ -253,6 +349,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Otomatik"
+          }
+        }
+      }
+    },
+    "Back" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Back"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geri"
           }
         }
       }
@@ -529,6 +641,22 @@
         }
       }
     },
+    "Continue" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continue"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devam"
+          }
+        }
+      }
+    },
     "Controls are clickable on the desktop. In Stage Mode they're for display only." : {
       "localizations" : {
         "en" : {
@@ -625,6 +753,22 @@
         }
       }
     },
+    "Denied. Click to open Settings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Denied. Click to open Settings."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reddedildi. Ayarları açmak için tıkla."
+          }
+        }
+      }
+    },
     "Diagnostics" : {
       "localizations" : {
         "en" : {
@@ -653,6 +797,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ekranlar"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Done"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitti"
           }
         }
       }
@@ -765,6 +925,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Odak"
+          }
+        }
+      }
+    },
+    "Follow the beat" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Follow the beat"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ritmi takip et"
           }
         }
       }
@@ -925,6 +1101,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Simgeler Visual ve Fisheye Visual stillerinde görünür."
+          }
+        }
+      }
+    },
+    "If you said no, the light will still pulse gently with the lyrics." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you said no, the light will still pulse gently with the lyrics."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hayır dediysen ışık yine sözlerle yumuşakça nabız atar."
           }
         }
       }
@@ -1201,6 +1393,22 @@
         }
       }
     },
+    "Lyrics light up word by word while the edge of your screen moves with the music. This is a demo. Your own songs come next." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics light up word by word while the edge of your screen moves with the music. This is a demo. Your own songs come next."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sözler kelime kelime yanar, ekranının kenarı müzikle hareket eder. Bu bir demo; sıra senin şarkılarında."
+          }
+        }
+      }
+    },
     "Lyrics service unreachable" : {
       "localizations" : {
         "en" : {
@@ -1473,6 +1681,22 @@
         }
       }
     },
+    "Not now" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not now"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdilik geç"
+          }
+        }
+      }
+    },
     "Off" : {
       "localizations" : {
         "en" : {
@@ -1569,6 +1793,22 @@
         }
       }
     },
+    "Open %@, then try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open %@, then try again."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@'i aç, sonra tekrar dene."
+          }
+        }
+      }
+    },
     "Open a song in Spotify or Music." : {
       "localizations" : {
         "en" : {
@@ -1629,6 +1869,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Duraklat"
+          }
+        }
+      }
+    },
+    "Pick a scene" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a scene"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir sahne seç"
           }
         }
       }
@@ -1853,6 +2109,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çıkış"
+          }
+        }
+      }
+    },
+    "Read what's playing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read what's playing"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çalanı oku"
           }
         }
       }
@@ -2305,6 +2577,22 @@
         }
       }
     },
+    "Show the welcome guide again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the welcome guide again"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hoş geldin rehberini yeniden göster"
+          }
+        }
+      }
+    },
     "Size" : {
       "localizations" : {
         "en" : {
@@ -2497,6 +2785,22 @@
         }
       }
     },
+    "Step %lld of 4" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step %lld of 4"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adım %lld / 4"
+          }
+        }
+      }
+    },
     "Style" : {
       "localizations" : {
         "en" : {
@@ -2609,6 +2913,22 @@
         }
       }
     },
+    "The light will pulse gently with the lyrics instead of the beat." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The light will pulse gently with the lyrics instead of the beat."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Işık ritim yerine sözlerle yumuşakça nabız atacak."
+          }
+        }
+      }
+    },
     "Thickness" : {
       "localizations" : {
         "en" : {
@@ -2717,6 +3037,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu şarkı: enstrümantal"
+          }
+        }
+      }
+    },
+    "To show the right lyrics, %@ asks Spotify and Music what's playing. It only reads the song and its position." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To show the right lyrics, %@ asks Spotify and Music what's playing. It only reads the song and its position."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doğru sözleri göstermek için %@, Spotify ve Müzik'e ne çaldığını sorar. Yalnız şarkıyı ve konumunu okur."
           }
         }
       }
@@ -2881,6 +3217,22 @@
         }
       }
     },
+    "Welcome to %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welcome to %@"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@'ya hoş geldin"
+          }
+        }
+      }
+    },
     "When locked and in Stage Mode" : {
       "localizations" : {
         "en" : {
@@ -2909,6 +3261,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Geniş"
+          }
+        }
+      }
+    },
+    "Without this, songs can't be read. You can allow it later in System Status." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without this, songs can't be read. You can allow it later in System Status."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu izin olmadan şarkılar okunamaz. Sonra Sistem Durumu'ndan izin verebilirsin."
           }
         }
       }
