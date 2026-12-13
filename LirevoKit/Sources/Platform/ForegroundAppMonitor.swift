@@ -96,14 +96,43 @@ public final class ForegroundAppMonitor {
     public func stop() {
         if let observer { NSWorkspace.shared.notificationCenter.removeObserver(observer) }
         observer = nil
+        confirmTask?.cancel()
+        confirmTask = nil
         pollTask?.cancel()
         pollTask = nil
     }
 
+    /// Tam ekran durumu bu kadar süre aynı kalmadan yayınlanmaz: tam ekrana geçiş ve çıkış animasyonunda pencere
+    /// bir anlığına ekranı kaplar (M6-T6 elle test bulgusu: geçişte ~1 sn yanlış gizleme).
+    public static let fullscreenSettle: Duration = .milliseconds(900)
+    private var confirmTask: Task<Void, Never>?
+
     public func refresh() {
         let app = NSWorkspace.shared.frontmostApplication
         let fullscreen = app.map { Self.hasFullscreenWindow(pid: $0.processIdentifier) } ?? false
-        set(ForegroundAppChanged(bundleID: app?.bundleIdentifier, isFullscreen: fullscreen))
+        let state = ForegroundAppChanged(bundleID: app?.bundleIdentifier, isFullscreen: fullscreen)
+        guard state != current else {
+            confirmTask?.cancel()
+            confirmTask = nil
+            return
+        }
+        // Uygulama değişti ve tam ekran değil: hemen. Tam ekran değişimi: kısa süre sonra yeniden ölç, aynıysa yayınla.
+        if state.bundleID != current.bundleID, !fullscreen {
+            confirmTask?.cancel()
+            confirmTask = nil
+            set(state)
+            return
+        }
+        guard confirmTask == nil else { return }
+        confirmTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.fullscreenSettle)
+            guard !Task.isCancelled, let self else { return }
+            self.confirmTask = nil
+            let app = NSWorkspace.shared.frontmostApplication
+            let again = ForegroundAppChanged(bundleID: app?.bundleIdentifier,
+                                             isFullscreen: app.map { Self.hasFullscreenWindow(pid: $0.processIdentifier) } ?? false)
+            if again == state { self.set(again) } else { self.refresh() }
+        }
     }
 
     /// Bildirimden ya da testten; aynı durum tekrar yayınlanmaz.
@@ -114,21 +143,34 @@ public final class ForegroundAppMonitor {
         eventBus.publish(state)
     }
 
+    /// Tam ekran alanı (Quartz koordinatı, sol üst köken): çentikli ekranlarda tam ekran pencere çentik şeridini
+    /// (`safeAreaInsets.top`) kaplamaz (M6-T6 elle test bulgusu: Safari tam ekranı algılanmıyordu). Büyütülmüş
+    /// (zoom) pencere menü çubuğunun altından ve Dock'un üstünden başlar; üst ve alt kenar bu yüzden ayırt eder.
+    static func fullscreenAreas() -> [CGRect] {
+        let mainHeight = NSScreen.screens.first?.frame.height ?? 0
+        return NSScreen.screens.map { screen in
+            let f = screen.frame
+            let top = screen.safeAreaInsets.top
+            return CGRect(x: f.minX, y: mainHeight - f.maxY + top, width: f.width, height: f.height - top)
+        }
+    }
+
+    /// Pencere bir tam ekran alanını kaplıyor mu (0,5 pt tolerans).
+    static func covers(_ window: CGRect, _ area: CGRect) -> Bool {
+        window.minX <= area.minX + 0.5 && window.maxX >= area.maxX - 0.5
+            && window.minY <= area.minY + 0.5 && window.maxY >= area.maxY - 0.5
+    }
+
     static func hasFullscreenWindow(pid: pid_t) -> Bool {
         guard let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
             as? [[String: Any]] else { return false }
-        let screens = NSScreen.screens.map { screen -> CGRect in
-            // Ekranlar Quartz koordinatında (sol üst köken).
-            let main = NSScreen.screens.first?.frame.height ?? screen.frame.height
-            let f = screen.frame
-            return CGRect(x: f.minX, y: main - f.maxY, width: f.width, height: f.height)
-        }
+        let areas = fullscreenAreas()
         for window in list {
             guard (window[kCGWindowOwnerPID as String] as? pid_t) == pid,
                   (window[kCGWindowLayer as String] as? Int) == 0,
                   let boundsDict = window[kCGWindowBounds as String] as? NSDictionary,
                   let bounds = CGRect(dictionaryRepresentation: boundsDict) else { continue }
-            if screens.contains(where: { bounds.contains($0.insetBy(dx: 1, dy: 1)) }) { return true }
+            if areas.contains(where: { covers(bounds, $0) }) { return true }
         }
         return false
     }

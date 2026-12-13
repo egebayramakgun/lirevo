@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import AppKit
 import Carbon.HIToolbox
 import Core
 import Foundation
@@ -56,6 +57,18 @@ struct AutoHideRulesTests {
         for await e in events { seen.append(e) }
         #expect(seen.prefix(2) == [ForegroundAppChanged(bundleID: "us.zoom.xos", isFullscreen: false),
                                    ForegroundAppChanged(bundleID: "us.zoom.xos", isFullscreen: true)])
+    }
+
+    /// Çentikli ekran (1728×1117, çentik 32 pt, menü çubuğu 33 pt, Dock 74 pt): tam ekran pencere çentiğin altından
+    /// başlar ve sayılır; büyütülmüş pencere (menü altından Dock'a) ve normal pencere sayılmaz.
+    @Test func fullscreenGeometryOnNotchedScreen() {
+        let area = CGRect(x: 0, y: 32, width: 1728, height: 1085)
+        #expect(ForegroundAppMonitor.covers(CGRect(x: 0, y: 32, width: 1728, height: 1085), area))      // Safari tam ekran
+        #expect(ForegroundAppMonitor.covers(CGRect(x: 0, y: 0, width: 1728, height: 1117), area))       // geçiş / çentiksiz
+        #expect(!ForegroundAppMonitor.covers(CGRect(x: 0, y: 33, width: 1728, height: 1010), area))     // büyütülmüş
+        #expect(!ForegroundAppMonitor.covers(CGRect(x: 0, y: 33, width: 1728, height: 1080), area))     // Dock gizli, büyütülmüş
+        #expect(!ForegroundAppMonitor.covers(CGRect(x: 100, y: 100, width: 800, height: 600), area))
+        #expect(ForegroundAppMonitor.fullscreenAreas().count == NSScreen.screens.count)
     }
 
     /// Kayıt, eylem ve kaldırma. Çalışan Lirevo ⌃⌥⌘H'yi tuttuğu için testte başka bir tuş kullanılır.
