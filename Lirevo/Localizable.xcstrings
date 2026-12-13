@@ -2241,6 +2241,22 @@
         }
       }
     },
+    "Show lyrics on" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show lyrics on"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sözlerin gösterileceği ekran"
+          }
+        }
+      }
+    },
     "Show lyrics on this display" : {
       "localizations" : {
         "en" : {

@@ -465,7 +465,7 @@ struct ColorsSection: View {
                                               set: { v in model.edit { $0.color.saturationBoost = (v * 100).rounded() / 100 } }),
                                in: -0.5...0.5)
                             .frame(width: 220)
-                        Text(verbatim: String(format: "%+.0f%%", model.scene.color.saturationBoost * 100)).monospacedDigit().frame(width: 52, alignment: .trailing)
+                        Text(verbatim: Self.percent(model.scene.color.saturationBoost)).monospacedDigit().frame(width: 52, alignment: .trailing)
                     }
                 } label: { Text("Saturation") }
             } else {
@@ -478,6 +478,12 @@ struct ColorsSection: View {
         } header: {
             Text("Colors")
         }
+    }
+
+    /// "+15%", "−20%"; sıfır işaretsiz "0%" (M7-T3 elle test bulgusu: "+0%"/"-0%" görünüyordu).
+    static func percent(_ value: Double) -> String {
+        let n = Int((value * 100).rounded())
+        return n == 0 ? "0%" : String(format: "%+d%%", n)
     }
 
     static func hex(_ m: LirevoScene.Color.Manual, _ key: String) -> String {
@@ -521,6 +527,19 @@ struct DisplaysPane: View {
 
     var body: some View {
         Form {
+            // Sözler tek ekranda gösterilir: birden çok ekran varken seçici, tek ekranda gerek yok (sözleri kapatmak
+            // Sözler bölümünde). Önceden ekran başına kapatılamayan bir anahtardı (M7-T3 elle test bulgusu).
+            if screens.count > 1 {
+                Section {
+                    Picker(selection: Binding(get: { model.lyricsScreen(defaultMain: screens.first { $0.isMain }?.uuid) ?? "" },
+                                              set: { model.setLyricsScreen($0) })) {
+                        ForEach(screens, id: \.uuid) { screen in Text(verbatim: screen.name).tag(screen.uuid) }
+                    } label: { Text("Show lyrics on") }
+                } footer: {
+                    Text("Lyrics appear on one display. If that display is disconnected, they move to the main display.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
             Section {
                 ForEach(screens, id: \.uuid) { screen in
                     VStack(alignment: .leading, spacing: 6) {
@@ -532,16 +551,11 @@ struct DisplaysPane: View {
                         Toggle(isOn: Binding(get: { model.displayRimEnabled(screen.uuid) }, set: { model.setDisplayRim(screen.uuid, $0) })) {
                             Text("Edge light")
                         }
-                        Toggle(isOn: Binding(get: { model.lyricsScreen(defaultMain: screens.first { $0.isMain }?.uuid) == screen.uuid },
-                                             set: { if $0 { model.setLyricsScreen(screen.uuid) } })) {
-                            Text("Show lyrics on this display")
-                        }
                     }
                     .padding(.vertical, 4)
                 }
-            } footer: {
-                Text("Lyrics appear on one display. If that display is disconnected, they move to the main display.")
-                    .font(.caption).foregroundStyle(.secondary)
+            } header: {
+                Text("Edge light")
             }
         }
         .formStyle(.grouped)

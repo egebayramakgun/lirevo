@@ -99,3 +99,10 @@ import Testing
         #expect(!overlay.rim.isVisible)
     }
 }
+
+extension SettingsPart2Tests {
+    @Test func saturationLabel() {
+        #expect(ColorsSection.percent(0) == "0%" && ColorsSection.percent(-0.001) == "0%")
+        #expect(ColorsSection.percent(0.15) == "+15%" && ColorsSection.percent(-0.2) == "-20%")
+    }
+}
