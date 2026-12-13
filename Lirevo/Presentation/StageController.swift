@@ -201,19 +201,24 @@ struct StageView: View {
                 LyricsOverlayView(model: lyrics, appearance: appearance)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            // İpuçları alt ortada, okunur boyda ve koyu bir kapsül üstünde (köşede %50 opak 11 pt fark edilmiyordu,
+            // M6-T7 elle test).
             VStack {
                 Spacer()
-                HStack {
+                Group {
                     if info {
                         Text("Stage Mode isn't a lock. If you step away, press ⌃⌘Q.")
                     } else if hint {
                         Text("Press any key to exit")
                     }
-                    Spacer()
                 }
-                .font(.system(size: 11))
-                .foregroundStyle(.white.opacity(0.5))
-                .padding(24)
+                .font(.system(size: 15, weight: .medium))
+                .foregroundStyle(.white.opacity(0.9))
+                .padding(.horizontal, 18)
+                .padding(.vertical, 10)
+                .background(Capsule().fill(.black.opacity(0.55)))
+                .transition(.opacity)
+                .padding(.bottom, 56)
             }
             .animation(.easeInOut(duration: 0.3), value: hint)
             .animation(.easeInOut(duration: 0.3), value: info)
@@ -226,12 +231,12 @@ struct StageView: View {
             }
             if showInfo {
                 info = true
-                try? await Task.sleep(for: .seconds(6))
+                try? await Task.sleep(for: .seconds(7))
                 info = false
             }
-            try? await Task.sleep(for: .seconds(2))
+            try? await Task.sleep(for: .seconds(1.5))
             hint = true
-            try? await Task.sleep(for: .seconds(3))
+            try? await Task.sleep(for: .seconds(4))
             hint = false
         }
     }

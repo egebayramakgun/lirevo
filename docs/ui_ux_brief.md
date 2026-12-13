@@ -165,7 +165,8 @@ Kodda karşılıkları (`Scene.builtins`, M6-T3):
 ### 7.4 Sahne Modu
 - Arka plan: kapaktan türetilmiş, ağır bulanık (radius 80) ve karartılmış (%70) tam ekran zemin; 30 sn'de bir çok yavaş yakınlaşma (Ken Burns, ölçek 1.0→1.04).
 - Işık çerçevesi + büyük sözler (Fisheye veya sahnenin stili) + alt orta kart.
-- Kapanış ipucu: açılıştan 2 sn sonra 3 sn süreyle alt köşede "Çıkmak için herhangi bir tuşa bas" (11 pt, %50 opak).
+- Kapanış ipucu: açılıştan 1,5 sn sonra 4 sn süreyle alt ortada "Çıkmak için herhangi bir tuşa bas". 15 pt, %90 beyaz, %55 siyah kapsül üstünde. İlk açılıştaki "kilit değildir" bilgisi de aynı yerde, 7 sn.
+  - Önceden alt köşede 11 pt ve %50 opaktı; kullanıcı fark edilmediğini söyledi (2026-12-13).
 
 ## 8. Hareket (motion) sistemi
 
