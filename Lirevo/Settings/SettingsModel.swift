@@ -39,7 +39,25 @@ final class SettingsModel {
 
     func reload() async {
         scenes = await store.all()
-        scene = await store.active()
+        scene = Self.overlayLive(await store.active(), defaults)
+    }
+
+    /// Menü ve kısayollardaki geçici değişiklikler (stil, ışık, sözler, kart) ayar penceresinde de görünsün: etkin
+    /// sahnenin üstüne canlı ayarlar bindirilir (M7-T5 sonrası elle test bulgusu: pencere kapatılıp açılana kadar eski
+    /// değerler görünüyordu). Bir sonraki düzenleme bu değerleri sahneye de yazar.
+    static func overlayLive(_ scene: LirevoScene, _ d: UserDefaults) -> LirevoScene {
+        var s = scene
+        if let style = d.string(forKey: "lyrics.style").flatMap(LirevoScene.Lyrics.Style.init(rawValue:)) { s.lyrics.style = style }
+        if let on = d.object(forKey: "lyrics.enabled") as? Bool { s.lyrics.enabled = on }
+        if let on = d.object(forKey: "rim.enabled") as? Bool { s.rim.enabled = on }
+        if let show = d.string(forKey: CardSettings.showKey).flatMap(LirevoScene.Card.Show.init(rawValue:)) { s.card.show = show }
+        return s
+    }
+
+    /// Dışarıdan (menü, kısayol, sahne değişimi) gelen değişiklikten sonra; bekleyen kayıt varken atlanır.
+    func refreshFromLive() {
+        guard saveTask == nil || saveTask?.isCancelled == true else { return }
+        Task { [weak self] in await self?.reload() }
     }
 
     // MARK: Sahne alanları
@@ -72,6 +90,7 @@ final class SettingsModel {
         saveTask = Task { [weak self] in
             try? await Task.sleep(for: .milliseconds(400))
             guard !Task.isCancelled, let self else { return }
+            defer { self.saveTask = nil }
             do {
                 try await store.save(self.scene)
                 if self.pendingActivation {

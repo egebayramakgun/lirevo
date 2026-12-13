@@ -128,3 +128,35 @@ extension SettingsPart2Tests {
         #expect(c.windows.allPanels.first?.frame.minX ?? -1 >= 0)                  // ana ekranda
     }
 }
+
+extension SettingsPart2Tests {
+    /// Kelime simgeleri ayarı söz katmanına ulaşır (önceden iletilmiyordu).
+    @Test func iconsToggleReachesOverlay() async {
+        let d = defaults()
+        var scene = LirevoScene.cinema
+        scene.lyrics.icons.enabled = false
+        SceneApplier.write(scene, to: d)
+        #expect(d.object(forKey: LyricsOverlayController.iconsKey) as? Bool == false)
+        let c = LyricsOverlayController(eventBus: EventBus(), position: { 1.5 }, defaults: d, reduceMotion: { false })
+        defer { c.stop() }
+        c.model.icons = LyricsIconSet(trackID: "A", lines: [])
+        d.set(true, forKey: LyricsOverlayController.iconsKey)
+        c.reloadStyle()
+        d.set(false, forKey: LyricsOverlayController.iconsKey)
+        c.reloadStyle()
+        #expect(c.model.icons == nil)
+    }
+
+    /// Ayar penceresi menü/kısayoldaki geçici değişiklikleri gösterir.
+    @Test func settingsShowLiveOverrides() async {
+        let d = defaults()
+        let store = SceneStore(folder: FileManager.default.temporaryDirectory.appending(path: "live-\(UUID().uuidString)"), defaults: d, eventBus: EventBus())
+        let model = SettingsModel(store: store, defaults: d)
+        await model.reload()
+        #expect(model.scene.lyrics.style == .fisheye)                       // Sinema
+        d.set("ship", forKey: "lyrics.style")
+        d.set(false, forKey: "rim.enabled")
+        await model.reload()
+        #expect(model.scene.lyrics.style == .ship && !model.scene.rim.enabled && model.scene.builtin)
+    }
+}

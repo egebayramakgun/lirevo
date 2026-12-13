@@ -245,7 +245,7 @@ struct FocusLine: View {
                     // Kelime ve simgesi tek parça: sıra sonunda birlikte kayar.
                     HStack(spacing: appearance.fontSize * 0.18) {
                         wordView
-                        WordIconView(icon: icon, pop: IconPop.state(icon, line: line, lineIndex: lineIndex, frame: frame),
+                        WordIconView(icon: icon, pop: IconPop.state(icon, line: line, lineIndex: lineIndex, frame: frame, inFocus: true),
                                      isActiveLine: isActive, colors: colors, size: appearance.fontSize)
                     }
                 } else {

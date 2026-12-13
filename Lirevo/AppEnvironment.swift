@@ -169,6 +169,7 @@ final class AppEnvironment {
         applier.onApplied = { [weak self] in
             reloadAll()
             self?.menuScenes?.refresh()
+            self?.settings?.refreshFromLive()
         }
         sceneApplier = applier
         let menuScenes = MenuSceneState(store: sceneStore, defaults: defaults)
@@ -179,6 +180,11 @@ final class AppEnvironment {
         settings.onChange = { [weak menuScenes] in
             reloadAll()
             menuScenes?.refresh()
+        }
+        // Menü, kısayollar ve sahne değişimi ayar penceresine de yansısın.
+        menuScenes.onChange = { [weak settings] in
+            reloadAll()
+            settings?.refreshFromLive()
         }
         settings.onPreview = { [weak visibility] in visibility?.preview() }
         self.settings = settings

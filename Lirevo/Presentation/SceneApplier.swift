@@ -56,6 +56,7 @@ final class SceneApplier {
         d.set(scene.lyrics.enabled, forKey: "lyrics.enabled")
         d.set(scene.lyrics.style.rawValue, forKey: "lyrics.style")
         d.set(scene.lyrics.icons.preferEmoji, forKey: "lyrics.preferEmoji")
+        d.set(scene.lyrics.icons.enabled, forKey: "lyrics.icons")
         d.set(scene.lyrics.font.rawValue, forKey: "lyrics.font")
         d.set(scene.lyrics.weight.rawValue, forKey: "lyrics.weight")
         d.set(scene.lyrics.size.rawValue, forKey: "lyrics.size")

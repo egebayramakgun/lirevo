@@ -286,7 +286,8 @@ public final class LyricsMetalRenderer {
                 let lineIcons = iconSet.icons(forLine: index)
                 let side = Int(LyricLineRaster.iconSide(fontSize: appearance.fontSize, scale: scale).rounded())
                 for (slot, icon) in zip(raster.icons, lineIcons) {
-                    let state = IconPop.state(icon, line: lines[index], lineIndex: index, frame: frame)
+                    let state = IconPop.state(icon, line: lines[index], lineIndex: index, frame: frame,
+                                              inFocus: index == frame.focusLineIndex())
                     guard state.opacity > 0, state.scale > 0.01,
                           let image = iconTextures.texture(for: icon, side: max(side, 8)) else { continue }
                     let slotCenter = SIMD2((slot.x0 + slot.x1) / 2, raster.rowTop + (Float(slot.row) + 0.5) * raster.rowHeight)

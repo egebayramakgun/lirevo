@@ -28,6 +28,9 @@ final class LyricsOverlayController {
     static let styleKey = "lyrics.style"
     /// Şemadaki `icons.preferEmoji` (docs/backend_schema.md §4); varsayılan kapalı.
     static let preferEmojiKey = "lyrics.preferEmoji"
+    /// Sahnedeki `icons.enabled` (M7-T3).
+    static let iconsKey = "lyrics.icons"
+    private var iconsEnabled = true
 
     let model = LyricsPresentationModel()
     let menu = LyricsMenuState()
@@ -74,6 +77,7 @@ final class LyricsOverlayController {
         self.defaults = defaults
         self.symbols = symbols
         preferEmoji = defaults.bool(forKey: Self.preferEmojiKey)
+        iconsEnabled = (defaults.object(forKey: Self.iconsKey) as? Bool) ?? true
         self.idleDelay = idleDelay
         self.reduceMotion = reduceMotion
         model.position = position
@@ -181,9 +185,12 @@ final class LyricsOverlayController {
             setWindowsVisible(wantsVisible)
         }
         let emoji = defaults.bool(forKey: Self.preferEmojiKey)
-        if emoji != preferEmoji {
+        let iconsOn = (defaults.object(forKey: Self.iconsKey) as? Bool) ?? true
+        if emoji != preferEmoji || iconsOn != iconsEnabled {
             preferEmoji = emoji
-            if let lastMatches { model.icons = LyricsIconSet.make(trackID: lastMatches.trackID, matches: lastMatches.matches, preferEmoji: emoji) }
+            iconsEnabled = iconsOn
+            // Kelime simgeleri kapalıysa simge seti boş (M7-T3 ayarı; önceden söz katmanına iletilmiyordu).
+            model.icons = iconsOn ? lastMatches.map { LyricsIconSet.make(trackID: $0.trackID, matches: $0.matches, preferEmoji: emoji) } : nil
         }
         // Yazı tipi, ağırlık, boyut ve konum (M7-T3): değişince pencereler yeniden kurulur.
         var appearance = model.appearance
@@ -253,7 +260,7 @@ final class LyricsOverlayController {
             guard !Task.isCancelled, let self, self.currentTrackID == document.trackID else { return }
             self.lastMatches = (document.trackID, matches)
             let icons = LyricsIconSet.make(trackID: document.trackID, matches: matches, preferEmoji: self.preferEmoji)
-            self.model.icons = icons
+            self.model.icons = self.iconsEnabled ? icons : nil
             let lines = icons.lines.filter { !$0.isEmpty }.count
             self.logger.notice("Söz simgeleri: \(lines, privacy: .public)/\(document.lines.count, privacy: .public) satır")
         }

@@ -73,14 +73,17 @@ enum IconPop {
         return activeScale * x
     }
 
-    /// (ölçek, opaklık); gizliyse opaklık 0.
-    static func state(_ icon: LineIcon, line: LyricLine, lineIndex: Int, frame: LyricsFrame) -> (scale: Double, opacity: Double) {
+    /// (ölçek, opaklık); gizliyse opaklık 0. `inFocus`: satır bitmiş ama hâlâ ortada (boşlukta odakta kalan satır);
+    /// simge kelimeleri gibi tam parlaklıkta kalır, satır odaktan çıkınca %40'a iner (M7 elle test bulgusu: satır
+    /// kaybolmadan simge sönüyordu).
+    static func state(_ icon: LineIcon, line: LyricLine, lineIndex: Int, frame: LyricsFrame, inFocus: Bool = false)
+        -> (scale: Double, opacity: Double) {
         if frame.lineIndex == lineIndex {
             guard let active = frame.wordIndex, active >= icon.wordIndex else { return (0, 0) }
             let start = line.words.indices.contains(icon.wordIndex) ? line.words[icon.wordIndex].start : line.start
             return (popScale(frame.time - start), 1)
         }
-        if frame.time >= line.end { return (1, pastOpacity) }
+        if frame.time >= line.end { return inFocus ? (activeScale, 1) : (1, pastOpacity) }
         return (0, 0)
     }
 }

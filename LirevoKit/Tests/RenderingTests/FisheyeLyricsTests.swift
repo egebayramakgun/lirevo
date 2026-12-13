@@ -231,6 +231,19 @@ import Testing
 
 @MainActor
 @Suite struct FisheyeVisualIconTests {
+    /// Bitmiş ama hâlâ odaktaki satırın simgesi tam parlaklıkta kalır; odaktan çıkınca %40.
+    @Test func focusedPastLineKeepsIconLit() {
+        let line = LyricLine(index: 0, start: 1, end: 3, text: "a b", words: [
+            LyricWord(text: "a", start: 1, end: 2, quality: .estimated), LyricWord(text: "b", start: 2, end: 3, quality: .estimated),
+        ])
+        let tl = LyricsTimeline(document: LyricsDocument(trackID: "t", provider: .local, language: "en", isInstrumental: false,
+                                                         lines: [line], quality: .estimated))
+        let icon = LineIcon(wordIndex: 1, symbol: nil, emoji: "⭐")
+        let after = tl.frame(at: 3.5)
+        #expect(IconPop.state(icon, line: line, lineIndex: 0, frame: after, inFocus: true) == (IconPop.activeScale, 1))
+        #expect(IconPop.state(icon, line: line, lineIndex: 0, frame: after) == (1, IconPop.pastOpacity))
+    }
+
     static func match(_ concept: String, _ symbol: String?, _ emoji: String) -> SymbolMatch {
         SymbolMatch(symbol: symbol, emoji: emoji, source: .seed, score: 1, concept: concept)
     }
