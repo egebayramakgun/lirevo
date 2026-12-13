@@ -113,24 +113,39 @@ public actor PowerGovernor: HealthReporting {
             })
         }
         // Güç kaynağı değişimi: IOKit bildirimi ana çalışma döngüsünde.
+        // Kutu kaynakla birlikte yaşar (`passRetained`): kaynak durdurulmadan valinin silinmesi geri çağrıyı serbest
+        // bırakılmış belleğe yönlendiriyordu (M7-T2 sırasında test sürecinde iki çökme, `PowerGovernor.start` closure #3).
+        // `stop()` çağrılmazsa kutu ve kaynak kalır; geri çağrı zayıf referansla boşa döner, çökmez.
         let box = CallbackBox { [weak self] in Task { await self?.refresh() } }
         callbackBox = box
-        let context = Unmanaged.passUnretained(box).toOpaque()
+        let context = Unmanaged.passRetained(box).toOpaque()
         if let source = IOPSNotificationCreateRunLoopSource({ context in
             guard let context else { return }
             Unmanaged<CallbackBox>.fromOpaque(context).takeUnretainedValue().callback()
         }, context)?.takeRetainedValue() {
             CFRunLoopAddSource(CFRunLoopGetMain(), source, .defaultMode)
             runLoopSource = source
+        } else {
+            Unmanaged.passUnretained(box).release()
         }
     }
 
     public func stop() {
         observers.forEach { NotificationCenter.default.removeObserver($0) }
         observers = []
-        if let runLoopSource { CFRunLoopRemoveSource(CFRunLoopGetMain(), runLoopSource, .defaultMode) }
+        Self.teardown(runLoopSource, callbackBox)
         runLoopSource = nil
         callbackBox = nil
+    }
+
+    /// Kaynağı geçersiz kılar (bir daha tetiklenmez); kutunun kaynağa verilen sahipliğini ana kuyrukta bırakır, böylece
+    /// o anda ana iş parçacığında süren bir geri çağrı kutuyu hâlâ geçerli bulur.
+    private static func teardown(_ source: CFRunLoopSource?, _ box: CallbackBox?) {
+        guard let source else { return }
+        CFRunLoopSourceInvalidate(source)
+        guard let box else { return }
+        let retained = Unmanaged.passUnretained(box)
+        DispatchQueue.main.async { retained.release() }
     }
 
     /// Koşulları yeniden okur; bütçe değiştiyse yayınlar.
