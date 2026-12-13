@@ -37,21 +37,10 @@ struct MenuSceneSection: View {
             }
             .padding(.horizontal, 14)
 
-            Picker(selection: Binding(get: { state.style }, set: { state.setStyle($0) })) {
-                Text("Ship").tag(LirevoScene.Lyrics.Style.ship)
-                Text("Fisheye").tag(LirevoScene.Lyrics.Style.fisheye)
-                Text("Fisheye Visual").tag(LirevoScene.Lyrics.Style.fisheyeVisual)
-                Text("Visual").tag(LirevoScene.Lyrics.Style.visual)
-            } label: {
-                Text("Lyrics style")
-            }
-            .pickerStyle(.segmented)
-            .labelsHidden()
-            .frame(maxWidth: .infinity)
-            .controlSize(.small)
-            .disabled(!state.lyricsOn)
-            .padding(.horizontal, 14)
-            .accessibilityIdentifier("panel.lyricsStyle")
+            StylePicker(selection: state.style) { state.setStyle($0) }
+                .disabled(!state.lyricsOn)
+                .opacity(state.lyricsOn ? 1 : 0.5)
+                .padding(.horizontal, 14)
         }
         .padding(.vertical, 12)
         .onAppear { state.refresh() }
@@ -156,5 +145,44 @@ struct QuickToggle: View {
         .buttonStyle(.plain)
         .accessibilityAddTraits(on ? .isSelected : [])
         .accessibilityIdentifier("panel.toggle.\(id)")
+    }
+}
+
+/// Söz stili seçici: panel genişliğine sabit dört eşit düğme. Sistemin segmentli kontrolü uzun etiketle ("Fisheye
+/// Visual") panelden geniş yer isteyip menüyü kaydırıyordu (M7-T2 elle test bulgusu).
+struct StylePicker: View {
+    let selection: LirevoScene.Lyrics.Style
+    let onSelect: (LirevoScene.Lyrics.Style) -> Void
+
+    static let options: [(LirevoScene.Lyrics.Style, LocalizedStringKey)] = [
+        (.ship, "Ship"), (.fisheye, "Fisheye"), (.fisheyeVisual, "Fisheye Visual"), (.visual, "Visual"),
+    ]
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(Self.options, id: \.0) { style, title in
+                Button { onSelect(style) } label: {
+                    Text(title)
+                        .font(.system(size: 11, weight: style == selection ? .semibold : .regular))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 5)
+                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(style == selection ? Color.accentColor : .clear))
+                        .foregroundStyle(style == selection ? Color.white : Color.primary)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(style == selection ? .isSelected : [])
+                .accessibilityIdentifier("panel.lyricsStyle.\(style.rawValue)")
+            }
+        }
+        .padding(2)
+        .frame(width: MenuPanelView.width - 28)
+        .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.primary.opacity(0.07)))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Lyrics style"))
+        .accessibilityIdentifier("panel.lyricsStyle")
     }
 }

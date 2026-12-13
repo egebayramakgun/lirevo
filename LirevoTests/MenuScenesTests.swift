@@ -6,6 +6,7 @@ import NowPlaying
 import Presentation
 import Rendering
 import SceneEngine
+import SwiftUI
 import Testing
 @testable import Lirevo
 
@@ -84,6 +85,19 @@ import Testing
         #expect(state.activeID == "builtin.club" && state.style == .ship && state.rimOn && state.lyricsOn)
         state.select(.focus)
         #expect(state.style == .visual && !state.lyricsOn)
+    }
+
+    /// Panel genişliği sabit kalır: sahne şeridi ve stil seçici, seçim ne olursa olsun 340 pt'yi aşmaz (M7-T2 elle test).
+    @Test func sectionFitsPanelWidth() async throws {
+        let d = defaults()
+        let state = MenuSceneState(store: store(d), defaults: d)
+        try await waitFor { state.scenes.count == 4 }
+        for style in [LirevoScene.Lyrics.Style.ship, .fisheye, .fisheyeVisual, .visual] {
+            state.setStyle(style)
+            let view = NSHostingView(rootView: MenuSceneSection(state: state, palette: nil))
+            view.layoutSubtreeIfNeeded()
+            #expect(view.fittingSize.width <= MenuPanelView.width + 0.5, "\(style): \(view.fittingSize.width)")
+        }
     }
 
     /// Işık ve sözler kapatılınca çalsa da gizli; geometri değişince ışık yeniden kurulur.
