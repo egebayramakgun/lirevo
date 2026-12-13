@@ -32,7 +32,7 @@ final class MenuSceneState {
     func refresh() {
         rimOn = (defaults.object(forKey: "rim.enabled") as? Bool) ?? true
         lyricsOn = (defaults.object(forKey: "lyrics.enabled") as? Bool) ?? true
-        cardOn = CardSettings(defaults: defaults).show != .never
+        cardOn = CardSettings(defaults: defaults).show == .always
         style = defaults.string(forKey: "lyrics.style").flatMap(LirevoScene.Lyrics.Style.init(rawValue:)) ?? .visual
         let store = store
         Task { [weak self] in
@@ -49,7 +49,7 @@ final class MenuSceneState {
         // (M7-T2 elle test bulgusu: menü bir önceki durumu gösteriyordu).
         rimOn = scene.rim.enabled
         lyricsOn = scene.lyrics.enabled
-        cardOn = scene.card.show != .never
+        cardOn = scene.card.show == .always
         style = scene.lyrics.style
         let store = store
         Task { try? await store.setActive(id: scene.id) }       // SceneApplier ayarları yazar, sonra `refresh`
@@ -58,13 +58,13 @@ final class MenuSceneState {
     func setRim(_ on: Bool) { rimOn = on; defaults.set(on, forKey: "rim.enabled"); onChange() }
     func setLyrics(_ on: Bool) { lyricsOn = on; defaults.set(on, forKey: "lyrics.enabled"); onChange() }
 
-    /// Kart kapalı = `never`; açınca sahnedeki değer (o da `never` ise `lockedAndStage`).
+    /// Kart düğmesi masaüstü kartını açar/kapatır (kullanıcı kararı 2026-12-13): açık = `always` (masaüstü dahil);
+    /// kapalı = sahnenin değeri, sahne de `always` ise `lockedAndStage` (Sahne Modu ve kilitte kalır).
     func setCard(_ on: Bool) {
         cardOn = on
-        guard on else { defaults.set(CardVisibility.never.rawValue, forKey: CardSettings.showKey); onChange(); return }
-        let sceneValue = scenes.first { $0.id == activeID }?.card.show.rawValue
-        let value = sceneValue.flatMap { $0 == CardVisibility.never.rawValue ? nil : $0 } ?? CardVisibility.lockedAndStage.rawValue
-        defaults.set(value, forKey: CardSettings.showKey)
+        let sceneValue = scenes.first { $0.id == activeID }.flatMap { CardVisibility(rawValue: $0.card.show.rawValue) } ?? .lockedAndStage
+        let value: CardVisibility = on ? .always : (sceneValue == .always ? .lockedAndStage : sceneValue)
+        defaults.set(value.rawValue, forKey: CardSettings.showKey)
         onChange()
     }
 

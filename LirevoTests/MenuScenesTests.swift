@@ -69,11 +69,12 @@ import Testing
         state.setLyrics(false)
         state.setStyle(.ship)
         #expect(!d.bool(forKey: "rim.enabled") && !d.bool(forKey: "lyrics.enabled") && d.string(forKey: "lyrics.style") == "ship")
-        state.setCard(false)
-        #expect(d.string(forKey: CardSettings.showKey) == "never" && !state.cardOn)
         try await waitFor { !state.scenes.isEmpty }
+        #expect(!state.cardOn)                                                 // Sinema: masaüstünde kart yok
         state.setCard(true)
-        #expect(d.string(forKey: CardSettings.showKey) == "lockedAndStage")  // Sinema'nın değeri
+        #expect(d.string(forKey: CardSettings.showKey) == "always" && state.cardOn)
+        state.setCard(false)
+        #expect(d.string(forKey: CardSettings.showKey) == "lockedAndStage" && !state.cardOn)  // Sinema'nın değeri
         #expect(changes == 5 && state.scenes.count == 4)
     }
 

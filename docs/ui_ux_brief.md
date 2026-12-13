@@ -48,6 +48,7 @@ Ayarlar penceresi (tek pencere, kenar çubuklu)
 - Hızlı geçişler: 4 adet ikon+etiket düğmesi, 2×2 ızgara; açık durumda dolgu.
 - Söz stili: segment kontrol.
 - Söz durumu satırı (yalnız söz gösterilemezken, Şimdi çalıyor bölümünün altında): ikon + 11 pt ikincil metin + küçük düğme. "Bu şarkı için söz bulunamadı · Dosya ekle…", "Bu şarkının yalnız senkronsuz sözü var · Yine de göster / Gizle", "Sözlere şu an ulaşılamıyor".
+- Kart hızlı geçişi masaüstü kartını açar/kapatır: açık `always`, kapalı sahnenin değeri (Sahne Modu ve kilitte kart sürer; kullanıcı kararı 2026-12-13).
 - M7-T2 uygulaması: menüdeki hızlı geçişler ve stil seçici, seçili sahnenin üstüne geçici geçersiz kılmadır; başka sahne seçilince sahnenin değerleri gelir. Sahne kartındaki önizleme çizimdir: ışık kalınlığı ve parıltısı, stilin satır düzeni, palet rengi.
 - Senkron kaydırıcı: ortada sıfır işareti, değer etiketi "+0.3 sn", çift tıklama sıfırlar; düzeltme varken sağında Sıfırla düğmesi (↺).
 - Alt satır: metin düğmeleri.
