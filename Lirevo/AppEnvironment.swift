@@ -9,6 +9,7 @@ import Lyrics
 import NowPlaying
 import Observation
 import os
+import Palette
 import Persistence
 import Platform
 import Presentation
@@ -140,10 +141,20 @@ final class AppEnvironment {
             let inStage = stage?.isActive ?? false
             lyricsOverlay.allowed = output.lyrics && !inStage
             card.allowed = output.card && !inStage
+            overlay.forced = output.preview
+            lyricsOverlay.forced = output.preview
         }
         // Ayarlar saniyede bir; menü ve sahne değişince hemen (M7-T2).
         let displayAwake = displayAwake, prefs = defaults
+        let paletteService = nowPlaying.palette
+        var lastColors: ColorSettings?
         let reloadAll: @MainActor () -> Void = {
+            let colors = ColorSettings(defaults: prefs)
+            if colors != lastColors {
+                lastColors = colors
+                let manual = colors.manualPalette, boost = colors.saturationBoost
+                Task { await paletteService.setManual(manual); await paletteService.setSaturationBoost(boost) }
+            }
             card.reloadSettings()
             overlay.reloadMotionPreferences()
             lyricsOverlay.reloadStyle()
@@ -167,6 +178,7 @@ final class AppEnvironment {
             reloadAll()
             menuScenes?.refresh()
         }
+        settings.onPreview = { [weak visibility] in visibility?.preview() }
         self.settings = settings
         applier.start()
         self.visibility = visibility

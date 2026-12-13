@@ -195,6 +195,38 @@ final class SettingsModel {
         touch()
     }
 
+    // MARK: Ekranlar (uygulama ayarı)
+
+    func displayRimEnabled(_ uuid: String) -> Bool {
+        access(keyPath: \.scene)
+        return DisplaySettings(defaults: defaults).rimEnabled(uuid: uuid)
+    }
+
+    func setDisplayRim(_ uuid: String, _ on: Bool) {
+        var settings = DisplaySettings(defaults: defaults)
+        settings.screens[uuid, default: .init()].rim = on
+        settings.save(to: defaults)
+        touch()
+    }
+
+    /// Seçili söz ekranı; seçilmemişse ya da bağlı değilse ana ekran.
+    func lyricsScreen(defaultMain: String?) -> String? {
+        access(keyPath: \.scene)
+        guard let chosen = defaults.string(forKey: DisplaySettings.lyricsScreenKey), DisplaySettings.isConnected(chosen) else { return defaultMain }
+        return chosen
+    }
+
+    func setLyricsScreen(_ uuid: String) {
+        defaults.set(uuid, forKey: DisplaySettings.lyricsScreenKey)
+        touch()
+    }
+
+    // MARK: Önizle
+
+    /// Sahneyi 5 sn masaüstünde gösterir (`VisibilityCoordinator.preview`).
+    @ObservationIgnored var onPreview: @MainActor () -> Void = {}
+    func preview() { onPreview() }
+
     /// Tercih değişti: gözlemciler yenilensin, denetleyiciler okusun.
     private func touch() {
         withMutation(keyPath: \.scene) {}

@@ -116,6 +116,19 @@ final class VisibilityCoordinator {
         update { $0.autoHidden = reason != nil }
     }
 
+    @ObservationIgnored private var previewTask: Task<Void, Never>?
+
+    /// Ayarlardaki Önizle: `seconds` boyunca masaüstünde göster.
+    func preview(seconds: Double = 5) {
+        previewTask?.cancel()
+        update { $0.previewing = true }
+        previewTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled else { return }
+            self?.update { $0.previewing = false }
+        }
+    }
+
     /// Panik gizle (⌃⌥⌘H): her şeyi hemen gizler; tekrar çağrılınca geri açar.
     func togglePanic() {
         let hidden = !policy.panicHidden

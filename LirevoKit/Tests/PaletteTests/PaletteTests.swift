@@ -184,6 +184,23 @@ import Testing
         #expect(await service.health == .ok)
     }
 
+    /// M7-T3: elle renkler albüm paletinin yerine yayınlanır; kapatınca albüm paleti geri gelir.
+    @Test func manualPaletteOverridesAlbum() async throws {
+        let bus = EventBus()
+        let events = bus.subscribe(to: PaletteReady.self)
+        let service = PaletteService(database: nil, eventBus: bus) { _ in SyntheticCovers.all[5].data }
+        await service.update(trackID: "t1", artwork: .url(URL(string: "https://i.scdn.co/image/m")!))
+        let album = try #require(await next(events)?.palette)
+        let manual = ResolvedPalette(lyric: OKLab(hex: "#FFFFFF")!, highlight: OKLab(hex: "#00FF00")!, secondary: OKLab(hex: "#808080")!,
+                                     rimPrimary: OKLab(hex: "#00FF00")!, rimSecondary: OKLab(hex: "#0000FF")!)
+        await service.setManual(manual)
+        #expect(await next(events)?.palette == manual)
+        await service.update(trackID: "t2", artwork: .url(URL(string: "https://i.scdn.co/image/m2")!))
+        #expect(await next(events)?.palette == manual)                       // yeni parçada da elle
+        await service.setManual(nil)
+        #expect(await next(events)?.palette == album)
+    }
+
     @Test func rawDataIsKeyedByHash() async throws {
         let bus = EventBus()
         let database = AppDatabase.inMemory()

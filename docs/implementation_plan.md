@@ -179,7 +179,7 @@ Bu aşama sonunda uygulama tek başına anlamlıdır (Lumn-eşdeğeri). **İç d
 |---|---|---|
 | M7-T1 | `GlassCard` (macOS 26 `glassEffect`, 14–15 materyal yedeği), kontroller | Her iki OS'ta görsel doğrulama (kullanıcı macOS 27'de; 14–15 zemini yalnız snapshot `card-*-fallback.png` ile) |
 | M7-T2 | Menü paneli tamamı (`ui_ux_brief.md` §4); etkin sahne canlı ayarlara bağlandı (`SceneApplier`) | — (birim testler: `MenuScenesTests`) |
-| M7-T3 | Ayarlar penceresi 7 sekme, canlı uygulama, Önizle. İki parça (kullanıcı kararı 2026-12-13): 1. parça Sahneler, Sözler, Işık, Kart, Gelişmiş; 2. parça söz yazı tipi/boyut/konum, renkler, Ekranlar, Önizle | — (birim testler: `SettingsModelTests`) |
+| M7-T3 | Ayarlar penceresi 7 sekme, canlı uygulama, Önizle. İki parça (kullanıcı kararı 2026-12-13): 1. parça Sahneler, Sözler, Işık, Kart, Gelişmiş; 2. parça söz yazı tipi/boyut/konum, renkler, Ekranlar, Önizle | — (birim testler: `SettingsModelTests`, `SettingsPart2Tests`) |
 | M7-T4 | Onboarding 4 adım (sahne adımında görünürlük seçimi) + canlı demo sahne (telifsiz sentetik söz zaman çizgisi) | İzin reddi yolları test edildi |
 | M7-T5 | Global kısayollar (Carbon) + çakışma uyarısı | — |
 | M7-T6 | App Intents (Sahne seç, Sahne Modu, Işık aç/kapa, Stil değiştir) | Shortcuts'ta görünüyor |

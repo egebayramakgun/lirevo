@@ -1,0 +1,101 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import AppKit
+import Core
+import NowPlaying
+import Palette
+import Presentation
+import Rendering
+import SceneEngine
+import Testing
+@testable import Lirevo
+
+@MainActor
+@Suite(.serialized) struct SettingsPart2Tests {
+    func defaults() -> UserDefaults {
+        let name = "SettingsPart2Tests-\(UUID().uuidString)"
+        let d = UserDefaults(suiteName: name)!
+        d.removePersistentDomain(forName: name)
+        return d
+    }
+
+    /// Söz konumları: orta, alt (ekranın %6'sı yukarıda), köşeler daha dar (%40).
+    @Test func lyricsLayout() {
+        let screen = CGSize(width: 1728, height: 1117)
+        let center = LyricsOverlayController.layout(screen: screen, position: .center, font: 44, contentHeight: 200)
+        #expect(abs(center.frame.midX - 864) < 0.5 && abs(center.frame.midY - 558.5) < 0.5 && center.maxWidth == 1728 * 0.7)
+        let bottom = LyricsOverlayController.layout(screen: screen, position: .bottom, font: 44, contentHeight: 200)
+        #expect(abs(bottom.frame.minY - 1117 * 0.06) < 0.5)
+        let left = LyricsOverlayController.layout(screen: screen, position: .bottomLeft, font: 44, contentHeight: 200)
+        let right = LyricsOverlayController.layout(screen: screen, position: .bottomRight, font: 44, contentHeight: 200)
+        #expect(left.maxWidth == 1728 * 0.4 && left.frame.minX < 100 && right.frame.maxX > 1628)
+    }
+
+    /// Sahnenin yazı, konum ve renk alanları canlı ayarlara yazılır; söz denetleyicisi yazıyı ve konumu uygular.
+    @Test func typographyReachesTheOverlay() {
+        let d = defaults()
+        var scene = LirevoScene.cinema
+        scene.lyrics.font = .newYork
+        scene.lyrics.weight = .bold
+        scene.lyrics.size = .XL
+        scene.lyrics.position = .bottomRight
+        scene.color.mode = .manual
+        scene.color.manual.highlight = "#00FF00"
+        SceneApplier.write(scene, to: d)
+        #expect(d.string(forKey: "lyrics.font") == "newYork" && d.string(forKey: "lyrics.position") == "bottomRight")
+        #expect(d.string(forKey: "color.mode") == "manual" && d.string(forKey: "color.manual.highlight") == "#00FF00")
+
+        let c = LyricsOverlayController(eventBus: EventBus(), position: { 1.5 }, defaults: d, reduceMotion: { false })
+        defer { c.stop() }
+        c.reloadStyle()
+        #expect(c.model.appearance.fontFamily == .newYork && c.model.appearance.fontWeight == .bold && c.model.appearance.fontSize == 54)
+        #expect(c.position == .bottomRight)
+
+        let colors = ColorSettings(defaults: d)
+        #expect(colors.manualPalette?.highlight == OKLab(hex: "#00FF00"))
+        d.set("album", forKey: "color.mode")
+        #expect(ColorSettings(defaults: d).manualPalette == nil)
+    }
+
+    /// Ekran ayarları: ışık ekran başına kapatılır; söz ekranı seçilir, bağlı değilse ana ekran.
+    @Test func displaySettings() async {
+        let d = defaults()
+        let model = SettingsModel(store: SceneStore(folder: FileManager.default.temporaryDirectory.appending(path: "d-\(UUID().uuidString)"),
+                                                    defaults: d, eventBus: EventBus()), defaults: d)
+        let main = DisplaySettings.connected().first { $0.isMain }
+        let uuid = try? #require(main?.uuid)
+        guard let uuid else { return }
+        #expect(model.displayRimEnabled(uuid))
+        model.setDisplayRim(uuid, false)
+        #expect(!model.displayRimEnabled(uuid) && !DisplaySettings(defaults: d).rimEnabled(uuid: uuid))
+        model.setLyricsScreen("00000000-0000-0000-0000-000000000000")       // bağlı değil
+        #expect(model.lyricsScreen(defaultMain: uuid) == uuid)
+        model.setLyricsScreen(uuid)
+        #expect(model.lyricsScreen(defaultMain: nil) == uuid)
+
+        // Işık o ekranda kurulmaz.
+        let overlay = OverlayController(eventBus: EventBus(), idleDelay: .seconds(30), defaults: d)
+        defer { overlay.stop() }
+        overlay.playbackChanged(.playing)
+        #expect(overlay.screens[main!.id] == nil)
+    }
+
+    /// Önizle: boştayken ve yalnız Sahne modunda da 5 sn (testte kısa) masaüstünde gösterir.
+    @Test func previewShowsTemporarily() async throws {
+        let d = defaults()
+        d.set("stageOnly", forKey: VisibilityCoordinator.modeKey)
+        var outputs: [VisibilityOutput] = []
+        let c = VisibilityCoordinator(eventBus: EventBus(), defaults: d) { outputs.append($0) }
+        c.preview(seconds: 0.2)
+        #expect(c.policy.state == .desktopVisible && outputs.last?.preview == true)
+        try await Task.sleep(for: .milliseconds(400))
+        #expect(c.policy.state == .idle && outputs.last?.preview == false)
+
+        let overlay = OverlayController(eventBus: EventBus(), idleDelay: .seconds(30), defaults: defaults())
+        defer { overlay.stop() }
+        overlay.forced = true
+        #expect(overlay.rim.isVisible)                                          // çalmasa da
+        overlay.forced = false
+        #expect(!overlay.rim.isVisible)
+    }
+}

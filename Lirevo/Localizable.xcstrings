@@ -273,6 +273,38 @@
         }
       }
     },
+    "Bold" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bold"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalın"
+          }
+        }
+      }
+    },
+    "Bottom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottom"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alt"
+          }
+        }
+      }
+    },
     "Bottom center" : {
       "localizations" : {
         "en" : {
@@ -385,6 +417,22 @@
         }
       }
     },
+    "Center" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Center"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orta"
+          }
+        }
+      }
+    },
     "Choose a lyrics file (.lrc or .ttml) for this song." : {
       "localizations" : {
         "en" : {
@@ -429,6 +477,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kulüp"
+          }
+        }
+      }
+    },
+    "Colors" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colors"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renkler"
+          }
+        }
+      }
+    },
+    "Colors from album art" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colors from album art"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renkleri albüm kapağından al"
           }
         }
       }
@@ -561,6 +641,22 @@
         }
       }
     },
+    "Displays" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Displays"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekranlar"
+          }
+        }
+      }
+    },
     "Duplicate" : {
       "localizations" : {
         "en" : {
@@ -673,6 +769,22 @@
         }
       }
     },
+    "Font" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Font"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazı tipi"
+          }
+        }
+      }
+    },
     "Full-screen apps" : {
       "localizations" : {
         "en" : {
@@ -717,6 +829,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gradyan"
+          }
+        }
+      }
+    },
+    "Heavy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heavy"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çok kalın"
           }
         }
       }
@@ -897,6 +1025,38 @@
         }
       }
     },
+    "Light primary" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light primary"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Işık birincil"
+          }
+        }
+      }
+    },
+    "Light secondary" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light secondary"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Işık ikincil"
+          }
+        }
+      }
+    },
     "Limited" : {
       "localizations" : {
         "en" : {
@@ -1009,6 +1169,22 @@
         }
       }
     },
+    "Lyrics appear on one display. If that display is disconnected, they move to the main display." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics appear on one display. If that display is disconnected, they move to the main display."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sözler tek bir ekranda görünür. O ekran çıkarılırsa ana ekrana geçer."
+          }
+        }
+      }
+    },
     "Lyrics couldn't be reached right now." : {
       "localizations" : {
         "en" : {
@@ -1085,6 +1261,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mac ısındı · ışık durduruldu"
+          }
+        }
+      }
+    },
+    "Main display" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main display"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ana ekran"
+          }
+        }
+      }
+    },
+    "Medium" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Medium"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orta"
           }
         }
       }
@@ -1473,6 +1681,22 @@
         }
       }
     },
+    "Position on desktop" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position on desktop"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masaüstündeki konum"
+          }
+        }
+      }
+    },
     "Power" : {
       "localizations" : {
         "en" : {
@@ -1533,6 +1757,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Çıkmak için herhangi bir tuşa bas"
+          }
+        }
+      }
+    },
+    "Preview" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önizle"
           }
         }
       }
@@ -1629,6 +1869,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yenile"
+          }
+        }
+      }
+    },
+    "Regular" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regular"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Normal"
           }
         }
       }
@@ -1761,6 +2017,22 @@
         }
       }
     },
+    "Saturation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saturation"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doygunluk"
+          }
+        }
+      }
+    },
     "Scenes" : {
       "localizations" : {
         "en" : {
@@ -1793,6 +2065,22 @@
         }
       }
     },
+    "Secondary" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Secondary"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İkincil"
+          }
+        }
+      }
+    },
     "Secondary text" : {
       "localizations" : {
         "en" : {
@@ -1805,6 +2093,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İkincil metin"
+          }
+        }
+      }
+    },
+    "Semibold" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semibold"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yarı kalın"
           }
         }
       }
@@ -1937,6 +2241,22 @@
         }
       }
     },
+    "Show lyrics on this display" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show lyrics on this display"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sözleri bu ekranda göster"
+          }
+        }
+      }
+    },
     "Show on desktop" : {
       "localizations" : {
         "en" : {
@@ -1949,6 +2269,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Masaüstünde göster"
+          }
+        }
+      }
+    },
+    "Show the scene on the desktop for 5 seconds" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show the scene on the desktop for 5 seconds"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sahneyi masaüstünde 5 saniye göster"
           }
         }
       }
@@ -2097,6 +2433,22 @@
         }
       }
     },
+    "Stage Mode scales the size up to fit the screen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage Mode scales the size up to fit the screen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sahne Modu boyutu ekrana göre büyütür."
+          }
+        }
+      }
+    },
     "Stage Mode when idle" : {
       "localizations" : {
         "en" : {
@@ -2189,6 +2541,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sistem Durumu"
+          }
+        }
+      }
+    },
+    "Text" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yazı"
           }
         }
       }
@@ -2477,6 +2845,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Müzik bekleniyor"
+          }
+        }
+      }
+    },
+    "Weight" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weight"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağırlık"
           }
         }
       }

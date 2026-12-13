@@ -7,12 +7,12 @@ import SceneEngine
 import SwiftUI
 
 /// Ayarlar penceresi (M7-T3, docs/ui_ux_brief.md §6): 720×520, kenar çubuğu + form, canlı uygulama.
-/// 1. parça: Sahneler, Sözler, Işık, Kart, Gelişmiş. Ekranlar ve Önizle 2. parçada, Kısayollar M7-T5'te.
+/// Sahneler, Sözler, Işık, Kart, Ekranlar, Gelişmiş ve Önizle; Kısayollar M7-T5'te.
 struct SettingsView: View {
     static let windowID = "settings"
 
     enum Pane: String, CaseIterable, Identifiable {
-        case scenes, lyrics, light, card, advanced
+        case scenes, lyrics, light, card, displays, advanced
         var id: String { rawValue }
 
         var title: LocalizedStringKey {
@@ -21,6 +21,7 @@ struct SettingsView: View {
             case .lyrics: "Lyrics"
             case .light: "Light"
             case .card: "Card"
+            case .displays: "Displays"
             case .advanced: "Advanced"
             }
         }
@@ -31,6 +32,7 @@ struct SettingsView: View {
             case .lyrics: "text.quote"
             case .light: "light.panel"
             case .card: "rectangle.bottomhalf.filled"
+            case .displays: "display.2"
             case .advanced: "gearshape.2"
             }
         }
@@ -52,12 +54,21 @@ struct SettingsView: View {
                 case .lyrics: LyricsPane(model: model)
                 case .light: LightPane(model: model)
                 case .card: CardPane(model: model)
+                case .displays: DisplaysPane(model: model)
                 case .advanced: AdvancedPane(model: model)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .frame(width: 720, height: 520)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                // Önizle (docs/ui_ux_brief.md §6): sahneyi 5 sn masaüstünde gösterir (görünürlük modu ne olursa olsun).
+                Button { model.preview() } label: { Label("Preview", systemImage: "eye") }
+                    .help(Text("Show the scene on the desktop for 5 seconds"))
+                    .accessibilityIdentifier("settings.preview")
+            }
+        }
         .task { await model.reload() }
         .alert(Text("Something went wrong"), isPresented: Binding(get: { model.lastError != nil }, set: { if !$0 { model.lastError = nil } })) {
             Button("OK", role: .cancel) { model.lastError = nil }
@@ -203,6 +214,37 @@ struct LyricsPane: View {
                 .disabled(!model.scene.lyrics.enabled)
             }
             Section {
+                Picker(selection: Binding(get: { model.scene.lyrics.font }, set: { v in model.edit { $0.lyrics.font = v } })) {
+                    Text(verbatim: "SF Pro Display").tag(LirevoScene.Lyrics.Font.sfProDisplay)
+                    Text(verbatim: "SF Pro Rounded").tag(LirevoScene.Lyrics.Font.sfProRounded)
+                    Text(verbatim: "New York").tag(LirevoScene.Lyrics.Font.newYork)
+                    Text(verbatim: "SF Mono").tag(LirevoScene.Lyrics.Font.sfMono)
+                } label: { Text("Font") }
+                Picker(selection: Binding(get: { model.scene.lyrics.weight }, set: { v in model.edit { $0.lyrics.weight = v } })) {
+                    Text("Regular").tag(LirevoScene.Lyrics.Weight.regular)
+                    Text("Medium").tag(LirevoScene.Lyrics.Weight.medium)
+                    Text("Semibold").tag(LirevoScene.Lyrics.Weight.semibold)
+                    Text("Bold").tag(LirevoScene.Lyrics.Weight.bold)
+                    Text("Heavy").tag(LirevoScene.Lyrics.Weight.heavy)
+                } label: { Text("Weight") }
+                Picker(selection: Binding(get: { model.scene.lyrics.size }, set: { v in model.edit { $0.lyrics.size = v } })) {
+                    ForEach(LirevoScene.Lyrics.Size.allCases, id: \.self) { Text(verbatim: $0.rawValue).tag($0) }
+                } label: { Text("Size") }
+                .pickerStyle(.segmented)
+                Picker(selection: Binding(get: { model.scene.lyrics.position }, set: { v in model.edit { $0.lyrics.position = v } })) {
+                    Text("Center").tag(LirevoScene.Lyrics.Position.center)
+                    Text("Bottom").tag(LirevoScene.Lyrics.Position.bottom)
+                    Text("Bottom left").tag(LirevoScene.Lyrics.Position.bottomLeft)
+                    Text("Bottom right").tag(LirevoScene.Lyrics.Position.bottomRight)
+                } label: { Text("Position on desktop") }
+            } header: {
+                Text("Text")
+            } footer: {
+                Text("Stage Mode scales the size up to fit the screen.").font(.caption).foregroundStyle(.secondary)
+            }
+            .disabled(!model.scene.lyrics.enabled)
+            ColorsSection(model: model, roles: [("lyric", Text("Lyrics")), ("highlight", Text("Highlight")), ("secondary", Text("Secondary"))])
+            Section {
                 Toggle(isOn: bind(\.lyrics.icons.enabled)) { Text("Word icons") }
                 Toggle(isOn: bind(\.lyrics.icons.preferEmoji)) { Text("Prefer emoji") }
                     .disabled(!model.scene.lyrics.icons.enabled)
@@ -250,6 +292,7 @@ struct LightPane: View {
                     slider(Text("Primary share"), \.rim.gradient.ratio, 0...1, percent: true)
                 }
             }
+            ColorsSection(model: model, roles: [("rimPrimary", Text("Light primary")), ("rimSecondary", Text("Light secondary"))])
             Section {
                 Toggle(isOn: Binding(get: { model.scene.rim.softFlash }, set: { on in
                     if on { model.edit { $0.rim.softFlash = true } } else { confirmSoftFlashOff = true }
@@ -398,5 +441,112 @@ struct AdvancedPane: View {
             .filter { $0.activationPolicy == .regular && $0.bundleIdentifier != Bundle.main.bundleIdentifier }
             .compactMap { app in app.bundleIdentifier.map { ($0, app.localizedName ?? $0) } }
             .sorted { $0.1.localizedStandardCompare($1.1) == .orderedAscending }
+    }
+}
+
+// MARK: - Renkler
+
+/// "Albümden otomatik" anahtarı ve rol renk kuyuları (Sözler: söz, vurgu, ikincil; Işık: iki ışık rengi). Albüm
+/// modunda doygunluk kaydırıcısı. Anahtar beş rolün hepsi için ortaktır (docs/ui_ux_brief.md §6.2).
+struct ColorsSection: View {
+    let model: SettingsModel
+    let roles: [(String, Text)]
+
+    var body: some View {
+        Section {
+            Toggle(isOn: Binding(get: { model.scene.color.mode == .album },
+                                 set: { album in model.edit { $0.color.mode = album ? .album : .manual } })) {
+                Text("Colors from album art")
+            }
+            if model.scene.color.mode == .album {
+                LabeledContent {
+                    HStack {
+                        Slider(value: Binding(get: { model.scene.color.saturationBoost },
+                                              set: { v in model.edit { $0.color.saturationBoost = (v * 100).rounded() / 100 } }),
+                               in: -0.5...0.5)
+                            .frame(width: 220)
+                        Text(verbatim: String(format: "%+.0f%%", model.scene.color.saturationBoost * 100)).monospacedDigit().frame(width: 52, alignment: .trailing)
+                    }
+                } label: { Text("Saturation") }
+            } else {
+                ForEach(roles, id: \.0) { key, title in
+                    ColorPicker(selection: Binding(get: { Self.color(Self.hex(model.scene.color.manual, key)) },
+                                                   set: { c in model.edit { Self.setHex(&$0.color.manual, key, Self.hex(c)) } }),
+                                supportsOpacity: false) { title }
+                }
+            }
+        } header: {
+            Text("Colors")
+        }
+    }
+
+    static func hex(_ m: LirevoScene.Color.Manual, _ key: String) -> String {
+        switch key {
+        case "lyric": m.lyric
+        case "highlight": m.highlight
+        case "secondary": m.secondary
+        case "rimPrimary": m.rimPrimary
+        default: m.rimSecondary
+        }
+    }
+
+    static func setHex(_ m: inout LirevoScene.Color.Manual, _ key: String, _ value: String) {
+        switch key {
+        case "lyric": m.lyric = value
+        case "highlight": m.highlight = value
+        case "secondary": m.secondary = value
+        case "rimPrimary": m.rimPrimary = value
+        default: m.rimSecondary = value
+        }
+    }
+
+    static func color(_ hex: String) -> Color {
+        let v = Int(hex.dropFirst(), radix: 16) ?? 0xFFFFFF
+        return Color(.sRGB, red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
+    }
+
+    static func hex(_ color: Color) -> String {
+        let ns = NSColor(color).usingColorSpace(.sRGB) ?? .white
+        func byte(_ c: CGFloat) -> Int { Int((min(max(c, 0), 1) * 255).rounded()) }
+        return String(format: "#%02X%02X%02X", byte(ns.redComponent), byte(ns.greenComponent), byte(ns.blueComponent))
+    }
+}
+
+// MARK: - Ekranlar
+
+/// Ekran başına ışık ve sözlerin gösterileceği ekran (docs/ui_ux_brief.md §6.5). Uygulama ayarıdır, sahneye bağlı değil.
+struct DisplaysPane: View {
+    let model: SettingsModel
+    @State private var screens = DisplaySettings.connected()
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(screens, id: \.uuid) { screen in
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack {
+                            Image(systemName: screen.isMain ? "laptopcomputer" : "display").foregroundStyle(.secondary)
+                            Text(verbatim: screen.name).font(.headline)
+                            if screen.isMain { Text("Main display").font(.caption).foregroundStyle(.secondary) }
+                        }
+                        Toggle(isOn: Binding(get: { model.displayRimEnabled(screen.uuid) }, set: { model.setDisplayRim(screen.uuid, $0) })) {
+                            Text("Edge light")
+                        }
+                        Toggle(isOn: Binding(get: { model.lyricsScreen(defaultMain: screens.first { $0.isMain }?.uuid) == screen.uuid },
+                                             set: { if $0 { model.setLyricsScreen(screen.uuid) } })) {
+                            Text("Show lyrics on this display")
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+            } footer: {
+                Text("Lyrics appear on one display. If that display is disconnected, they move to the main display.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
+            screens = DisplaySettings.connected()
+        }
     }
 }

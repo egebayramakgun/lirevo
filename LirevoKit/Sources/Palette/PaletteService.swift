@@ -38,6 +38,8 @@ public actor PaletteService: HealthReporting {
     private var currentHealth: HealthState = .ok
     private var generation = 0
     private var saturationBoost: Double = 0
+    /// Elle renkler (sahnedeki `color.mode = manual`, M7-T3): varken albüm paleti yerine bu yayınlanır.
+    private var manual: ResolvedPalette?
     private var lastExtracted: (trackID: String?, palette: ExtractedPalette)?
 
     public init(database: AppDatabase?, eventBus: EventBus, userAgent: String) {
@@ -71,7 +73,7 @@ public actor PaletteService: HealthReporting {
             lastExtracted = (trackID, extracted)
             setHealth(.ok)
             eventBus.publish(PaletteReady(
-                trackID: trackID, palette: PaletteMapper.resolve(extracted, saturationBoost: saturationBoost), extracted: extracted))
+                trackID: trackID, palette: manual ?? PaletteMapper.resolve(extracted, saturationBoost: saturationBoost), extracted: extracted))
         } catch {
             guard ticket == generation else { return }
             logger.error("Palet üretilemedi: \(String(describing: error), privacy: .public)")
@@ -81,10 +83,26 @@ public actor PaletteService: HealthReporting {
 
     /// Sahnenin `saturationBoost` ayarı değişti: son palet yeniden eşlenip yayınlanır.
     public func setSaturationBoost(_ value: Double) {
+        guard value != saturationBoost else { return }
         saturationBoost = value
+        republish()
+    }
+
+    /// Elle renkler; `nil` albüm renklerine döner. Değişince son palet hemen yeniden yayınlanır.
+    public func setManual(_ palette: ResolvedPalette?) {
+        guard palette != manual else { return }
+        manual = palette
+        republish()
+    }
+
+    private func republish() {
+        if let manual {
+            eventBus.publish(PaletteReady(trackID: lastExtracted?.trackID, palette: manual, extracted: lastExtracted?.palette))
+            return
+        }
         guard let last = lastExtracted else { return }
         eventBus.publish(PaletteReady(
-            trackID: last.trackID, palette: PaletteMapper.resolve(last.palette, saturationBoost: value), extracted: last.palette))
+            trackID: last.trackID, palette: PaletteMapper.resolve(last.palette, saturationBoost: saturationBoost), extracted: last.palette))
     }
 
     func palette(for artwork: ArtworkInput) async throws -> ExtractedPalette {

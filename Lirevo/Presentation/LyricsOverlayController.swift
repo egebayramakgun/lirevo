@@ -39,6 +39,10 @@ final class LyricsOverlayController {
     }
     /// Çalma ve söz durumuna göre istenen görünürlük (izinden önce).
     private(set) var wantsVisible = false
+    /// Önizle (M7-T3): söz varsa çalmasa da göster.
+    var forced = false {
+        didSet { if forced != oldValue { setWindowsVisible(wantsVisible) } }
+    }
     /// Yalnız senkronsuz sözü olan çalan parçanın yavaş kayan belgesi.
     private var unsyncedDocument: LyricsDocument?
     /// "Yine de göster" denmiş parçalar (oturum boyunca).
@@ -80,14 +84,39 @@ final class LyricsOverlayController {
     }
 
     /// Yalnız ana ekran (menü çubuğunun olduğu, genel koordinatlarda başlangıcı 0,0). Ortada, ekranın %70'i genişlikte.
+    /// Söz konumu (`lyrics.position`, M7-T3): orta, alt, sol alt, sağ alt.
+    enum Position: String { case center, bottom, bottomLeft, bottomRight }
+    private(set) var position = Position.center
+    /// Sözlerin gösterileceği ekranın UUID'si (Ekranlar sekmesi, `lyrics.screen`); yoksa ya da bağlı değilse ana ekran.
+    private var lyricsScreen: String?
+
+    /// Pencere çerçevesi ve satır genişliği (ekrana göre, AppKit koordinatı y yukarı).
+    static func layout(screen: CGSize, position: Position, font: CGFloat, contentHeight: CGFloat) -> (frame: CGRect, maxWidth: CGFloat) {
+        let corner = position == .bottomLeft || position == .bottomRight
+        let maxWidth = screen.width * (corner ? 0.4 : 0.7)
+        let width = min(screen.width, maxWidth + font * 4)
+        let height = min(screen.height, contentHeight + font * 2)
+        let bottom = screen.height * 0.06
+        let frame: CGRect = switch position {
+        case .center: CGRect(x: (screen.width - width) / 2, y: (screen.height - height) / 2, width: width, height: height)
+        case .bottom: CGRect(x: (screen.width - width) / 2, y: bottom, width: width, height: height)
+        case .bottomLeft: CGRect(x: screen.width * 0.03, y: bottom, width: width, height: height)
+        case .bottomRight: CGRect(x: screen.width * 0.97 - width, y: bottom, width: width, height: height)
+        }
+        return (frame, maxWidth)
+    }
+
     private func makePieces(for screen: ScreenDescriptor) -> [OverlayWindowManager.Piece] {
-        guard screen.frame.origin == .zero else { return [] }
+        if let wanted = lyricsScreen, DisplaySettings.isConnected(wanted) {
+            guard DisplaySettings.uuid(of: screen.id) == wanted else { return [] }
+        } else {
+            guard screen.frame.origin == .zero else { return [] }
+        }
         let size = screen.frame.size
-        model.appearance.maxWidth = size.width * 0.7
         let font = model.appearance.fontSize
-        let width = min(size.width, size.width * 0.7 + font * 4)
-        let height = min(size.height, model.appearance.contentHeight(for: model.style) + font * 2)
-        let frame = CGRect(x: (size.width - width) / 2, y: (size.height - height) / 2, width: width, height: height)
+        let layout = Self.layout(screen: size, position: position, font: font, contentHeight: model.appearance.contentHeight(for: model.style))
+        model.appearance.maxWidth = layout.maxWidth
+        let frame = layout.frame
         let view = NSHostingView(rootView: LyricsOverlayView(model: model))
         view.sizingOptions = []
         view.setAccessibilityIdentifier("lyrics.overlay")
@@ -138,11 +167,24 @@ final class LyricsOverlayController {
             preferEmoji = emoji
             if let lastMatches { model.icons = LyricsIconSet.make(trackID: lastMatches.trackID, matches: lastMatches.matches, preferEmoji: emoji) }
         }
+        // Yazı tipi, ağırlık, boyut ve konum (M7-T3): değişince pencereler yeniden kurulur.
+        var appearance = model.appearance
+        appearance.fontFamily = defaults.string(forKey: "lyrics.font").flatMap(LyricsFontFamily.init(rawValue:)) ?? .sfProRounded
+        appearance.fontWeight = defaults.string(forKey: "lyrics.weight").flatMap(LyricsFontWeight.init(rawValue:)) ?? .semibold
+        appearance.fontSize = LyricsAppearance.fontSize(forSize: defaults.string(forKey: "lyrics.size") ?? "L")
+        let position = defaults.string(forKey: "lyrics.position").flatMap(Position.init(rawValue:)) ?? .center
         let style = LyricsStyle(setting: defaults.string(forKey: Self.styleKey)) ?? .visual
-        guard style != model.style else { return }
-        logger.notice("Söz stili: \(style.rawValue, privacy: .public)")
-        model.style = style
-        if !windows.allPanels.isEmpty { windows.reloadContent() }
+        let layoutChanged = appearance.fontSize != model.appearance.fontSize || position != self.position || style != model.style
+        if appearance != model.appearance { model.appearance = appearance }
+        self.position = position
+        if style != model.style {
+            logger.notice("Söz stili: \(style.rawValue, privacy: .public)")
+            model.style = style
+        }
+        let screen = defaults.string(forKey: DisplaySettings.lyricsScreenKey)
+        let screenChanged = screen != lyricsScreen
+        lyricsScreen = screen
+        if layoutChanged || screenChanged, !windows.allPanels.isEmpty { windows.reloadContent() }
     }
 
     func stop() {
@@ -275,7 +317,7 @@ final class LyricsOverlayController {
     /// Görünürken stil ayarı saniyede bir okunur (ayar arayüzü M7'de; ışıktaki `rim.*` ile aynı yol).
     private func setWindowsVisible(_ wanted: Bool) {
         wantsVisible = wanted
-        let visible = wanted && allowed && enabled
+        let visible = (wanted || forced && model.hasContent) && allowed && enabled
         if visible, prefsTask == nil {
             reloadStyle()
             prefsTask = Task { [weak self] in

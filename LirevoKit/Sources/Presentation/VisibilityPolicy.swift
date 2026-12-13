@@ -27,13 +27,16 @@ public struct VisibilityOutput: Sendable, Equatable {
     public var card: Bool
     public var keepAwake: Bool
     public var audioTap: Bool
+    /// Önizle sürüyor: hedefler çalmasa da gösterilir.
+    public var preview: Bool
 
-    public init(rim: Bool, lyrics: Bool, card: Bool, keepAwake: Bool, audioTap: Bool) {
+    public init(rim: Bool, lyrics: Bool, card: Bool, keepAwake: Bool, audioTap: Bool, preview: Bool = false) {
         self.rim = rim
         self.lyrics = lyrics
         self.card = card
         self.keepAwake = keepAwake
         self.audioTap = audioTap
+        self.preview = preview
     }
 
     public static let none = VisibilityOutput(rim: false, lyrics: false, card: false, keepAwake: false, audioTap: false)
@@ -62,6 +65,8 @@ public struct VisibilityPolicy: Sendable, Equatable {
     /// "Sabit idle" ayarı: boştayken sabit ışık.
     public var rimWhenIdle = false
     public var card = CardVisibility.lockedAndStage
+    /// Ayarlardaki Önizle (M7-T3): 5 sn masaüstünde göster (mod, boşta ve gizleme kuralları ne olursa olsun).
+    public var previewing = false
 
     public init() {}
 
@@ -69,6 +74,7 @@ public struct VisibilityPolicy: Sendable, Equatable {
         if screensAsleep { return .sleeping }
         // Panik gizle: tekrar basılana kadar her şey gizli, Sahne Modu ve kilit ekranı dahil (app_flow §6).
         if panicHidden { return .desktopHidden }
+        if previewing, !isLocked, !stageActive { return .desktopVisible }
         if isIdle, !isPlaying { return .idle }
         if stageActive { return .stage }
         if isLocked { return lockScreenAvailable ? .lockVisible : .lockFallback }
@@ -83,7 +89,7 @@ public struct VisibilityPolicy: Sendable, Equatable {
         case .idle:
             return VisibilityOutput(rim: rimWhenIdle, lyrics: false, card: false, keepAwake: false, audioTap: false)
         case .desktopVisible:
-            return VisibilityOutput(rim: true, lyrics: true, card: card == .always, keepAwake: true, audioTap: true)
+            return VisibilityOutput(rim: true, lyrics: true, card: card == .always, keepAwake: true, audioTap: true, preview: previewing)
         case .desktopHidden:
             let rim = rimWhenHidden && !panicHidden
             return VisibilityOutput(rim: rim, lyrics: false, card: false, keepAwake: rim, audioTap: rim)

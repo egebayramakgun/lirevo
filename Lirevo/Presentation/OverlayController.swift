@@ -39,6 +39,10 @@ final class OverlayController {
     }
     /// Çalma durumuna göre istenen görünürlük (izinden önce).
     private(set) var wantsVisible = false
+    /// Önizle (M7-T3): çalmasa da göster.
+    var forced = false {
+        didSet { if forced != oldValue { setVisible(wantsVisible) } }
+    }
     var motion: RimMotion { scene.motion }
     /// Güç bütçesi (M4-T7): kare hızı, parıltı kısıtı, termal sabit mod.
     private(set) var budget = PowerBudget.ac
@@ -107,6 +111,11 @@ final class OverlayController {
             for light in screens.values { light.params = params }
             if geometryChanged, !rim.allPanels.isEmpty { rim.reloadContent() }
         }
+        let displays = DisplaySettings(defaults: defaults)
+        if displays != self.displays {
+            self.displays = displays
+            if !rim.allPanels.isEmpty || rim.isVisible { rim.reloadContent() }
+        }
         let enabled = (defaults.object(forKey: "rim.enabled") as? Bool) ?? true
         if enabled != self.enabled {
             self.enabled = enabled
@@ -134,9 +143,16 @@ final class OverlayController {
 
     /// Yeni ya da değişen ekran (M4-T6): eski ışığın ekran saati durur, yenisi aynı `RimMotion`'ı kullandığı için
     /// akış ve nabız kaldığı yerden sürer.
+    /// Ekran başına ışık (Ekranlar sekmesi, M7-T3).
+    private(set) var displays = DisplaySettings()
+
     private func makePieces(for screen: ScreenDescriptor) -> [OverlayWindowManager.Piece] {
         guard let renderer else { return [] }
         let id = screen.id
+        guard displays.rimEnabled(uuid: DisplaySettings.uuid(of: id)) else {
+            screens.removeValue(forKey: id)?.invalidate()
+            return []
+        }
         screens.removeValue(forKey: id)?.invalidate()
         let light = RimLightScreen(screen: screen, renderer: renderer, params: params, scene: scene)
         light.maxFramesPerSecond = budget.maxFramesPerSecond
@@ -243,7 +259,7 @@ final class OverlayController {
 
     private func setVisible(_ wanted: Bool) {
         wantsVisible = wanted
-        let visible = wanted && allowed && enabled
+        let visible = (wanted || forced) && allowed && enabled
         rim.setVisible(visible)
         onVisibilityChange?(visible)
         for light in screens.values { light.setActive(shouldDraw) }

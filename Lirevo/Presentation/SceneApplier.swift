@@ -3,6 +3,7 @@
 import Core
 import Foundation
 import os
+import Palette
 import SceneEngine
 
 /// Etkin sahneyi canlı ayarlara yazar (M7-T2). Denetleyiciler bu ayarları zaten okuyor (`rim.*`, `motion.*`,
@@ -55,6 +56,17 @@ final class SceneApplier {
         d.set(scene.lyrics.enabled, forKey: "lyrics.enabled")
         d.set(scene.lyrics.style.rawValue, forKey: "lyrics.style")
         d.set(scene.lyrics.icons.preferEmoji, forKey: "lyrics.preferEmoji")
+        d.set(scene.lyrics.font.rawValue, forKey: "lyrics.font")
+        d.set(scene.lyrics.weight.rawValue, forKey: "lyrics.weight")
+        d.set(scene.lyrics.size.rawValue, forKey: "lyrics.size")
+        d.set(scene.lyrics.position.rawValue, forKey: "lyrics.position")
+        d.set(scene.color.mode.rawValue, forKey: "color.mode")
+        d.set(scene.color.saturationBoost, forKey: "color.saturationBoost")
+        for (key, hex) in [("lyric", scene.color.manual.lyric), ("highlight", scene.color.manual.highlight),
+                           ("secondary", scene.color.manual.secondary), ("rimPrimary", scene.color.manual.rimPrimary),
+                           ("rimSecondary", scene.color.manual.rimSecondary)] {
+            d.set(hex, forKey: "color.manual.\(key)")
+        }
         d.set(scene.rim.enabled, forKey: "rim.enabled")
         d.set(scene.rim.animation.rawValue, forKey: "rim.animation")
         d.set(scene.rim.softFlash, forKey: "rim.softFlash")
@@ -70,5 +82,31 @@ final class SceneApplier {
         d.set(scene.card.position.rawValue, forKey: CardSettings.positionKey)
         d.set(scene.card.size.rawValue, forKey: CardSettings.sizeKey)
         d.set(scene.card.controls, forKey: CardSettings.controlsKey)
+    }
+}
+
+/// Sahnenin renk ayarları canlı kopyası (`color.*`, M7-T3): albüm ya da elle, doygunluk.
+struct ColorSettings: Equatable {
+    var manual: Bool
+    var saturationBoost: Double
+    var lyric, highlight, secondary, rimPrimary, rimSecondary: String
+
+    init(defaults d: UserDefaults) {
+        manual = d.string(forKey: "color.mode") == "manual"
+        saturationBoost = min(max(d.double(forKey: "color.saturationBoost"), -0.5), 0.5)
+        let fallback = LirevoScene.Color.Manual()
+        func hex(_ key: String, _ value: String) -> String { d.string(forKey: "color.manual.\(key)") ?? value }
+        lyric = hex("lyric", fallback.lyric)
+        highlight = hex("highlight", fallback.highlight)
+        secondary = hex("secondary", fallback.secondary)
+        rimPrimary = hex("rimPrimary", fallback.rimPrimary)
+        rimSecondary = hex("rimSecondary", fallback.rimSecondary)
+    }
+
+    /// Elle palet; bozuk renk varsa `nil` (albüm renkleri kalır).
+    var manualPalette: ResolvedPalette? {
+        guard manual, let l = OKLab(hex: lyric), let h = OKLab(hex: highlight), let s = OKLab(hex: secondary),
+              let p = OKLab(hex: rimPrimary), let r = OKLab(hex: rimSecondary) else { return nil }
+        return ResolvedPalette(lyric: l, highlight: h, secondary: s, rimPrimary: p, rimSecondary: r)
     }
 }

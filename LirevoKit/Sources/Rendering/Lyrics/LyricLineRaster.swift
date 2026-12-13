@@ -34,8 +34,9 @@ struct LyricLineRaster: Sendable {
     /// - `fontSize`: punto (pt); `scale`: pt başına piksel (ekran ölçeği × örnekleme payı).
     /// - `maxWidth`: satırın en geniş hâli (pt).
     /// - `iconSlots`: satır sonunda simge yuvası sayısı (dengeli bölmeye kelime gibi katılır).
-    static func make(_ line: LyricLine, fontSize: CGFloat, maxWidth: CGFloat, scale: CGFloat, iconSlots: Int = 0) -> LyricLineRaster {
-        let font = Self.font(size: fontSize * scale)
+    static func make(_ line: LyricLine, fontSize: CGFloat, maxWidth: CGFloat, scale: CGFloat, iconSlots: Int = 0,
+                     appearance: LyricsAppearance = LyricsAppearance()) -> LyricLineRaster {
+        let font = appearance.nsFont(fontSize * scale)
         let texts = Self.wordTexts(line)
         let ctLines = texts.map { CTLineCreateWithAttributedString(NSAttributedString(string: $0, attributes: [
             .font: font,
@@ -94,12 +95,8 @@ struct LyricLineRaster: Sendable {
         return line.text.split(whereSeparator: \.isWhitespace).map(String.init)
     }
 
-    /// SF Pro Rounded, yarı kalın (Visual ile aynı yazı).
-    static func font(size: CGFloat) -> NSFont {
-        let base = NSFont.systemFont(ofSize: size, weight: .semibold)
-        guard let rounded = base.fontDescriptor.withDesign(.rounded) else { return base }
-        return NSFont(descriptor: rounded, size: size) ?? base
-    }
+    /// Varsayılan: SF Pro Rounded, yarı kalın (Visual ile aynı yazı).
+    static func font(size: CGFloat) -> NSFont { LyricsAppearance().nsFont(size) }
 }
 
 private extension Int {

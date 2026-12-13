@@ -37,12 +37,22 @@ struct VisibilityPolicyTests {
         ("uyurken kilitli", playing { $0.screensAsleep = true; $0.isLocked = true }, .sleeping),
         ("boştayken uyudu", { var p = VisibilityPolicy(); p.screensAsleep = true; return p }(), .sleeping),
         ("boşta, kilitli", { var p = VisibilityPolicy(); p.isLocked = true; return p }(), .idle),
+        ("önizle, boşta", { var p = VisibilityPolicy(); p.previewing = true; return p }(), .desktopVisible),
+        ("önizle, yalnız Sahne modu", playing { $0.previewing = true; $0.mode = .stageOnly }, .desktopVisible),
+        ("önizle, kilitli", playing { $0.previewing = true; $0.isLocked = true }, .lockFallback),
     ]
 
     @Test(arguments: transitions.indices)
     func stateTransitions(_ i: Int) {
         let (name, policy, expected) = Self.transitions[i]
         #expect(policy.state == expected, "\(name)")
+    }
+
+    @Test func previewFlagsOutput() {
+        var p = VisibilityPolicy()
+        p.previewing = true
+        #expect(p.output.preview && p.output.rim)
+        #expect(!Self.playing().output.preview)
     }
 
     @Test func everyStateIsReachable() {

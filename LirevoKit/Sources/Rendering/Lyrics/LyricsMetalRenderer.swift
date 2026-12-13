@@ -147,6 +147,8 @@ public final class LyricsMetalRenderer {
         var fontSize: CGFloat
         var maxWidth: CGFloat
         var scale: CGFloat
+        var fontFamily: LyricsFontFamily
+        var fontWeight: LyricsFontWeight
     }
 
     /// Cihaz başına derlenmiş kütüphane.
@@ -228,7 +230,8 @@ public final class LyricsMetalRenderer {
         guard let position = FisheyeScroll.position(lines: lines, frame: frame, reduceMotion: appearance.reduceMotion) else { return }
         let rasterScale = scale * Self.supersample
         prepareCache(CacheKey(trackID: timeline.document.trackID, lineCount: lines.count, fontSize: appearance.fontSize,
-                              maxWidth: appearance.maxWidth, scale: rasterScale))
+                              maxWidth: appearance.maxWidth, scale: rasterScale, fontFamily: appearance.fontFamily,
+                              fontWeight: appearance.fontWeight))
 
         let range = ship ? ShipWall.visibleRange(position: position, count: lines.count)
             : FisheyeScroll.visibleRange(position: position, count: lines.count)
@@ -351,7 +354,7 @@ public final class LyricsMetalRenderer {
         // Simgeler sözlerden sonra gelir (eşleyici asenkron): yuva sayısı değişince satır yeniden rasterleştirilir.
         if let cached = textures[index], cached.raster.icons.count == iconSlots { return cached }
         let raster = LyricLineRaster.make(lines[index], fontSize: appearance.fontSize, maxWidth: appearance.maxWidth,
-                                          scale: rasterScale, iconSlots: iconSlots)
+                                          scale: rasterScale, iconSlots: iconSlots, appearance: appearance)
         let texture = makeTexture(raster)
         // Görünür aralığın dışında kalanları bırak (en çok ~14 doku).
         if textures.count > 14 {

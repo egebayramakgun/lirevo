@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import AppKit
 import Lyrics
 import SwiftUI
 
@@ -23,6 +24,54 @@ public struct LyricsColors: Sendable, Equatable {
     static func color(_ c: SIMD3<Double>) -> Color { Color(.sRGB, red: c.x, green: c.y, blue: c.z, opacity: 1) }
 }
 
+/// Söz yazı tipi ailesi (sahnedeki `lyrics.font`, docs/ui_ux_brief.md §6.2).
+public enum LyricsFontFamily: String, Sendable, CaseIterable {
+    case sfProDisplay, sfProRounded, newYork, sfMono
+
+    var design: Font.Design {
+        switch self {
+        case .sfProDisplay: .default
+        case .sfProRounded: .rounded
+        case .newYork: .serif
+        case .sfMono: .monospaced
+        }
+    }
+
+    var systemDesign: NSFontDescriptor.SystemDesign {
+        switch self {
+        case .sfProDisplay: .default
+        case .sfProRounded: .rounded
+        case .newYork: .serif
+        case .sfMono: .monospaced
+        }
+    }
+}
+
+/// Söz yazı ağırlığı (sahnedeki `lyrics.weight`).
+public enum LyricsFontWeight: String, Sendable, CaseIterable {
+    case regular, medium, semibold, bold, heavy
+
+    var swiftUI: Font.Weight {
+        switch self {
+        case .regular: .regular
+        case .medium: .medium
+        case .semibold: .semibold
+        case .bold: .bold
+        case .heavy: .heavy
+        }
+    }
+
+    var appKit: NSFont.Weight {
+        switch self {
+        case .regular: .regular
+        case .medium: .medium
+        case .semibold: .semibold
+        case .bold: .bold
+        case .heavy: .heavy
+        }
+    }
+}
+
 /// Söz görünümünün ayarları (docs/backend_schema.md §4 `lyrics`, docs/ui_ux_brief.md §7.2).
 public struct LyricsAppearance: Sendable, Equatable {
     /// Ana satırın punto değeri (masaüstü L = 44 pt).
@@ -32,12 +81,37 @@ public struct LyricsAppearance: Sendable, Equatable {
     /// Metnin arkasındaki koyu yumuşak gölge (masaüstü %35).
     public var scrimOpacity: Double
     public var reduceMotion: Bool
+    public var fontFamily: LyricsFontFamily
+    public var fontWeight: LyricsFontWeight
 
-    public init(fontSize: CGFloat = 44, maxWidth: CGFloat = 1000, scrimOpacity: Double = 0.35, reduceMotion: Bool = false) {
+    public init(fontSize: CGFloat = 44, maxWidth: CGFloat = 1000, scrimOpacity: Double = 0.35, reduceMotion: Bool = false,
+                fontFamily: LyricsFontFamily = .sfProRounded, fontWeight: LyricsFontWeight = .semibold) {
         self.fontSize = fontSize
         self.maxWidth = maxWidth
         self.scrimOpacity = scrimOpacity
         self.reduceMotion = reduceMotion
+        self.fontFamily = fontFamily
+        self.fontWeight = fontWeight
+    }
+
+    /// Masaüstü punto değeri boyut seçimine göre (S/M/L/XL; L = 44 pt, docs/ui_ux_brief.md §7.2).
+    public static func fontSize(forSize size: String) -> CGFloat {
+        switch size {
+        case "S": 32
+        case "M": 38
+        case "XL": 54
+        default: 44
+        }
+    }
+
+    /// Bu görünümün SwiftUI yazı tipi.
+    public func font(_ size: CGFloat) -> Font { .system(size: size, weight: fontWeight.swiftUI, design: fontFamily.design) }
+
+    /// Bu görünümün AppKit yazı tipi (Metal satır dokuları).
+    public func nsFont(_ size: CGFloat) -> NSFont {
+        let base = NSFont.systemFont(ofSize: size, weight: fontWeight.appKit)
+        guard fontFamily != .sfProDisplay, let descriptor = base.fontDescriptor.withDesign(fontFamily.systemDesign) else { return base }
+        return NSFont(descriptor: descriptor, size: size) ?? base
     }
 
     /// Sonraki satırın ana satıra oranı.
@@ -98,7 +172,7 @@ public struct VisualLyricsView: View {
                               appearance: appearance, lineIndex: focus, icons: icons?.icons(forLine: focus) ?? [])
                     if focus + 1 < lines.count {
                         Text(lines[focus + 1].text)
-                            .font(Self.font(appearance.fontSize * LyricsAppearance.nextLineScale))
+                            .font(appearance.font(appearance.fontSize * LyricsAppearance.nextLineScale))
                             .foregroundStyle(LyricsColors.color(colors.secondary))
                             .multilineTextAlignment(.center)
                             .lineLimit(2)
@@ -135,9 +209,7 @@ public struct VisualLyricsView: View {
     }
 
     /// SF Pro Rounded, yarı kalın (varsayılan sahne, docs/backend_schema.md §4).
-    static func font(_ size: CGFloat) -> Font {
-        .system(size: size, weight: .semibold, design: .rounded)
-    }
+    static func font(_ size: CGFloat) -> Font { LyricsAppearance().font(size) }
 }
 
 /// Odaktaki satır: kelimeler ayrı, ortalanmış ve dengeli satırlara bölünmüş.
@@ -155,7 +227,7 @@ struct FocusLine: View {
     var body: some View {
         if line.words.isEmpty {
             Text(line.text)
-                .font(VisualLyricsView.font(appearance.fontSize))
+                .font(appearance.font(appearance.fontSize))
                 .foregroundStyle(LyricsColors.color(isActive || frame.time >= line.end ? colors.lyric : colors.secondary))
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: appearance.maxWidth)
@@ -168,7 +240,7 @@ struct FocusLine: View {
         BalancedFlowLayout(spacing: appearance.fontSize * 0.28, lineSpacing: appearance.fontSize * LyricsAppearance.lineSpacing) {
             ForEach(Array(line.words.enumerated()), id: \.offset) { index, word in
                 let wordView = WordView(text: word.text, state: state(index), soft: word.quality == .estimated, colors: colors,
-                                        size: appearance.fontSize)
+                                        size: appearance.fontSize, appearance: appearance)
                 if let icon = icons.first(where: { $0.wordIndex == index }) {
                     // Kelime ve simgesi tek parça: sıra sonunda birlikte kayar.
                     HStack(spacing: appearance.fontSize * 0.18) {
@@ -206,9 +278,10 @@ struct WordView: View {
     let soft: Bool
     let colors: LyricsColors
     let size: CGFloat
+    var appearance = LyricsAppearance()
 
     var body: some View {
-        let base = Text(text).font(VisualLyricsView.font(size))
+        let base = Text(text).font(appearance.font(size))
         switch state {
         case .past:
             base.foregroundStyle(LyricsColors.color(colors.lyric))

@@ -69,7 +69,12 @@ Genel: 720×520 pt, `NavigationSplitView`, sağda form. Her değişiklik **canl�
 Uygulama durumu (M7-T3):
 - **1. parça (2026-12-13):** Sahneler, Sözler (stil, simgeler), Işık, Kart, Gelişmiş (görünürlük modu, ekranı uyanık tut, boşta Sahne Modu, otomatik gizleme ve özel liste, Sistem Durumu).
 - Kullanıcı kararı: hazır sahnede yapılan ilk değişiklik "<ad> (düzenlendi)" kopyasını oluşturup etkinleştirir.
-- **2. parça:** söz yazı tipi, ağırlık, boyut ve konumu, renkler ve albüm/elle anahtarı, söz kaynakları, Ekranlar, Önizle.
+- **2. parça (2026-12-13):** söz yazı tipi, ağırlık, boyut ve konumu; renkler (albüm/elle anahtarı, doygunluk); Ekranlar; Önizle.
+  - Boyutlar: S 32, M 38, L 44, XL 54 pt. Sahne Modu'nda yükseklik %7 × boyut/L.
+  - Konumlar: orta; alt (ekranın %6'sı yukarıda); sol alt ve sağ alt köşe (satır genişliği ekranın %40'ı).
+  - Elle renk anahtarı beş rol için ortaktır.
+  - Ekranlar sekmesi uygulama ayarıdır (`screens.config`, `lyrics.screen`), sahneye bağlı değildir.
+  - Söz kaynakları listesi ve önbellek temizleme henüz yok.
 - Kısayollar sekmesi M7-T5'te; çeviri v1.5'te; deneysel kilit ekranı M9'da; girişte başlat M7-T9'da; güç seçenekleri ayrıca.
 
 ### 6.1 Sahneler

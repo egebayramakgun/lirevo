@@ -64,8 +64,10 @@ final class StageController {
             window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
             window.sharingType = .none
             window.alphaValue = 0
-            let font = screen.frame.height * 0.07
-            var appearance = LyricsAppearance(fontSize: font, maxWidth: screen.frame.width * 0.7, scrimOpacity: 0)
+            // Sahne Modu'nda yazı ekran yüksekliğinin %7'si (L); S/M/XL aynı oranda küçülür/büyür (M7-T3).
+            let font = screen.frame.height * 0.07 * lyrics.appearance.fontSize / 44
+            var appearance = LyricsAppearance(fontSize: font, maxWidth: screen.frame.width * 0.7, scrimOpacity: 0,
+                                              fontFamily: lyrics.appearance.fontFamily, fontWeight: lyrics.appearance.fontWeight)
             appearance.reduceMotion = lyrics.appearance.reduceMotion
             let cardSettings = CardSettings(defaults: defaults)
             window.contentView = NSHostingView(rootView: StageView(

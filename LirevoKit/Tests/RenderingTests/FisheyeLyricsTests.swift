@@ -166,6 +166,19 @@ import Testing
         #expect(u.state == 2 && u.feather == 1)                    // exact → keskin
     }
 
+    /// M7-T3: yazı tipi ailesi, ağırlık ve boyut seçimi; Metal dokusu seçilen yazıyla çizilir.
+    @Test func fontChoices() {
+        #expect(LyricsAppearance.fontSize(forSize: "S") == 32 && LyricsAppearance.fontSize(forSize: "L") == 44
+            && LyricsAppearance.fontSize(forSize: "XL") == 54 && LyricsAppearance.fontSize(forSize: "?") == 44)
+        let mono = LyricsAppearance(fontFamily: .sfMono, fontWeight: .regular).nsFont(40)
+        #expect(mono.fontDescriptor.symbolicTraits.contains(.monoSpace))
+        let rounded = LyricsAppearance().nsFont(40)
+        let line = Self.line("illi mmmm")
+        let a = LyricLineRaster.make(line, fontSize: 40, maxWidth: 2000, scale: 1)
+        let b = LyricLineRaster.make(line, fontSize: 40, maxWidth: 2000, scale: 1, appearance: LyricsAppearance(fontFamily: .sfMono))
+        #expect(a.width != b.width && rounded != mono)
+    }
+
     /// M5-T15 yavaş kayan mod: kelime zamanı olmayan aktif satır bütün olarak söz renginde, sonrakiler gelecek.
     @Test func wordlessActiveLineIsLitAsAWhole() {
         let lines = [LyricLine(index: 0, start: 1, end: 5, text: "plain words only", words: []),
