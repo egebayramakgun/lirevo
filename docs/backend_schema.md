@@ -231,8 +231,25 @@ Doğrulama kuralları:
 - `style` ∈ `ship | fisheye | fisheyeVisual | visual`
 - `rim.animation` ∈ `musicSync | lyricReactive | idle | breathe`
 - `thickness` 1–120, `glow`/`intensity` 0–100, `ratio` 0–1, `beatWeight`/`wordWeight` 0–1
-- Bilinmeyen alanlar yok sayılır (ileri uyumluluk); eksik alanlar varsayılanla doldurulur.
-- `schema` > desteklenen sürüm ise içe aktarma reddedilir, kullanıcıya "uygulamayı güncelle" denir.
+- Diğer enum değerleri:
+  - `font` ∈ `sfProDisplay | sfProRounded | newYork | sfMono`;
+  - `weight` ∈ `regular | medium | semibold | bold | heavy`;
+  - `size` ∈ `S | M | L | XL`;
+  - `lyrics.position` ∈ `center | bottom | bottomLeft | bottomRight`;
+  - `card.show` ∈ `never | lockedAndStage | always`;
+  - `card.position` ∈ `bottomCenter | bottomLeft | bottomRight`;
+  - `card.size` ∈ `compact | wide`;
+  - `color.mode` ∈ `album | manual`.
+- Sınırlar: `gradient.stops` 1–2, `saturationBoost` −0,5–0,5, elle renkler `#RRGGBB`.
+- Bilinmeyen alanlar yok sayılır (ileri uyumluluk); eksik alanlar varsayılanla doldurulur. Yalnız `id` zorunludur.
+- Geçersiz değer (sınır dışı sayı, bilinmeyen enum, bozuk renk) dosyayı reddeder ve hata alan yollarını verir (`SceneFileError.invalid(["rim.thickness"])`). Yanlış türde değer ya da JSON olmayan dosya `unreadable` verir.
+- `schema` > desteklenen sürüm ise içe aktarma reddedilir (`unsupportedSchema`), kullanıcıya "uygulamayı güncelle" denir. Sürüm, içeriğin geri kalanından önce denetlenir.
+- Uygulama (M6-T3, `SceneEngine/Scene.swift`, `SceneStore.swift`):
+  - Hazır sahneler `builtin.cinema | builtin.club | builtin.quiet | builtin.focus`, değiştirilemez; çoğaltılınca kullanıcı sahnesi olur.
+  - Kullanıcı sahneleri `scenes/<id>.lirevoscene` dosyalarında, kimlikleri `user.<8 hex>`.
+  - İçe aktarmada hazır sahne kimliği, `user.` öneki olmayan ya da var olan kimlik yeni kimlik alır; aynı ada " 2", " 3" eklenir.
+  - Dışa aktarmada `builtin` her zaman `false` yazılır.
+  - Klasördeki bozuk dosya atlanır ve loglanır.
 
 ## 5. Alan modelleri (Swift)
 

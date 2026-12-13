@@ -45,7 +45,7 @@ let package = Package(
         .testTarget(name: "AnalysisTests", dependencies: ["Analysis", "Core"]),
         .testTarget(name: "PresentationTests", dependencies: ["Presentation", "Core"]),
         .testTarget(name: "RenderingTests", dependencies: ["Rendering", "SceneEngine", "Lyrics"], exclude: ["Snapshots"]),
-        .testTarget(name: "SceneEngineTests", dependencies: ["SceneEngine", "Analysis", "Lyrics", "Palette"]),
+        .testTarget(name: "SceneEngineTests", dependencies: ["SceneEngine", "Analysis", "Lyrics", "Palette", "Core"]),
         .testTarget(name: "PlatformTests", dependencies: ["Platform", "Core"]),
         .testTarget(name: "LyricsTests", dependencies: ["Lyrics", "Core", "Persistence"], resources: [.copy("Fixtures")]),
         .testTarget(name: "LanguageTests", dependencies: ["Language", "Lyrics", "Core", "Persistence"]),

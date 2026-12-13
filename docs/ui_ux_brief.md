@@ -76,6 +76,15 @@ Genel: 720×520 pt, `NavigationSplitView`, sağda form. Her değişiklik **canl�
 | Sessiz | Visual | Çok ince (2 pt), glow 20 | Albüm, düşük doygunluk | Sabit nefes |
 | Odak | Kapalı | İnce (4 pt), glow 30 | Albüm | Sabit idle |
 
+Kodda karşılıkları (`Scene.builtins`, M6-T3):
+
+| Sahne | Animasyon | Yoğunluk | Doygunluk | beatWeight / wordWeight | Sallanma |
+|---|---|---|---|---|---|
+| Sinema | `lyricReactive` | 80 | 0 | 0,5 / 0,4 | açık |
+| Kulüp | `musicSync` | 90 | +0,15 | 1,0 / 0,4 | açık |
+| Sessiz | `breathe` | 60 | −0,2 | 0,3 / 0,2 | kapalı |
+| Odak | `idle` | 70 | 0 | 0,3 / 0,2 | kapalı |
+
 ### 6.2 Sözler
 - Stil (4 kart, canlı küçük önizleme).
 - Yazı tipi: SF Pro Display / SF Pro Rounded / New York (serif) / SF Mono. Ağırlık: Regular–Heavy.
