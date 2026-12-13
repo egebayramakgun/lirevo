@@ -102,6 +102,13 @@ struct MenuPanelView: View {
 
     private var footer: some View {
         HStack {
+            Button("Settings…") {
+                NSApplication.shared.activate()
+                openWindow(id: SettingsView.windowID)
+            }
+            .buttonStyle(.borderless)
+            .keyboardShortcut(",")
+            .accessibilityIdentifier("panel.settings")
             Button("System Status", action: openSystemStatus)
                 .buttonStyle(.borderless)
                 .accessibilityIdentifier("panel.systemStatus")

@@ -32,6 +32,15 @@ struct LirevoApp: App {
         .windowResizability(.contentSize)
         .defaultPosition(.center)
 
+        // Ayarlar (M7-T3): ⌘, menü panelinden açılır.
+        Window(Text("Settings"), id: SettingsView.windowID) {
+            if let settings = environment.settings {
+                SettingsView(model: settings)
+            }
+        }
+        .windowResizability(.contentSize)
+        .defaultPosition(.center)
+
         #if DEBUG
         Window(Text(verbatim: "Audio Analysis"), id: AudioDebugView.windowID) {
             AudioDebugView(monitor: environment.analysisMonitor)

@@ -66,6 +66,12 @@ Ayarlar penceresi (tek pencere, kenar çubuklu)
 
 Genel: 720×520 pt, `NavigationSplitView`, sağda form. Her değişiklik **canlı** uygulanır (Kaydet düğmesi yok). Sağ üstte "Önizle" düğmesi: 5 sn boyunca masaüstünde sahneyi gösterir (görünürlük modu "Her zaman" olmayan kullanıcılar için).
 
+Uygulama durumu (M7-T3):
+- **1. parça (2026-12-13):** Sahneler, Sözler (stil, simgeler), Işık, Kart, Gelişmiş (görünürlük modu, ekranı uyanık tut, boşta Sahne Modu, otomatik gizleme ve özel liste, Sistem Durumu).
+- Kullanıcı kararı: hazır sahnede yapılan ilk değişiklik "<ad> (düzenlendi)" kopyasını oluşturup etkinleştirir.
+- **2. parça:** söz yazı tipi, ağırlık, boyut ve konumu, renkler ve albüm/elle anahtarı, söz kaynakları, Ekranlar, Önizle.
+- Kısayollar sekmesi M7-T5'te; çeviri v1.5'te; deneysel kilit ekranı M9'da; girişte başlat M7-T9'da; güç seçenekleri ayrıca.
+
 ### 6.1 Sahneler
 - Izgara: hazır sahneler (kilitli ikon, çoğaltılabilir) + kullanıcı sahneleri.
 - İşlemler: Yeni, Çoğalt, Yeniden adlandır, Sil, İçe aktar (`.lirevoscene`), Dışa aktar.

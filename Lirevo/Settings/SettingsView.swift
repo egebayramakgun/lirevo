@@ -1,0 +1,402 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import AppKit
+import Platform
+import Presentation
+import SceneEngine
+import SwiftUI
+
+/// Ayarlar penceresi (M7-T3, docs/ui_ux_brief.md §6): 720×520, kenar çubuğu + form, canlı uygulama.
+/// 1. parça: Sahneler, Sözler, Işık, Kart, Gelişmiş. Ekranlar ve Önizle 2. parçada, Kısayollar M7-T5'te.
+struct SettingsView: View {
+    static let windowID = "settings"
+
+    enum Pane: String, CaseIterable, Identifiable {
+        case scenes, lyrics, light, card, advanced
+        var id: String { rawValue }
+
+        var title: LocalizedStringKey {
+            switch self {
+            case .scenes: "Scenes"
+            case .lyrics: "Lyrics"
+            case .light: "Light"
+            case .card: "Card"
+            case .advanced: "Advanced"
+            }
+        }
+
+        var symbol: String {
+            switch self {
+            case .scenes: "square.grid.2x2"
+            case .lyrics: "text.quote"
+            case .light: "light.panel"
+            case .card: "rectangle.bottomhalf.filled"
+            case .advanced: "gearshape.2"
+            }
+        }
+    }
+
+    let model: SettingsModel
+    @State private var pane: Pane? = .scenes
+
+    var body: some View {
+        NavigationSplitView {
+            List(Pane.allCases, selection: $pane) { pane in
+                Label(pane.title, systemImage: pane.symbol).tag(pane)
+            }
+            .navigationSplitViewColumnWidth(170)
+        } detail: {
+            Group {
+                switch pane ?? .scenes {
+                case .scenes: ScenesPane(model: model)
+                case .lyrics: LyricsPane(model: model)
+                case .light: LightPane(model: model)
+                case .card: CardPane(model: model)
+                case .advanced: AdvancedPane(model: model)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .frame(width: 720, height: 520)
+        .task { await model.reload() }
+        .alert(Text("Something went wrong"), isPresented: Binding(get: { model.lastError != nil }, set: { if !$0 { model.lastError = nil } })) {
+            Button("OK", role: .cancel) { model.lastError = nil }
+        } message: {
+            Text(verbatim: model.lastError ?? "")
+        }
+    }
+}
+
+/// Etkin sahnenin adı ve hazırsa "değişiklik kopya oluşturur" notu (formların üstünde).
+struct ActiveSceneHeader: View {
+    let model: SettingsModel
+
+    var body: some View {
+        Section {
+            LabeledContent {
+                Text(verbatim: model.scene.localizedName).foregroundStyle(.secondary)
+            } label: {
+                Text("Active scene")
+            }
+            if model.scene.builtin {
+                Text("Built-in scenes can't be changed. Your first change makes an edited copy.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+// MARK: - Sahneler
+
+struct ScenesPane: View {
+    let model: SettingsModel
+    @State private var renaming: LirevoScene?
+    @State private var newName = ""
+    @State private var deleting: LirevoScene?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            ScrollView {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 14)], spacing: 14) {
+                    ForEach(model.scenes) { scene in
+                        VStack(spacing: 6) {
+                            ScenePreview(scene: scene, palette: nil)
+                                .frame(width: 120, height: 80)
+                                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                        .strokeBorder(scene.id == model.scene.id ? Color.accentColor : .primary.opacity(0.12),
+                                                      lineWidth: scene.id == model.scene.id ? 2 : 0.5)
+                                }
+                            HStack(spacing: 4) {
+                                if scene.builtin { Image(systemName: "lock.fill").font(.caption2).foregroundStyle(.secondary) }
+                                Text(verbatim: scene.localizedName).font(.callout).lineLimit(1)
+                            }
+                        }
+                        .contentShape(Rectangle())
+                        .onTapGesture { model.activate(scene) }
+                        .contextMenu { menu(for: scene) }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityIdentifier("settings.scene.\(scene.id)")
+                    }
+                }
+                .padding(20)
+            }
+            HStack {
+                Button("New") { Task { await model.newScene() } }
+                Button("Duplicate") { Task { await model.duplicate(model.scene) } }
+                Button("Rename…") { newName = model.scene.name; renaming = model.scene }.disabled(model.scene.builtin)
+                Button("Delete…") { deleting = model.scene }.disabled(model.scene.builtin)
+                Spacer()
+                Button("Import…", action: importScene)
+                Button("Export…") { export(model.scene) }
+            }
+            .padding([.horizontal, .bottom], 20)
+        }
+        .sheet(item: $renaming) { scene in
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Rename scene").font(.headline)
+                TextField(text: $newName) { Text("Name") }.frame(width: 260)
+                HStack {
+                    Spacer()
+                    Button("Cancel", role: .cancel) { renaming = nil }
+                    Button("Rename") { Task { await model.rename(scene, to: newName); renaming = nil } }
+                        .keyboardShortcut(.defaultAction)
+                }
+            }
+            .padding(20)
+        }
+        .confirmationDialog(Text("Delete this scene?"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } })) {
+            Button("Delete", role: .destructive) {
+                if let scene = deleting { Task { await model.delete(scene) } }
+                deleting = nil
+            }
+        } message: {
+            Text("This can't be undone.")
+        }
+    }
+
+    @ViewBuilder private func menu(for scene: LirevoScene) -> some View {
+        Button("Duplicate") { Task { await model.duplicate(scene) } }
+        if !scene.builtin {
+            Button("Rename…") { newName = scene.name; renaming = scene }
+            Button("Delete…") { deleting = scene }
+        }
+        Button("Export…") { export(scene) }
+    }
+
+    private func importScene() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [SettingsModel.sceneType]
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        Task { await model.importScene(from: url) }
+    }
+
+    private func export(_ scene: LirevoScene) {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [SettingsModel.sceneType]
+        panel.nameFieldStringValue = "\(scene.localizedName).\(LirevoScene.fileExtension)"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        Task { await model.export(scene, to: url) }
+    }
+}
+
+// MARK: - Sözler
+
+struct LyricsPane: View {
+    let model: SettingsModel
+
+    var body: some View {
+        Form {
+            ActiveSceneHeader(model: model)
+            Section {
+                Toggle(isOn: bind(\.lyrics.enabled)) { Text("Show lyrics") }
+                LabeledContent {
+                    StylePicker(selection: model.scene.lyrics.style) { style in model.edit { $0.lyrics.style = style } }
+                        .frame(width: 330)
+                } label: {
+                    Text("Style")
+                }
+                .disabled(!model.scene.lyrics.enabled)
+            }
+            Section {
+                Toggle(isOn: bind(\.lyrics.icons.enabled)) { Text("Word icons") }
+                Toggle(isOn: bind(\.lyrics.icons.preferEmoji)) { Text("Prefer emoji") }
+                    .disabled(!model.scene.lyrics.icons.enabled)
+            } footer: {
+                Text("Icons appear in the Visual and Fisheye Visual styles.").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    private func bind(_ keyPath: WritableKeyPath<LirevoScene, Bool>) -> Binding<Bool> {
+        Binding(get: { model.scene[keyPath: keyPath] }, set: { value in model.edit { $0[keyPath: keyPath] = value } })
+    }
+}
+
+// MARK: - Işık
+
+struct LightPane: View {
+    let model: SettingsModel
+    @State private var confirmSoftFlashOff = false
+    @State private var confirmLimiterOff = false
+
+    var body: some View {
+        Form {
+            ActiveSceneHeader(model: model)
+            Section {
+                Toggle(isOn: bind(\.rim.enabled)) { Text("Show edge light") }
+                Picker(selection: Binding(get: { model.scene.rim.animation }, set: { mode in model.edit { $0.rim.animation = mode } })) {
+                    Text("Music sync").tag(RimAnimationMode.musicSync)
+                    Text("Lyric reactive").tag(RimAnimationMode.lyricReactive)
+                    Text("Static").tag(RimAnimationMode.idle)
+                    Text("Breathe").tag(RimAnimationMode.breathe)
+                } label: { Text("Animation") }
+            }
+            Section {
+                slider(Text("Thickness"), \.rim.thickness, 1...120, unit: " pt")
+                slider(Text("Glow"), \.rim.glow, 0...100)
+                slider(Text("Intensity"), \.rim.intensity, 0...100)
+                Picker(selection: Binding(get: { model.scene.rim.gradient.stops }, set: { n in model.edit { $0.rim.gradient.stops = n } })) {
+                    Text("1 color").tag(1)
+                    Text("2 colors").tag(2)
+                } label: { Text("Gradient") }
+                .pickerStyle(.segmented)
+                if model.scene.rim.gradient.stops == 2 {
+                    slider(Text("Primary share"), \.rim.gradient.ratio, 0...1, percent: true)
+                }
+            }
+            Section {
+                Toggle(isOn: Binding(get: { model.scene.rim.softFlash }, set: { on in
+                    if on { model.edit { $0.rim.softFlash = true } } else { confirmSoftFlashOff = true }
+                })) { Text("Soft flash protection") }
+                Toggle(isOn: Binding(get: { model.scene.rim.flashLimit }, set: { on in
+                    if on { model.edit { $0.rim.flashLimit = true } } else { confirmLimiterOff = true }
+                })) { Text("Flash limiter (at most 3 flashes per second)") }
+            } header: {
+                Text("Safety")
+            }
+        }
+        .formStyle(.grouped)
+        .confirmationDialog(Text("Turn off soft flash protection?"), isPresented: $confirmSoftFlashOff) {
+            Button("Turn off", role: .destructive) { model.edit { $0.rim.softFlash = false } }
+        } message: {
+            Text("Beat pulses will be sharper and brighter.")
+        }
+        .confirmationDialog(Text("Turn off the flash limiter?"), isPresented: $confirmLimiterOff) {
+            Button("Turn off", role: .destructive) { model.edit { $0.rim.flashLimit = false } }
+        } message: {
+            Text("The light may flash more than 3 times per second. This can be unsafe for people with photosensitive epilepsy.")
+        }
+    }
+
+    private func bind(_ keyPath: WritableKeyPath<LirevoScene, Bool>) -> Binding<Bool> {
+        Binding(get: { model.scene[keyPath: keyPath] }, set: { value in model.edit { $0[keyPath: keyPath] = value } })
+    }
+
+    private func slider(_ title: Text, _ keyPath: WritableKeyPath<LirevoScene, Double>, _ range: ClosedRange<Double>,
+                        unit: String = "", percent: Bool = false) -> some View {
+        LabeledContent {
+            HStack {
+                Slider(value: Binding(get: { model.scene[keyPath: keyPath] },
+                                      set: { value in model.edit { $0[keyPath: keyPath] = (value * (percent ? 100 : 1)).rounded() / (percent ? 100 : 1) } }),
+                       in: range)
+                    .frame(width: 220)
+                Text(verbatim: percent ? "\(Int((model.scene[keyPath: keyPath] * 100).rounded()))%" : "\(Int(model.scene[keyPath: keyPath]))\(unit)")
+                    .monospacedDigit()
+                    .frame(width: 52, alignment: .trailing)
+            }
+        } label: { title }
+    }
+}
+
+// MARK: - Kart
+
+struct CardPane: View {
+    let model: SettingsModel
+
+    var body: some View {
+        Form {
+            ActiveSceneHeader(model: model)
+            Section {
+                Picker(selection: Binding(get: { model.scene.card.show }, set: { v in model.edit { $0.card.show = v } })) {
+                    Text("Never").tag(LirevoScene.Card.Show.never)
+                    Text("When locked and in Stage Mode").tag(LirevoScene.Card.Show.lockedAndStage)
+                    Text("Always").tag(LirevoScene.Card.Show.always)
+                } label: { Text("Show") }
+                Picker(selection: Binding(get: { model.scene.card.position }, set: { v in model.edit { $0.card.position = v } })) {
+                    Text("Bottom center").tag(LirevoScene.Card.Position.bottomCenter)
+                    Text("Bottom left").tag(LirevoScene.Card.Position.bottomLeft)
+                    Text("Bottom right").tag(LirevoScene.Card.Position.bottomRight)
+                } label: { Text("Position") }
+                Picker(selection: Binding(get: { model.scene.card.size }, set: { v in model.edit { $0.card.size = v } })) {
+                    Text("Compact").tag(LirevoScene.Card.Size.compact)
+                    Text("Wide").tag(LirevoScene.Card.Size.wide)
+                } label: { Text("Size") }
+                .pickerStyle(.segmented)
+                Toggle(isOn: Binding(get: { model.scene.card.controls }, set: { v in model.edit { $0.card.controls = v } })) {
+                    Text("Show controls")
+                }
+            } footer: {
+                Text("Controls are clickable on the desktop. In Stage Mode they're for display only.").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .formStyle(.grouped)
+    }
+}
+
+// MARK: - Gelişmiş
+
+struct AdvancedPane: View {
+    let model: SettingsModel
+    @Environment(\.openWindow) private var openWindow
+
+    var body: some View {
+        @Bindable var model = model
+        Form {
+            Section {
+                Picker(selection: $model.visibilityMode) {
+                    Text("Always").tag(VisibilityMode.always)
+                    Text("Only in Stage Mode").tag(VisibilityMode.stageOnly)
+                } label: { Text("Show on desktop") }
+                Toggle(isOn: $model.keepAwake) { Text("Keep the display awake while music plays") }
+                Picker(selection: $model.stageIdleMinutes) {
+                    Text("Off").tag(0)
+                    ForEach([1, 2, 5, 10, 15, 20, 30], id: \.self) { m in Text("After \(m) min").tag(m) }
+                } label: { Text("Stage Mode when idle") }
+            } header: { Text("Visibility") }
+
+            Section {
+                Toggle(isOn: Binding(get: { model.autoHide(AutoHideRules.fullscreenKey) }, set: { model.setAutoHide(AutoHideRules.fullscreenKey, $0) })) {
+                    Text("Full-screen apps")
+                }
+                Toggle(isOn: Binding(get: { model.autoHide(AutoHideRules.videoCallKey) }, set: { model.setAutoHide(AutoHideRules.videoCallKey, $0) })) {
+                    Text("Video calls (Zoom, Teams, FaceTime, Webex)")
+                }
+                Toggle(isOn: Binding(get: { model.autoHide(AutoHideRules.presentationKey) }, set: { model.setAutoHide(AutoHideRules.presentationKey, $0) })) {
+                    Text("Presentations (Keynote, PowerPoint)")
+                }
+                ForEach(model.customAutoHideApps, id: \.self) { id in
+                    HStack {
+                        Text(verbatim: Self.appName(id))
+                        Spacer()
+                        Button { model.removeCustomAutoHide(id) } label: { Image(systemName: "minus.circle") }
+                            .buttonStyle(.borderless)
+                            .accessibilityLabel(Text("Remove"))
+                    }
+                }
+                Menu {
+                    ForEach(Self.runningApps(), id: \.0) { id, name in
+                        Button { model.addCustomAutoHide(id) } label: { Text(verbatim: name) }
+                    }
+                } label: { Text("Add app…") }
+                .fixedSize()
+            } header: { Text("Hide automatically") }
+
+            Section {
+                Button("Open System Status") {
+                    NSApplication.shared.activate()
+                    openWindow(id: SystemStatusView.windowID)
+                }
+            } header: { Text("Diagnostics") }
+        }
+        .formStyle(.grouped)
+    }
+
+    static func appName(_ bundleID: String) -> String {
+        guard let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) else { return bundleID }
+        return FileManager.default.displayName(atPath: url.path).replacingOccurrences(of: ".app", with: "")
+    }
+
+    /// Normal (Dock'ta görünen) çalışan uygulamalar, adına göre.
+    static func runningApps() -> [(String, String)] {
+        NSWorkspace.shared.runningApplications
+            .filter { $0.activationPolicy == .regular && $0.bundleIdentifier != Bundle.main.bundleIdentifier }
+            .compactMap { app in app.bundleIdentifier.map { ($0, app.localizedName ?? $0) } }
+            .sorted { $0.1.localizedStandardCompare($1.1) == .orderedAscending }
+    }
+}
