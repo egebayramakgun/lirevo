@@ -10,14 +10,15 @@ import SceneEngine
 import SwiftUI
 
 /// Telifsiz demo söz zaman çizgisi (bu proje için yazıldı; docs/ui_ux_brief.md §5). Kelime zamanları tahmini.
+/// İngilizce: demo her dilden kullanıcıya hitap etsin (kullanıcı kararı 2026-12-13; önceden Türkçeydi).
 enum DemoLyrics {
     static let lines = [
-        "Işık yavaşça yükselir",
-        "Ekranın kenarında bir nabız",
-        "Kelimeler sırayla yanar",
-        "Şarkı nereye giderse oraya",
-        "Sessizlikte bile renkler kalır",
-        "Yeniden başla, yeniden yan",
+        "Light rises slowly",
+        "A pulse along the edge of the screen",
+        "Every word lights up in turn",
+        "Wherever the song goes, follow",
+        "Colors stay even in the quiet",
+        "Start again and shine again",
     ]
     static let lineDuration = 3.2
     static var duration: Double { Double(lines.count) * lineDuration + 1 }
@@ -33,7 +34,7 @@ enum DemoLyrics {
             }
             out.append(LyricLine(index: i, start: start, end: start + lineDuration - 0.4, text: text, words: timed))
         }
-        return LyricsTimeline(document: LyricsDocument(trackID: "demo", provider: .local, language: "tr", isInstrumental: false,
+        return LyricsTimeline(document: LyricsDocument(trackID: "demo", provider: .local, language: "en", isInstrumental: false,
                                                        lines: out, quality: .estimated))
     }()
 }
@@ -72,8 +73,10 @@ struct OnboardingView: View {
                 Spacer()
                 switch model.step {
                 case .automation, .audio:
-                    Button("Not now") { model.next() }
-                        .accessibilityIdentifier("onboarding.skip")
+                    if model.canSkip {
+                        Button("Not now") { model.skip() }
+                            .accessibilityIdentifier("onboarding.skip")
+                    }
                 case .welcome:
                     Button("Continue") { model.next() }.keyboardShortcut(.defaultAction)
                         .accessibilityIdentifier("onboarding.next")

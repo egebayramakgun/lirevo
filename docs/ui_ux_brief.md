@@ -63,7 +63,7 @@ Ayarlar penceresi (tek pencere, kenar çubuklu)
 - Sahne seçimi adımı: 4 büyük kart, üzerine gelince demo sahne o presete geçer. Altında görünürlük seçimi (segment): **Her zaman** (varsayılan) / **Sadece Sahne Modu'nda**.
 - Uygulama (M7-T4):
   - Adım paneli demo sahnenin üstünde, altta. Demo ışığı pencere içinde bir kenar parıltısıdır (masaüstü ışığı değil).
-  - Sözler sahnenin stilinde, telifsiz 6 satır (`DemoLyrics`).
+  - Sözler sahnenin stilinde, telifsiz 6 satır, İngilizce (`DemoLyrics`; kullanıcı kararı 2026-12-13).
   - Ayarlar > Gelişmiş'te "Hoş geldin rehberini yeniden göster" var.
   - Bitişteki "Bir şarkı aç" ipucu balonu henüz yok.
 

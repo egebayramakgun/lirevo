@@ -66,13 +66,22 @@ import Testing
         #expect(!OnboardingModel.needsOnboarding(d) && !log.events.contains("audio"))
     }
 
-    @Test func skippingMarksPlayers() {
+    /// "Şimdilik geç" önce aynı sayfada uyarıyı gösterir, sonra ilerletir; verilen izin "atlandı" olmaz.
+    @Test func skipWarnsBeforeMovingOn() async {
         let (m, _, _) = make()
         m.next()
+        await m.allow(.spotify)
+        #expect(m.canSkip)
+        m.skip()
+        #expect(m.step == .automation && m.players[.music] == .skipped && m.players[.spotify] == .granted && !m.canSkip)
+        m.skip()
+        #expect(m.step == .audio)
+        m.skip()
+        #expect(m.step == .audio && m.audio == .skipped)
         m.next()
-        #expect(m.players[.spotify] == .skipped && m.players[.music] == .skipped)
+        #expect(m.step == .scene)
         m.back()
-        #expect(m.step == .automation)
+        #expect(m.step == .audio)
     }
 
     /// Hover demo sahnesini değiştirir; pencere 640×480 kuruluyor; demo sözleri telifsiz ve zamanlı.

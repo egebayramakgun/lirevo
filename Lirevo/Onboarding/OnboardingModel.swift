@@ -67,6 +67,29 @@ final class OnboardingModel {
         step = next
     }
 
+    /// "Şimdilik geç": izin verilmemiş oynatıcılar ya da sistem sesi "atlandı" olur ve uyarı aynı sayfada görünür
+    /// (docs/app_flow.md §2: önce uyarı, sonra devam). Atlanacak bir şey kalmadıysa ilerler. (M7-T4 elle test bulgusu:
+    /// düğme hemen ilerlediği için uyarı ancak geri dönünce görünüyordu.)
+    func skip() {
+        switch step {
+        case .automation where players.values.contains(.idle):
+            for (player, state) in players where state == .idle { players[player] = .skipped }
+        case .audio where audio == .idle:
+            audio = .skipped
+        default:
+            next()
+        }
+    }
+
+    /// Bu adımda atlanacak (henüz yanıtlanmamış) izin var mı.
+    var canSkip: Bool {
+        switch step {
+        case .automation: players.values.contains(.idle)
+        case .audio: audio == .idle
+        default: false
+        }
+    }
+
     func back() {
         guard let previous = Step(rawValue: step.rawValue - 1) else { return }
         step = previous
