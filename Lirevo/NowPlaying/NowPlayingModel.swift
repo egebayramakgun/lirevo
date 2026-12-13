@@ -137,6 +137,13 @@ final class NowPlayingModel {
 
     func refreshOffset() { userOffset = clock.userOffset }
 
+    /// Çalan parçanın ilerlemesi 0…1 (cam kart, M7-T1). Süre bilinmiyorsa 0.
+    func progress() -> Double {
+        let reading = clock.reading()
+        guard let duration = reading.track?.duration, duration > 0 else { return 0 }
+        return min(max(reading.position / duration, 0), 1)
+    }
+
     // MARK: Kullanıcı eylemleri
 
     func send(_ command: PlaybackCommand) {

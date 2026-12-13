@@ -392,6 +392,11 @@ struct SceneFrame: Sendable {
 **GlassCard**
 - macOS 26+: SwiftUI `glassEffect`. 14–15: `NSVisualEffectView` (`.hudWindow`, `.behindWindow`).
 - İçerik: kapak, başlık, sanatçı, ilerleme, önceki/oynat/sonraki (AppleScript komutları).
+- Uygulama (M7-T1):
+  - `Rendering/Card/GlassCardView.swift` görünümdür; ilerleme saniyede iki kez okunur.
+  - Uygulamadaki `CardController`, masaüstünde ayrı tıklanabilir bir panel kurar (`.statusBar`, anahtar olmaz, paylaşım dışı). Panel alt kenardan 48 pt yukarıda durur; yatay konumu `card.position`'a göre belirlenir.
+  - Görünürlüğü `VisibilityOutput.card` belirler (`card.show`: `never | lockedAndStage | always`, varsayılan `lockedAndStage`). Ayarlar M7-T3'e kadar `card.*` tercihlerinden okunur.
+  - Sahne Modu'nda kart sahnenin içinde, alt ortada durur. Kontroller orada salt bilgidir: sahne fare hareketiyle kapandığı için tıklanamaz.
 
 ### 4.7 Presentation
 

@@ -38,6 +38,7 @@ final class AppEnvironment {
     let foregroundApps: ForegroundAppMonitor
     let hotkeys = Hotkeys()
     private(set) var stage: StageController?
+    private(set) var card: CardController?
     private var displayAwakeTasks: [Task<Void, Never>] = []
     /// Kelime → simge eşleyicisi (M5-T13); Fisheye Visual ve Visual simgeleri (M5-T12) kullanır.
     let symbols: SymbolMapper
@@ -125,13 +126,18 @@ final class AppEnvironment {
         lockState.start()
         startDisplayAwake()
         let overlay = overlay, lyricsOverlay = lyricsOverlay
-        let stage = StageController(lyrics: lyricsOverlay.model, nowPlaying: nowPlayingModel, defaults: defaults)
+        let card = CardController(nowPlaying: nowPlayingModel, defaults: defaults)
+        self.card = card
+        let stage = StageController(lyrics: lyricsOverlay.model, nowPlaying: nowPlayingModel, card: card, defaults: defaults)
         self.stage = stage
         let visibility = VisibilityCoordinator(eventBus: eventBus, defaults: defaults, isLocked: lockState.isLocked) { [weak stage] output in
             overlay.allowed = output.rim
-            // Sahne Modu'nda sözleri sahne çizer; masaüstü söz katmanı gizli.
-            lyricsOverlay.allowed = output.lyrics && !(stage?.isActive ?? false)
+            // Sahne Modu'nda sözleri ve kartı sahne çizer; masaüstü katmanları gizli.
+            let inStage = stage?.isActive ?? false
+            lyricsOverlay.allowed = output.lyrics && !inStage
+            card.allowed = output.card && !inStage
         }
+        visibility.onPrefsTick = { card.reloadSettings() }
         self.visibility = visibility
         stage.onActiveChange = { [weak visibility] active in visibility?.update { $0.stageActive = active } }
         visibility.onPanic = { [weak stage] in stage?.close() }

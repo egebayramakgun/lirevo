@@ -3,6 +3,7 @@
 import AppKit
 import Core
 import os
+import Presentation
 import Rendering
 import SwiftUI
 
@@ -28,6 +29,7 @@ final class StageController {
 
     private let lyrics: LyricsPresentationModel
     private let nowPlaying: NowPlayingModel
+    private let card: CardController?
     private let defaults: UserDefaults
     private var windows: [NSWindow] = []
     private var monitors: [Any] = []
@@ -35,9 +37,10 @@ final class StageController {
     private var idleTask: Task<Void, Never>?
     private let logger = Log.logger(.presentation)
 
-    init(lyrics: LyricsPresentationModel, nowPlaying: NowPlayingModel, defaults: UserDefaults = .standard) {
+    init(lyrics: LyricsPresentationModel, nowPlaying: NowPlayingModel, card: CardController? = nil, defaults: UserDefaults = .standard) {
         self.lyrics = lyrics
         self.nowPlaying = nowPlaying
+        self.card = card
         self.defaults = defaults
     }
 
@@ -64,8 +67,10 @@ final class StageController {
             let font = screen.frame.height * 0.07
             var appearance = LyricsAppearance(fontSize: font, maxWidth: screen.frame.width * 0.7, scrimOpacity: 0)
             appearance.reduceMotion = lyrics.appearance.reduceMotion
+            let cardSettings = CardSettings(defaults: defaults)
             window.contentView = NSHostingView(rootView: StageView(
-                nowPlaying: nowPlaying, lyrics: isMain ? lyrics : nil, appearance: appearance, showInfo: isMain && showInfo))
+                nowPlaying: nowPlaying, lyrics: isMain ? lyrics : nil, appearance: appearance, showInfo: isMain && showInfo,
+                card: isMain && cardSettings.show != .never ? card : nil, cardSettings: cardSettings))
             window.orderFrontRegardless()
             windows.append(window)
         }
@@ -171,6 +176,9 @@ struct StageView: View {
     let lyrics: LyricsPresentationModel?
     let appearance: LyricsAppearance
     let showInfo: Bool
+    /// Kart (M7-T1): ana ekranda, alt ortada. Sahne fare hareketiyle kapandığı için kontroller salt bilgi.
+    var card: CardController?
+    var cardSettings = CardSettings()
 
     @State private var zoomed = false
     @State private var hint = false
@@ -203,6 +211,13 @@ struct StageView: View {
             }
             // İpuçları alt ortada, okunur boyda ve koyu bir kapsül üstünde (köşede %50 opak 11 pt fark edilmiyordu,
             // M6-T7 elle test).
+            if let card {
+                VStack {
+                    Spacer()
+                    CardContent(controller: card, nowPlaying: nowPlaying, settings: cardSettings, interactive: false)
+                        .padding(.bottom, 48)
+                }
+            }
             VStack {
                 Spacer()
                 Group {
@@ -218,7 +233,7 @@ struct StageView: View {
                 .padding(.vertical, 10)
                 .background(Capsule().fill(.black.opacity(0.55)))
                 .transition(.opacity)
-                .padding(.bottom, 56)
+                .padding(.bottom, card == nil ? 56 : 48 + cardSettings.size.dimensions.height + 20)
             }
             .animation(.easeInOut(duration: 0.3), value: hint)
             .animation(.easeInOut(duration: 0.3), value: info)

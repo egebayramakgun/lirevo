@@ -23,6 +23,8 @@ final class VisibilityCoordinator {
     /// Otomatik gizleme nedeni (log ve menü); gizlenmiyorsa `nil`.
     private(set) var autoHideReason: String?
     @ObservationIgnored private let ownBundleID = Bundle.main.bundleIdentifier
+    /// Saniyede bir ayar okunurken (kart ayarları vb.; M7-T3'e kadar).
+    @ObservationIgnored var onPrefsTick: (@MainActor () -> Void)?
     /// Panik açıldı (Sahne Modu kapanır).
     @ObservationIgnored var onPanic: (@MainActor () -> Void)?
     @ObservationIgnored private let eventBus: EventBus
@@ -42,6 +44,7 @@ final class VisibilityCoordinator {
         self.apply = apply
         policy.isLocked = isLocked
         policy.mode = Self.mode(in: defaults)
+        policy.card = CardSettings(defaults: defaults).show
     }
 
     static func mode(in defaults: UserDefaults) -> VisibilityMode {
@@ -67,6 +70,9 @@ final class VisibilityCoordinator {
                     let mode = Self.mode(in: self.defaults)
                     if mode != self.policy.mode { self.update { $0.mode = mode } }
                     self.evaluateAutoHide()                           // `autoHide.*` ayarları da değişebilir
+                    let card = CardSettings(defaults: self.defaults).show
+                    if card != self.policy.card { self.update { $0.card = card } }
+                    self.onPrefsTick?()
                 }
             },
         ]
