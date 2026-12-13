@@ -31,8 +31,19 @@ public final class LyricsPresentationModel {
 /// Fisheye ve Ship: Metal görünümü kendi ekran saatiyle çizer. Çalmıyorken zaman durur (son kare kalır).
 public struct LyricsOverlayView: View {
     let model: LyricsPresentationModel
+    /// Sahne Modu (M6-T7): aynı sözler, daha büyük yazı ve geniş satır.
+    let appearanceOverride: LyricsAppearance?
 
-    public init(model: LyricsPresentationModel) { self.model = model }
+    public init(model: LyricsPresentationModel, appearance: LyricsAppearance? = nil) {
+        self.model = model
+        appearanceOverride = appearance
+    }
+
+    private var appearance: LyricsAppearance {
+        guard var override = appearanceOverride else { return model.appearance }
+        override.reduceMotion = model.appearance.reduceMotion
+        return override
+    }
 
     public var body: some View {
         if let timeline = model.timeline {
@@ -44,11 +55,11 @@ public struct LyricsOverlayView: View {
                                          isInstrumental: timeline.document.isInstrumental,
                                          icons: model.icons?.trackID == timeline.document.trackID ? model.icons : nil,
                                          colors: model.colors,
-                                         appearance: model.appearance)
+                                         appearance: appearance)
                     }
                 case .fisheye, .ship, .fisheyeVisual:
                     MetalLyricsView(style: model.style, timeline: timeline, icons: model.icons, colors: model.colors,
-                                    appearance: model.appearance, isPlaying: model.isPlaying,
+                                    appearance: appearance, isPlaying: model.isPlaying,
                                     maxFramesPerSecond: model.maxFramesPerSecond, position: model.position)
                 }
             }

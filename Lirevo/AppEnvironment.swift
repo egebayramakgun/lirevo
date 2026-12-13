@@ -37,6 +37,7 @@ final class AppEnvironment {
     private(set) var visibility: VisibilityCoordinator?
     let foregroundApps: ForegroundAppMonitor
     let hotkeys = Hotkeys()
+    private(set) var stage: StageController?
     private var displayAwakeTasks: [Task<Void, Never>] = []
     /// Kelime → simge eşleyicisi (M5-T13); Fisheye Visual ve Visual simgeleri (M5-T12) kullanır.
     let symbols: SymbolMapper
@@ -124,16 +125,24 @@ final class AppEnvironment {
         lockState.start()
         startDisplayAwake()
         let overlay = overlay, lyricsOverlay = lyricsOverlay
-        let visibility = VisibilityCoordinator(eventBus: eventBus, defaults: defaults, isLocked: lockState.isLocked) { output in
+        let stage = StageController(lyrics: lyricsOverlay.model, nowPlaying: nowPlayingModel, defaults: defaults)
+        self.stage = stage
+        let visibility = VisibilityCoordinator(eventBus: eventBus, defaults: defaults, isLocked: lockState.isLocked) { [weak stage] output in
             overlay.allowed = output.rim
-            lyricsOverlay.allowed = output.lyrics
+            // Sahne Modu'nda sözleri sahne çizer; masaüstü söz katmanı gizli.
+            lyricsOverlay.allowed = output.lyrics && !(stage?.isActive ?? false)
         }
         self.visibility = visibility
+        stage.onActiveChange = { [weak visibility] active in visibility?.update { $0.stageActive = active } }
+        visibility.onPanic = { [weak stage] in stage?.close() }
         visibility.start()
+        let nowPlayingModel = nowPlayingModel
+        stage.startIdleTrigger { nowPlayingModel.state == .playing }
         foregroundApps.start()
         // Panik gizle (⌃⌥⌘H, M6-T6). Kısayol ayarları ve çakışma uyarısı M7-T5'te.
         do {
             try hotkeys.register(.panicHide) { [weak visibility] in visibility?.togglePanic() }
+            try hotkeys.register(.stageMode) { [weak stage] in stage?.toggle() }
         } catch {
             Log.logger(.platform).error("Panik gizle kısayolu kaydedilemedi: \(String(describing: error), privacy: .public)")
         }

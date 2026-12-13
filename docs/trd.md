@@ -416,7 +416,13 @@ protocol PresentationHost: AnyObject {
 }
 ```
 - `DesktopHost`: yukarıdaki paneller, seviye `.statusBar` (sözler), `.screenSaver - 1` (ışık).
-- `StageHost`: Tam ekran opak pencere, seviye `.screenSaver`; herhangi bir tuş veya 8 pt üzeri fare hareketi ile kapanır. Stage bir kilit değildir. Mac'i programla kilitlemenin bilinen yolları private API olduğu için kullanılmaz; bunun yerine Stage ilk açıldığında kullanıcıya bilgi kartı gösterilir ("Uzaklaşacaksan ⌃⌘Q ile kilitle; Deneysel kilit ekranı katmanı açıksa sahne kilit ekranında da devam eder"). Bkz. Açık konu T-3.
+- `StageHost` (M6-T7, uygulamada `StageController`):
+  - Seviye `.screenSaver − 2`: ışık (`.screenSaver − 1`) sahnenin üstünde kalsın diye; belgede önceden `.screenSaver` yazıyordu.
+  - Masaüstü söz katmanı Sahne Modu'nda gizlenir; sözleri sahne aynı modelle, ekran yüksekliğinin %7'si puntoyla çizer.
+  - Fare 8 pt sınırı açılıştaki konuma göredir. Tuşlar için Erişilebilirlik izni istenmez: uygulama öne alınır, tuşlar yerel izleyiciden okunur; fare olayları ayrıca genel izleyiciden gelir.
+  - Boşta tetikleme `stage.idleMinutes` (1–30 dk): çalarken `CGEventSource.secondsSinceLastEventType` ile 10 sn'de bir denetlenir.
+  - Kısayol ⌃⌥⌘S, menüde "Sahne Modu" düğmesi (hızlı geçişler M7-T2). Panik gizle Sahne Modu'nu kapatır. Kart M7'de.
+- `StageHost` (özgün tanım): Tam ekran opak pencere, seviye `.screenSaver`; herhangi bir tuş veya 8 pt üzeri fare hareketi ile kapanır. Stage bir kilit değildir. Mac'i programla kilitlemenin bilinen yolları private API olduğu için kullanılmaz; bunun yerine Stage ilk açıldığında kullanıcıya bilgi kartı gösterilir ("Uzaklaşacaksan ⌃⌘Q ile kilitle; Deneysel kilit ekranı katmanı açıksa sahne kilit ekranında da devam eder"). Bkz. Açık konu T-3.
 - `LockScreenHost` (ayrı target `LockScreenBridge`): Private SkyLight alanı yaklaşımı. Kurallar:
   1. Varsayılan kapalı, ayarlarda "Deneysel" etiketiyle.
   2. `isSupported()`: macOS build numarası yerel allowlist'te **ve** `capabilities.json` bunu kapatmamış **ve** sembol çözümleme (`dlsym`) başarılı.

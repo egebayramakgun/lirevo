@@ -23,6 +23,8 @@ final class VisibilityCoordinator {
     /// Otomatik gizleme nedeni (log ve menü); gizlenmiyorsa `nil`.
     private(set) var autoHideReason: String?
     @ObservationIgnored private let ownBundleID = Bundle.main.bundleIdentifier
+    /// Panik açıldı (Sahne Modu kapanır).
+    @ObservationIgnored var onPanic: (@MainActor () -> Void)?
     @ObservationIgnored private let eventBus: EventBus
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let idleDelay: Duration
@@ -112,6 +114,7 @@ final class VisibilityCoordinator {
     func togglePanic() {
         let hidden = !policy.panicHidden
         logger.notice("Panik gizle: \(hidden ? "açık" : "kapalı", privacy: .public)")
+        if hidden { onPanic?() }
         update { $0.panicHidden = hidden }
     }
 

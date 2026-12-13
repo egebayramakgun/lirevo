@@ -75,8 +75,13 @@ import Testing
         c.foregroundChanged(ForegroundAppChanged(bundleID: "com.apple.iWork.Keynote", isFullscreen: true))
         #expect(c.policy.state == .desktopVisible)
 
+        var panics = 0
+        c.onPanic = { panics += 1 }
+        c.update { $0.stageActive = true }
+        #expect(c.policy.state == .stage && rec.outputs.last?.card == true)
         c.togglePanic()
-        #expect(c.policy.state == .desktopHidden && rec.outputs.last == VisibilityOutput.none)
+        #expect(c.policy.state == .desktopHidden && rec.outputs.last == VisibilityOutput.none && panics == 1)
+        c.update { $0.stageActive = false }
         c.togglePanic()
         #expect(c.policy.state == .desktopVisible && rec.outputs.last?.rim == true)
     }

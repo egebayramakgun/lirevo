@@ -11,7 +11,8 @@ struct LirevoApp: App {
     var body: some Scene {
         MenuBarExtra {
             MenuPanelView(appInfo: environment.appInfo, status: environment.systemStatus, nowPlaying: environment.nowPlayingModel,
-                          lyrics: environment.lyricsOverlay.menu, visibility: environment.visibility)
+                          lyrics: environment.lyricsOverlay.menu, visibility: environment.visibility,
+                          stage: environment.stage)
         } label: {
             // Geçici simge: nihai şablon görsel docs/ui_ux_brief.md §2 ile M7-T2'de gelir.
             Image(systemName: "music.note")

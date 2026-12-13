@@ -657,6 +657,22 @@
         }
       }
     },
+    "Press any key to exit" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Press any key to exit"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çıkmak için herhangi bir tuşa bas"
+          }
+        }
+      }
+    },
     "Previous track" : {
       "localizations" : {
         "en" : {
@@ -877,6 +893,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spotify bağlantısı"
+          }
+        }
+      }
+    },
+    "Stage Mode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage Mode"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sahne Modu"
+          }
+        }
+      }
+    },
+    "Stage Mode isn't a lock. If you step away, press ⌃⌘Q." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage Mode isn't a lock. If you step away, press ⌃⌘Q."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sahne Modu kilit değildir. Uzaklaşacaksan ⌃⌘Q'ya bas."
           }
         }
       }

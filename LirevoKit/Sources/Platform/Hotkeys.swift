@@ -14,6 +14,8 @@ public final class Hotkeys {
 
         /// ⌃⌥⌘H (docs/ui_ux_brief.md §6.6).
         public static let panicHide = Shortcut(keyCode: UInt32(kVK_ANSI_H), modifiers: UInt32(controlKey | optionKey | cmdKey))
+        /// ⌃⌥⌘S: Sahne Modu (M6-T7).
+        public static let stageMode = Shortcut(keyCode: UInt32(kVK_ANSI_S), modifiers: UInt32(controlKey | optionKey | cmdKey))
     }
 
     public enum RegistrationError: Error, Equatable { case conflict(OSStatus), handler(OSStatus) }
