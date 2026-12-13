@@ -7,7 +7,7 @@ import Core
 /// M6-T6'da yalnız panik gizle; kısayol listesi, değiştirme ve çakışma uyarısı M7-T5'te.
 @MainActor
 public final class Hotkeys {
-    public struct Shortcut: Sendable, Equatable {
+    public struct Shortcut: Sendable, Equatable, Hashable, Codable {
         public let keyCode: UInt32
         public let modifiers: UInt32
         public init(keyCode: UInt32, modifiers: UInt32) { self.keyCode = keyCode; self.modifiers = modifiers }
@@ -22,21 +22,25 @@ public final class Hotkeys {
 
     private var actions: [UInt32: @MainActor () -> Void] = [:]
     private var refs: [UInt32: EventHotKeyRef] = [:]
-    private var nextID: UInt32 = 1
-    private var handler: EventHandlerRef?
     private let logger = Log.logger(.platform)
 
-    /// Olay işleyicisi tek: C geri çağrısı buraya yönlendirir.
-    nonisolated(unsafe) private static weak var shared: Hotkeys?
+    /// Olay işleyicisi süreç başına tektir (ikinci `InstallEventHandler` başarısız olur); kimlikler süreç genelinde
+    /// benzersizdir ve kimlik → nesne tablosuyla yönlendirilir. Önceden her nesne kendi işleyicisini kuruyordu; test
+    /// sürecinde iki nesne olunca ikincisi kaydedemiyordu (M7-T5).
+    nonisolated(unsafe) private static var owners: [UInt32: Weak] = [:]
+    nonisolated(unsafe) private static var nextID: UInt32 = 1
+    nonisolated(unsafe) private static var handler: EventHandlerRef?
+
+    private final class Weak { weak var value: Hotkeys?; init(_ v: Hotkeys) { value = v } }
 
     public init() {}
 
     /// Kaydeder; başka bir uygulama aynı kısayolu tutuyorsa `conflict`.
     @discardableResult
     public func register(_ shortcut: Shortcut, action: @escaping @MainActor () -> Void) throws -> UInt32 {
-        try installHandler()
-        let id = nextID
-        nextID += 1
+        try Self.installHandler()
+        let id = Self.nextID
+        Self.nextID += 1
         var ref: EventHotKeyRef?
         let status = RegisterEventHotKey(shortcut.keyCode, shortcut.modifiers, EventHotKeyID(signature: Self.signature, id: id),
                                          GetApplicationEventTarget(), 0, &ref)
@@ -46,16 +50,18 @@ public final class Hotkeys {
         }
         refs[id] = ref
         actions[id] = action
+        Self.owners[id] = Weak(self)
         return id
     }
 
+    public func unregister(_ id: UInt32) {
+        if let ref = refs.removeValue(forKey: id) { UnregisterEventHotKey(ref) }
+        actions[id] = nil
+        Self.owners[id] = nil
+    }
+
     public func unregisterAll() {
-        refs.values.forEach { UnregisterEventHotKey($0) }
-        refs = [:]
-        actions = [:]
-        if let handler { RemoveEventHandler(handler) }
-        handler = nil
-        if Self.shared === self { Self.shared = nil }
+        for id in Array(refs.keys) { unregister(id) }
     }
 
     /// Kayıtlı kısayol sayısı (testler).
@@ -66,9 +72,8 @@ public final class Hotkeys {
 
     private static let signature: OSType = 0x4C52_564F // "LRVO"
 
-    private func installHandler() throws {
+    private static func installHandler() throws {
         guard handler == nil else { return }
-        Self.shared = self
         var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         let status = InstallEventHandler(GetApplicationEventTarget(), { _, event, _ -> OSStatus in
             var hotKey = EventHotKeyID()
@@ -76,7 +81,7 @@ public final class Hotkeys {
                                         MemoryLayout<EventHotKeyID>.size, nil, &hotKey)
             guard got == noErr, hotKey.signature == Hotkeys.signature else { return OSStatus(eventNotHandledErr) }
             let id = hotKey.id
-            MainActor.assumeIsolated { Hotkeys.shared?.fire(id: id) }
+            MainActor.assumeIsolated { Hotkeys.owners[id]?.value?.fire(id: id) }
             return noErr
         }, 1, &spec, nil, &handler)
         guard status == noErr else { throw RegistrationError.handler(status) }

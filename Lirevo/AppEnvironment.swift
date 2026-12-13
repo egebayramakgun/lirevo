@@ -39,6 +39,7 @@ final class AppEnvironment {
     private(set) var visibility: VisibilityCoordinator?
     let foregroundApps: ForegroundAppMonitor
     let hotkeys = Hotkeys()
+    private(set) var shortcuts: ShortcutManager?
     private(set) var stage: StageController?
     private(set) var card: CardController?
     private(set) var menuScenes: MenuSceneState?
@@ -211,13 +212,24 @@ final class AppEnvironment {
         let nowPlayingModel = nowPlayingModel
         stage.startIdleTrigger { nowPlayingModel.state == .playing }
         foregroundApps.start()
-        // Panik gizle (⌃⌥⌘H, M6-T6). Kısayol ayarları ve çakışma uyarısı M7-T5'te.
-        do {
-            try hotkeys.register(.panicHide) { [weak visibility] in visibility?.togglePanic() }
-            try hotkeys.register(.stageMode) { [weak stage] in stage?.toggle() }
-        } catch {
-            Log.logger(.platform).error("Panik gizle kısayolu kaydedilemedi: \(String(describing: error), privacy: .public)")
+        // Genel kısayollar (M7-T5): ayarlanabilir, çakışma Kısayollar sekmesinde gösterilir.
+        let shortcuts = ShortcutManager(hotkeys: hotkeys, defaults: defaults)
+        self.shortcuts = shortcuts
+        shortcuts.setHandler(.stageMode) { [weak stage] in stage?.toggle() }
+        shortcuts.setHandler(.panicHide) { [weak visibility] in visibility?.togglePanic() }
+        if let menuScenes = self.menuScenes {
+            shortcuts.setHandler(.nextStyle) { [weak menuScenes] in menuScenes?.nextStyle() }
+            shortcuts.setHandler(.toggleRim) { [weak menuScenes] in
+                menuScenes?.refresh()
+                if let m = menuScenes { m.setRim(!m.rimOn) }
+            }
+            shortcuts.setHandler(.nextScene) { [weak menuScenes] in menuScenes?.nextScene() }
         }
+        let playing = nowPlayingModel
+        shortcuts.setHandler(.syncBack) { playing.setUserOffset(playing.userOffset - 0.1) }
+        shortcuts.setHandler(.syncForward) { playing.setUserOffset(playing.userOffset + 0.1) }
+        shortcuts.registerAll()
+        settings.shortcuts = shortcuts
         // Işık güç bütçesine abone olduktan sonra: ilk bütçe hemen yayınlanır.
         Task { await power.start() }
         nowPlaying.start()

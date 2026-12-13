@@ -68,6 +68,24 @@ final class MenuSceneState {
         onChange()
     }
 
+    /// Kısayol (⌃⌥⌘L): sıradaki söz stili.
+    func nextStyle() {
+        let all = LirevoScene.Lyrics.Style.allCases
+        setStyle(all[((all.firstIndex(of: style) ?? 0) + 1) % all.count])
+    }
+
+    /// Kısayol (⌃⌥⌘N): sıradaki sahne (hazırlar ve kullanıcı sahneleri).
+    func nextScene() {
+        let store = store
+        Task { [weak self] in
+            let scenes = await store.all()
+            let active = await store.active()
+            guard !scenes.isEmpty, let self else { return }
+            let index = scenes.firstIndex { $0.id == active.id } ?? -1
+            self.select(scenes[(index + 1) % scenes.count])
+        }
+    }
+
     func setStyle(_ style: LirevoScene.Lyrics.Style) {
         self.style = style
         defaults.set(style.rawValue, forKey: "lyrics.style")

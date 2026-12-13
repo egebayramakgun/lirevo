@@ -225,6 +225,8 @@ final class SettingsModel {
 
     /// Sahneyi 5 sn masaüstünde gösterir (`VisibilityCoordinator.preview`).
     @ObservationIgnored var onPreview: @MainActor () -> Void = {}
+    /// Kısayollar sekmesi (M7-T5).
+    @ObservationIgnored var shortcuts: ShortcutManager?
     /// Onboarding'i yeniden göster (Gelişmiş).
     @ObservationIgnored var onShowOnboarding: @MainActor () -> Void = {}
     func preview() { onPreview() }

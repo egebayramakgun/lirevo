@@ -1,18 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import AppKit
+import Carbon.HIToolbox
 import Platform
 import Presentation
 import SceneEngine
 import SwiftUI
 
 /// Ayarlar penceresi (M7-T3, docs/ui_ux_brief.md §6): 720×520, kenar çubuğu + form, canlı uygulama.
-/// Sahneler, Sözler, Işık, Kart, Ekranlar, Gelişmiş ve Önizle; Kısayollar M7-T5'te.
+/// Sahneler, Sözler, Işık, Kart, Ekranlar, Kısayollar, Gelişmiş ve Önizle.
 struct SettingsView: View {
     static let windowID = "settings"
 
     enum Pane: String, CaseIterable, Identifiable {
-        case scenes, lyrics, light, card, displays, advanced
+        case scenes, lyrics, light, card, displays, shortcuts, advanced
         var id: String { rawValue }
 
         var title: LocalizedStringKey {
@@ -22,6 +23,7 @@ struct SettingsView: View {
             case .light: "Light"
             case .card: "Card"
             case .displays: "Displays"
+            case .shortcuts: "Shortcuts"
             case .advanced: "Advanced"
             }
         }
@@ -33,6 +35,7 @@ struct SettingsView: View {
             case .light: "light.panel"
             case .card: "rectangle.bottomhalf.filled"
             case .displays: "display.2"
+            case .shortcuts: "command"
             case .advanced: "gearshape.2"
             }
         }
@@ -55,6 +58,8 @@ struct SettingsView: View {
                 case .light: LightPane(model: model)
                 case .card: CardPane(model: model)
                 case .displays: DisplaysPane(model: model)
+                case .shortcuts:
+                    if let shortcuts = model.shortcuts { ShortcutsPane(manager: shortcuts) }
                 case .advanced: AdvancedPane(model: model)
                 }
             }
@@ -563,5 +568,107 @@ struct DisplaysPane: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didChangeScreenParametersNotification)) { _ in
             screens = DisplaySettings.connected()
         }
+    }
+}
+
+// MARK: - Kısayollar
+
+/// Genel kısayollar (M7-T5, docs/ui_ux_brief.md §6.6): her eylem için kaydedici; çakışma uyarısı; varsayılanlar.
+struct ShortcutsPane: View {
+    let manager: ShortcutManager
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(ShortcutAction.allCases) { action in
+                    LabeledContent {
+                        HStack(spacing: 6) {
+                            if manager.conflicts.contains(action) {
+                                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                                    .help(Text("This shortcut is used by another app or another action. Pick a different one."))
+                                    .accessibilityLabel(Text("Conflict"))
+                            }
+                            ShortcutRecorder(shortcut: manager.shortcuts[action] ?? nil) { manager.set(action, $0) }
+                        }
+                    } label: { Self.title(action) }
+                }
+            } footer: {
+                VStack(alignment: .leading, spacing: 4) {
+                    if !manager.conflicts.isEmpty {
+                        Text("Shortcuts marked with a warning don't work: another app or action already uses them.")
+                            .foregroundStyle(.orange)
+                    }
+                    Text("Click a shortcut, then press the new keys (with ⌃, ⌥ or ⌘). Esc cancels, Delete clears it.")
+                        .foregroundStyle(.secondary)
+                }
+                .font(.caption)
+            }
+            Section {
+                Button("Restore defaults") { manager.restoreDefaults() }
+            }
+        }
+        .formStyle(.grouped)
+    }
+
+    static func title(_ action: ShortcutAction) -> Text {
+        switch action {
+        case .stageMode: Text("Stage Mode")
+        case .panicHide: Text("Hide everything")
+        case .nextStyle: Text("Next lyrics style")
+        case .toggleRim: Text("Turn the light on or off")
+        case .syncBack: Text("Lyrics sync −100 ms")
+        case .syncForward: Text("Lyrics sync +100 ms")
+        case .nextScene: Text("Next scene")
+        }
+    }
+}
+
+/// Kısayol kaydedici: tıklayınca sonraki tuş birleşimini dinler (yerel olay izleyicisi). Esc vazgeçer, Sil kaldırır.
+struct ShortcutRecorder: View {
+    let shortcut: Hotkeys.Shortcut?
+    let onChange: (Hotkeys.Shortcut?) -> Void
+    @State private var recording = false
+    @State private var monitor: Any?
+
+    var body: some View {
+        Button {
+            recording ? stop() : start()
+        } label: {
+            Group {
+                if recording {
+                    Text("Type shortcut…")
+                } else if let shortcut {
+                    Text(verbatim: shortcut.displayString)
+                } else {
+                    Text("None")
+                }
+            }
+            .frame(minWidth: 110)
+        }
+        .onDisappear { stop() }
+    }
+
+    private func start() {
+        recording = true
+        monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            switch Int(event.keyCode) {
+            case kVK_Escape:
+                stop()
+            case kVK_Delete, kVK_ForwardDelete:
+                onChange(nil)
+                stop()
+            default:
+                guard let new = Hotkeys.Shortcut(event: event) else { return nil }
+                onChange(new)
+                stop()
+            }
+            return nil
+        }
+    }
+
+    private func stop() {
+        recording = false
+        if let monitor { NSEvent.removeMonitor(monitor) }
+        monitor = nil
     }
 }

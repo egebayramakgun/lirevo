@@ -577,6 +577,22 @@
         }
       }
     },
+    "Click a shortcut, then press the new keys (with ⌃, ⌥ or ⌘). Esc cancels, Delete clears it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click a shortcut, then press the new keys (with ⌃, ⌥ or ⌘). Esc cancels, Delete clears it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir kısayola tıkla, sonra yeni tuşlara bas (⌃, ⌥ ya da ⌘ ile). Esc vazgeçer, Sil kaldırır."
+          }
+        }
+      }
+    },
     "Club" : {
       "localizations" : {
         "en" : {
@@ -637,6 +653,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kompakt"
+          }
+        }
+      }
+    },
+    "Conflict" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conflict"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çakışma"
           }
         }
       }
@@ -1073,6 +1105,22 @@
         }
       }
     },
+    "Hide everything" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hide everything"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Her şeyi gizle"
+          }
+        }
+      }
+    },
     "Highlight" : {
       "localizations" : {
         "en" : {
@@ -1457,6 +1505,38 @@
         }
       }
     },
+    "Lyrics sync +100 ms" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics sync +100 ms"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söz senkronu +100 ms"
+          }
+        }
+      }
+    },
+    "Lyrics sync −100 ms" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics sync −100 ms"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söz senkronu −100 ms"
+          }
+        }
+      }
+    },
     "Mac is hot · light paused" : {
       "localizations" : {
         "en" : {
@@ -1633,6 +1713,38 @@
         }
       }
     },
+    "Next lyrics style" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next lyrics style"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki söz stili"
+          }
+        }
+      }
+    },
+    "Next scene" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next scene"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki sahne"
+          }
+        }
+      }
+    },
     "Next track" : {
       "localizations" : {
         "en" : {
@@ -1677,6 +1789,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu şarkı için söz bulunamadı."
+          }
+        }
+      }
+    },
+    "None" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yok"
           }
         }
       }
@@ -2257,6 +2385,22 @@
         }
       }
     },
+    "Restore defaults" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restore defaults"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varsayılanlara dön"
+          }
+        }
+      }
+    },
     "Safety" : {
       "localizations" : {
         "en" : {
@@ -2429,6 +2573,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ship"
+          }
+        }
+      }
+    },
+    "Shortcuts" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcuts"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısayollar"
+          }
+        }
+      }
+    },
+    "Shortcuts marked with a warning don't work: another app or action already uses them." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortcuts marked with a warning don't work: another app or action already uses them."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uyarı işaretli kısayollar çalışmaz: başka bir uygulama ya da eylem bunları kullanıyor."
           }
         }
       }
@@ -2993,6 +3169,22 @@
         }
       }
     },
+    "This shortcut is used by another app or another action. Pick a different one." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This shortcut is used by another app or another action. Pick a different one."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kısayolu başka bir uygulama ya da eylem kullanıyor. Başka birini seç."
+          }
+        }
+      }
+    },
     "This song: %@ · estimated timing" : {
       "localizations" : {
         "en" : {
@@ -3101,6 +3293,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Flaş sınırlayıcı kapatılsın mı?"
+          }
+        }
+      }
+    },
+    "Turn the light on or off" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn the light on or off"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Işığı aç/kapat"
+          }
+        }
+      }
+    },
+    "Type shortcut…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type shortcut…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısayolu yaz…"
           }
         }
       }
