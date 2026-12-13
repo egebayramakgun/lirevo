@@ -20,6 +20,9 @@ struct MenuSceneSection: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 2)
             }
+            // Kaydırma alanının ideal genişliği içeriğinkidir (4 kart ≈ 430 pt); sabitlenmezse panel genişler ve
+            // içerik sola kayar (M7-T2 elle test bulgusu).
+            .frame(width: MenuPanelView.width)
             .accessibilityIdentifier("panel.scenes")
 
             Grid(horizontalSpacing: 8, verticalSpacing: 8) {
@@ -44,6 +47,7 @@ struct MenuSceneSection: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
+            .frame(maxWidth: .infinity)
             .controlSize(.small)
             .disabled(!state.lyricsOn)
             .padding(.horizontal, 14)

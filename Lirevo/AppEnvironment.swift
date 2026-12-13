@@ -150,7 +150,10 @@ final class AppEnvironment {
         let sceneStore = SceneStore(folder: storage.applicationSupport.appending(path: "scenes", directoryHint: .isDirectory),
                                     defaults: defaults, eventBus: eventBus)
         let applier = SceneApplier(store: sceneStore, defaults: defaults, eventBus: eventBus)
-        applier.onApplied = reloadAll
+        applier.onApplied = { [weak self] in
+            reloadAll()
+            self?.menuScenes?.refresh()
+        }
         sceneApplier = applier
         let menuScenes = MenuSceneState(store: sceneStore, defaults: defaults)
         menuScenes.onChange = reloadAll

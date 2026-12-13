@@ -45,11 +45,14 @@ final class MenuSceneState {
 
     func select(_ scene: LirevoScene) {
         activeID = scene.id
+        // Düğmeler hemen sahneyi göstersin: ayarlar `SceneApplier` tarafından olayla, biraz sonra yazılır
+        // (M7-T2 elle test bulgusu: menü bir önceki durumu gösteriyordu).
+        rimOn = scene.rim.enabled
+        lyricsOn = scene.lyrics.enabled
+        cardOn = scene.card.show != .never
+        style = scene.lyrics.style
         let store = store
-        Task { [weak self] in
-            try? await store.setActive(id: scene.id)              // SceneApplier ayarları yazar
-            self?.refresh()
-        }
+        Task { try? await store.setActive(id: scene.id) }       // SceneApplier ayarları yazar, sonra `refresh`
     }
 
     func setRim(_ on: Bool) { rimOn = on; defaults.set(on, forKey: "rim.enabled"); onChange() }

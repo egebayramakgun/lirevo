@@ -76,6 +76,16 @@ import Testing
         #expect(changes == 5 && state.scenes.count == 4)
     }
 
+    /// Sahne seçilince düğmeler ve stil hemen o sahneyi gösterir (ayarlar yazılmadan önce; M7-T2 elle test bulgusu).
+    @Test func selectShowsSceneImmediately() {
+        let d = defaults()
+        let state = MenuSceneState(store: store(d), defaults: d)
+        state.select(.club)
+        #expect(state.activeID == "builtin.club" && state.style == .ship && state.rimOn && state.lyricsOn)
+        state.select(.focus)
+        #expect(state.style == .visual && !state.lyricsOn)
+    }
+
     /// Işık ve sözler kapatılınca çalsa da gizli; geometri değişince ışık yeniden kurulur.
     @Test func controllersFollowEnabledAndGeometry() {
         let d = defaults()
