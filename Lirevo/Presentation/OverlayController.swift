@@ -86,7 +86,37 @@ final class OverlayController {
         return defaults.string(forKey: "rim.animation").flatMap(RimAnimationMode.init(rawValue:)) ?? .musicSync
     }
 
+    /// Işık açık mı (`rim.enabled`, menüdeki hızlı geçiş; M7-T2).
+    private(set) var enabled = true
+
+    /// Sahne/menü ayarlarından ışık geometrisi ve görünümü (M7-T2): `rim.thickness` (pt), `rim.glow` (0–100),
+    /// `rim.intensity` (0–100), `rim.stops`, `rim.ratio`. Geometri değişince şerit pencereleri yeniden kurulur.
+    func reloadAppearancePreferences() {
+        func number(_ key: String, _ fallback: Double, _ range: ClosedRange<Double>) -> Double {
+            (defaults.object(forKey: key) as? NSNumber).map { min(max($0.doubleValue, range.lowerBound), range.upperBound) } ?? fallback
+        }
+        var new = params
+        new.thickness = number("rim.thickness", 12, 1...120)
+        new.glow = number("rim.glow", 55, 0...100)
+        new.intensity = number("rim.intensity", 80, 0...100) / 100
+        new.stops = number("rim.stops", 2, 1...2)
+        new.ratio = number("rim.ratio", 0.6, 0...1)
+        if new != params {
+            let geometryChanged = new.peakReach != params.peakReach
+            params = new
+            for light in screens.values { light.params = params }
+            if geometryChanged, !rim.allPanels.isEmpty { rim.reloadContent() }
+        }
+        let enabled = (defaults.object(forKey: "rim.enabled") as? Bool) ?? true
+        if enabled != self.enabled {
+            self.enabled = enabled
+            logger.notice("Işık: \(enabled ? "açık" : "kapalı", privacy: .public)")
+            setVisible(wantsVisible)
+        }
+    }
+
     func reloadMotionPreferences() {
+        reloadAppearancePreferences()
         motion.softFlash = (defaults.object(forKey: "rim.softFlash") as? Bool) ?? true
         let flashLimit = (defaults.object(forKey: "rim.flashLimit") as? Bool) ?? true
         if flashLimit != motion.flashLimit {
@@ -213,7 +243,7 @@ final class OverlayController {
 
     private func setVisible(_ wanted: Bool) {
         wantsVisible = wanted
-        let visible = wanted && allowed
+        let visible = wanted && allowed && enabled
         rim.setVisible(visible)
         onVisibilityChange?(visible)
         for light in screens.values { light.setActive(shouldDraw) }

@@ -360,3 +360,7 @@ extension Scene {
         return try encoder.encode(self)
     }
 }
+
+/// `Scene` adı SwiftUI'nin `Scene` protokolüyle, `SceneEngine.Scene` yazımı da modüldeki `SceneEngine` sınıfıyla
+/// çakışır. SwiftUI ile birlikte kullanan dosyalar bu adı kullanır.
+public typealias LirevoScene = Scene

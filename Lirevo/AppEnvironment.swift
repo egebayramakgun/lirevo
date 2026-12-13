@@ -12,6 +12,7 @@ import os
 import Persistence
 import Platform
 import Presentation
+import SceneEngine
 
 /// Uygulama genelindeki servislerin sahibi (AppCoordinator'ın ilk hâli, docs/trd.md §3).
 ///
@@ -39,6 +40,8 @@ final class AppEnvironment {
     let hotkeys = Hotkeys()
     private(set) var stage: StageController?
     private(set) var card: CardController?
+    private(set) var menuScenes: MenuSceneState?
+    private(set) var sceneApplier: SceneApplier?
     private var displayAwakeTasks: [Task<Void, Never>] = []
     /// Kelime → simge eşleyicisi (M5-T13); Fisheye Visual ve Visual simgeleri (M5-T12) kullanır.
     let symbols: SymbolMapper
@@ -137,7 +140,23 @@ final class AppEnvironment {
             lyricsOverlay.allowed = output.lyrics && !inStage
             card.allowed = output.card && !inStage
         }
-        visibility.onPrefsTick = { card.reloadSettings() }
+        // Ayarlar saniyede bir; menü ve sahne değişince hemen (M7-T2).
+        let reloadAll: @MainActor () -> Void = {
+            card.reloadSettings()
+            overlay.reloadMotionPreferences()
+            lyricsOverlay.reloadStyle()
+        }
+        visibility.onPrefsTick = reloadAll
+        let sceneStore = SceneStore(folder: storage.applicationSupport.appending(path: "scenes", directoryHint: .isDirectory),
+                                    defaults: defaults, eventBus: eventBus)
+        let applier = SceneApplier(store: sceneStore, defaults: defaults, eventBus: eventBus)
+        applier.onApplied = reloadAll
+        sceneApplier = applier
+        let menuScenes = MenuSceneState(store: sceneStore, defaults: defaults)
+        menuScenes.onChange = reloadAll
+        menuScenes.openStage = { [weak stage] in stage?.open() }
+        self.menuScenes = menuScenes
+        applier.start()
         self.visibility = visibility
         stage.onActiveChange = { [weak visibility] active in visibility?.update { $0.stageActive = active } }
         visibility.onPanic = { [weak stage] in stage?.close() }

@@ -295,8 +295,13 @@ struct SceneFrame: Sendable {
   - Işık (`RimLightScreen`) kareyi motordan okur. Söz katmanı şimdilik saati doğrudan okur (kullanıcı kararı 2026-12-13: yalnız ışık taşındı).
   - Ölçülen: ~1,7 µs/kare (hata ayıklama derlemesi, 400 satır, 94 Hz analiz, iki ekran; bütçe 500 µs).
 - **Sahne modeli (M6-T3):** `Scene` (Codable, `.lirevoscene`) ve `SceneStore` (actor: hazırlar + `scenes/` klasörü, etkin sahne `scene.activeId`, `SceneChanged` olayı); doğrulama ve içe/dışa aktarma kuralları `backend_schema.md` §4'te.
-  - Etkin sahne henüz ışığa ve sözlere uygulanmıyor. O zamana kadar `rim.*`, `motion.*` ve `lyrics.style` tercihleri geçerli; sahneyi ayar arayüzüyle (M7-T2/T3) birlikte bağlamak planlandı.
-  - Ad notu: `SceneEngine.Scene`, SwiftUI'nin `Scene` protokolüyle aynı adı taşır. İkisini birlikte içe aktaran dosyalarda `SceneEngine.Scene` yazılır.
+  - Uygulama (M7-T2, `SceneApplier`): etkin sahne seçilince alanları canlı ayarlara yazılır. Bu ayarlar `lyrics.enabled|style|preferEmoji`, `rim.enabled|animation|softFlash|flashLimit|thickness|glow|intensity|stops|ratio`, `motion.beatWeight|wordWeight` ve `card.*`'dır.
+    - Denetleyiciler bu ayarları saniyede bir okur; menü ve sahne değişiminde hemen okur.
+    - Menüdeki hızlı geçişler ve stil seçici aynı ayarları değiştirir. Bunlar sahne değişene kadar geçerli geçici geçersiz kılmalardır.
+    - Uygulama yeniden açıldığında, sahne değişmediyse (`scene.appliedId`) geçersiz kılmalar korunur.
+    - Henüz uygulanmayan sahne alanları: söz yazı tipi, ağırlık, boyut ve konumu, çeviri, romanizasyon, elle renkler, doygunluk, sallanma (M7-T3).
+    - Işık kalınlığı ya da parıltısı değişince şerit pencereleri yeniden kurulur.
+  - Ad notu: `Scene` SwiftUI'nin `Scene` protokolüyle, `SceneEngine.Scene` yazımı da modüldeki `SceneEngine` sınıfıyla çakışır; uygulamada `LirevoScene` takma adı kullanılır.
 - Söze duyarlı ışık (N-02): `rim.pulse = max(beatPulse × beatWeight, wordOnsetPulse × wordWeight)`; enerji yükselişinde `intensity` +%20.
 - Işık animasyonu (M4-T4, `SceneEngine/RimAnimator.swift`): saf `RimAnimator` `AnalysisFrame`'leri alır ve her karede `RimDynamics` üretir: yoğunluk çarpanı, parıltı çarpanı, akış zamanı, sürekli çizim gereksinimi. Ana iş parçacığında paylaşılan `RimMotion` bunu tüm ekranlara dağıtır; aynı zamanla tekrar sorulursa durum ilerlemez.
   - `musicSync`: vuruşta nabız (40 ms doğrusal yükseliş, 280 ms `(1−u)²` sönüm). Genlik `beatWeight × min(1, 2 × beatConfidence)`: gerçek müzikte güven çoğu zaman 0,1–0,4 (M3) olduğu için güven ikiyle çarpılır, 0,5 ve üstü tam genlik.

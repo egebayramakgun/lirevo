@@ -166,6 +166,10 @@ Uygulama (M1-T4): Bakım `AppDatabase.startMaintenanceSchedule()` ile açılış
 | `lyrics.localFolder` | Bookmark Data | ~/Music/Lyrics |
 | `lyrics.style` | String (`visual` \| `fisheye` \| `ship` \| `fisheyeVisual`) | `visual` (M7 sahnelerine kadar masaüstü katmanının stili) |
 | `lyrics.preferEmoji` | Bool (sahnedeki `icons.preferEmoji`; M7 sahnelerine kadar) | false |
+| `scene.appliedId` | String (canlı ayarlara en son yazılan sahne; M7-T2) | — |
+| `lyrics.enabled`, `rim.enabled` | Bool (menü hızlı geçişleri; sahne seçilince sahneden yazılır) | true |
+| `rim.animation`, `rim.softFlash`, `rim.flashLimit`, `rim.thickness`, `rim.glow`, `rim.intensity`, `rim.stops`, `rim.ratio`, `motion.beatWeight`, `motion.wordWeight` | Sahnenin canlı kopyası (M7-T2, `SceneApplier`) | Sinema |
+| `card.show`, `card.position`, `card.size`, `card.controls` | Sahnenin kart ayarlarının canlı kopyası (M7-T1/T2) | `lockedAndStage`, `bottomCenter`, `compact`, true |
 | `experimental.lockScreen` | Bool | false |
 | `source.pinned` | String? | nil |
 | `launchAtLogin` | Bool | false (SMAppService) |

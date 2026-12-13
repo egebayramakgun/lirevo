@@ -14,6 +14,7 @@ struct MenuPanelView: View {
     let lyrics: LyricsMenuState
     var visibility: VisibilityCoordinator?
     var stage: StageController?
+    var scenes: MenuSceneState?
 
     @Environment(\.openWindow) private var openWindow
 
@@ -35,6 +36,10 @@ struct MenuPanelView: View {
                 LyricsStatusRow(state: lyrics)
             } else {
                 emptyState
+            }
+            if let scenes {
+                Divider()
+                MenuSceneSection(state: scenes, palette: nowPlaying.palette)
             }
             Divider()
             footer
@@ -111,13 +116,6 @@ struct MenuPanelView: View {
             .accessibilityIdentifier("panel.audioDebug")
             #endif
             Spacer()
-            if let stage {
-                // Hızlı geçişler (M7-T2) gelene kadar: Sahne Modu (⌃⌥⌘S).
-                Button("Stage Mode") { stage.open() }
-                    .buttonStyle(.borderless)
-                    .help(Text(verbatim: "⌃⌥⌘S"))
-                    .accessibilityIdentifier("panel.stage")
-            }
             Button("Quit") {
                 NSApplication.shared.terminate(nil)
             }

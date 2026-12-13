@@ -123,7 +123,16 @@ final class LyricsOverlayController {
     }
 
     /// `lyrics.style` değiştiyse uygular; pencere yüksekliği stile bağlı olduğu için pencereler yeniden kurulur.
+    /// Sözler açık mı (`lyrics.enabled`, menüdeki hızlı geçiş; M7-T2).
+    private(set) var enabled = true
+
     func reloadStyle() {
+        let enabled = (defaults.object(forKey: "lyrics.enabled") as? Bool) ?? true
+        if enabled != self.enabled {
+            self.enabled = enabled
+            logger.notice("Sözler: \(enabled ? "açık" : "kapalı", privacy: .public)")
+            setWindowsVisible(wantsVisible)
+        }
         let emoji = defaults.bool(forKey: Self.preferEmojiKey)
         if emoji != preferEmoji {
             preferEmoji = emoji
@@ -266,7 +275,7 @@ final class LyricsOverlayController {
     /// Görünürken stil ayarı saniyede bir okunur (ayar arayüzü M7'de; ışıktaki `rim.*` ile aynı yol).
     private func setWindowsVisible(_ wanted: Bool) {
         wantsVisible = wanted
-        let visible = wanted && allowed
+        let visible = wanted && allowed && enabled
         if visible, prefsTask == nil {
             reloadStyle()
             prefsTask = Task { [weak self] in

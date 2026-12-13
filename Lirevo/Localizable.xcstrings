@@ -113,6 +113,22 @@
         }
       }
     },
+    "Card" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Card"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kart"
+          }
+        }
+      }
+    },
     "Choose a lyrics file (.lrc or .ttml) for this song." : {
       "localizations" : {
         "en" : {
@@ -125,6 +141,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu şarkı için bir söz dosyası seç (.lrc veya .ttml)."
+          }
+        }
+      }
+    },
+    "Cinema" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cinema"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sinema"
+          }
+        }
+      }
+    },
+    "Club" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Club"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kulüp"
           }
         }
       }
@@ -177,6 +225,54 @@
         }
       }
     },
+    "Fisheye" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fisheye"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fisheye"
+          }
+        }
+      }
+    },
+    "Fisheye Visual" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fisheye Visual"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fisheye Visual"
+          }
+        }
+      }
+    },
+    "Focus" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Focus"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odak"
+          }
+        }
+      }
+    },
     "Hidden. Press ⌃⌥⌘H to show again." : {
       "localizations" : {
         "en" : {
@@ -221,6 +317,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vurgu"
+          }
+        }
+      }
+    },
+    "Light" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Işık"
           }
         }
       }
@@ -397,6 +509,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Söz kaynağı"
+          }
+        }
+      }
+    },
+    "Lyrics style" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics style"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söz stili"
           }
         }
       }
@@ -721,6 +849,22 @@
         }
       }
     },
+    "Quiet" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quiet"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sessiz"
+          }
+        }
+      }
+    },
     "Quit" : {
       "localizations" : {
         "en" : {
@@ -829,6 +973,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İkincil metin"
+          }
+        }
+      }
+    },
+    "Ship" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ship"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ship"
           }
         }
       }
@@ -1101,6 +1261,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Güncelleme"
+          }
+        }
+      }
+    },
+    "Visual" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visual"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visual"
           }
         }
       }
