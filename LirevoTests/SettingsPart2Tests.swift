@@ -106,3 +106,25 @@ extension SettingsPart2Tests {
         #expect(ColorsSection.percent(0.15) == "+15%" && ColorsSection.percent(-0.2) == "-20%")
     }
 }
+
+extension SettingsPart2Tests {
+    /// Ekran yapısı değişince söz pencereleri tümden yeniden kurulur: seçili ekran çıkarılınca ana ekrana geçer
+    /// (M7-T3 elle test bulgusu: ana ekranda söz hiç kurulmadığı için gelmiyordu).
+    @Test func lyricsReturnToMainWhenScreenRemoved() async throws {
+        let d = defaults()
+        d.set("00000000-0000-0000-0000-000000000000", forKey: DisplaySettings.lyricsScreenKey)  // bağlı olmayan ekran
+        let c = LyricsOverlayController(eventBus: EventBus(), position: { 1.5 }, defaults: d, reduceMotion: { false })
+        defer { c.stop() }
+        c.trackChanged("A")
+        c.playbackChanged(.playing, trackID: "A")
+        c.lyricsReady(LyricsOverlayControllerTests.document("A"))
+        #expect(c.windows.allPanels.count == 1)
+        // Ekran çıkarılmış gibi: yönetici yalnız değişenleri kurar, ana ekranın girdisi boş kalır.
+        c.windows.rebuild(for: [])
+        #expect(c.windows.allPanels.isEmpty && c.windows.isVisible)
+        c.screensChanged()
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(c.windows.allPanels.count == 1)
+        #expect(c.windows.allPanels.first?.frame.minX ?? -1 >= 0)                  // ana ekranda
+    }
+}

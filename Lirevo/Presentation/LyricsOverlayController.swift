@@ -59,6 +59,7 @@ final class LyricsOverlayController {
     private var hideTask: Task<Void, Never>?
     private var prefsTask: Task<Void, Never>?
     private var reduceMotionObserver: NSObjectProtocol?
+    private var screenObserver: NSObjectProtocol?
     private let logger = Log.logger(.presentation)
     private let symbols: SymbolMapper?
     private var iconTask: Task<Void, Never>?
@@ -84,6 +85,15 @@ final class LyricsOverlayController {
     }
 
     /// Yalnız ana ekran (menü çubuğunun olduğu, genel koordinatlarda başlangıcı 0,0). Ortada, ekranın %70'i genişlikte.
+    /// Ekran yapılandırması değişti: yöneticinin kendi yeniden kurulumundan sonra tüm söz pencereleri yeniden kurulur.
+    func screensChanged() {
+        guard !windows.allPanels.isEmpty || windows.isVisible else { return }
+        Task { @MainActor [weak self] in
+            guard let self, !self.windows.allPanels.isEmpty || self.windows.isVisible else { return }
+            self.windows.reloadContent()
+        }
+    }
+
     /// Söz konumu (`lyrics.position`, M7-T3): orta, alt, sol alt, sağ alt.
     enum Position: String { case center, bottom, bottomLeft, bottomRight }
     private(set) var position = Position.center
@@ -141,6 +151,14 @@ final class LyricsOverlayController {
             Task { [weak self] in for await e in budgets { self?.model.maxFramesPerSecond = e.maxFramesPerSecond } },
             Task { [weak self] in for await e in sleeps { self?.setScreensAsleep(e.isAsleep) } },
         ]
+        // Ekran eklendi/çıkarıldı: sözlerin ekranı değişmiş olabilir (seçili ekran çıkınca ana ekrana, geri gelince
+        // ona). Pencere yöneticisi yalnız değişen ekranları yeniden kurar, değişmeyen ana ekranda söz hiç kurulmamış
+        // olabilir; bu yüzden söz pencereleri tümden yeniden kurulur (M7-T3 elle test bulgusu).
+        screenObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.screensChanged() }
+        }
         reduceMotionObserver = NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -195,6 +213,8 @@ final class LyricsOverlayController {
         iconTask?.cancel()
         hideTask?.cancel()
         if let reduceMotionObserver { NSWorkspace.shared.notificationCenter.removeObserver(reduceMotionObserver) }
+        if let screenObserver { NotificationCenter.default.removeObserver(screenObserver) }
+        screenObserver = nil
         reduceMotionObserver = nil
         windows.tearDown()
     }
