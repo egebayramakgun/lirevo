@@ -70,6 +70,8 @@ public struct AutoHideRules: Sendable, Equatable {
 @MainActor
 public final class ForegroundAppMonitor {
     public private(set) var current = ForegroundAppChanged(bundleID: nil, isFullscreen: false)
+    /// Lirevo dışındaki son ön plan uygulaması (Kestirmeler eylemi Lirevo'yu öne aldığında odağı geri vermek için).
+    public private(set) var lastOtherApp: NSRunningApplication?
     private let eventBus: EventBus
     private var observer: (any NSObjectProtocol)?
     private var spaceObserver: (any NSObjectProtocol)?
@@ -120,6 +122,7 @@ public final class ForegroundAppMonitor {
 
     public func refresh() {
         let app = NSWorkspace.shared.frontmostApplication
+        if let app, app.processIdentifier != ProcessInfo.processInfo.processIdentifier { lastOtherApp = app }
         let fullscreen = app.map { Self.hasFullscreenWindow(pid: $0.processIdentifier) } ?? false
         let state = ForegroundAppChanged(bundleID: app?.bundleIdentifier, isFullscreen: fullscreen)
         guard state != current else {

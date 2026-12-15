@@ -5,7 +5,11 @@ import Foundation
 import SceneEngine
 
 /// App Intents (M7-T6, prd N-06): Kestirmeler, Siri ve Spotlight için eylemler. Uygulama durumu `IntentBridge`
-/// üzerinden; uygulama kapalıysa sistem onu arka planda başlatır, ortam kurulana kadar kısa süre beklenir.
+/// üzerinden.
+///
+/// `openAppWhenRun`: kapalı uygulamayı sistem arka planda başlatınca süreç olay ve çizim almıyordu (menü açılmıyor,
+/// ışık çizilmiyor; `setActivationPolicy` yetmedi; M7-T6 elle test). Eylemler uygulamayı normal açtırır; uygulama
+/// öne gelince eylem sonunda odak önceki uygulamaya geri verilir (`IntentBridge.returnFocus`).
 @MainActor
 protocol IntentTarget: AnyObject {
     func intentScenes() async -> [LirevoScene]
@@ -21,11 +25,20 @@ protocol IntentTarget: AnyObject {
 @MainActor
 enum IntentBridge {
     static weak var target: (any IntentTarget)?
+    /// Eylem uygulamayı öne aldıysa odağı geri vermek için (uygulama ortamı doldurur).
+    static var returnFocus: @MainActor () -> Void = {}
 
     /// Uygulama yeni açıldıysa ortam kurulana kadar en çok 3 sn bekler.
     static func waitForTarget() async throws -> any IntentTarget {
         for _ in 0..<60 {
-            if let target { return target }
+            if let target {
+                // Eylem bittikten hemen sonra (perform dönüşünde) odak geri verilir.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(300))
+                    returnFocus()
+                }
+                return target
+            }
             try await Task.sleep(for: .milliseconds(50))
         }
         throw IntentError.notReady
@@ -100,6 +113,7 @@ struct SceneQuery: EntityQuery {
 struct SelectSceneIntent: AppIntent {
     static let title: LocalizedStringResource = "Select Scene"
     static let description = IntentDescription("Switches to a scene: lyrics style, edge light and card together.")
+    static let openAppWhenRun = true
 
     @Parameter(title: "Scene") var scene: SceneEntity
 
@@ -114,6 +128,7 @@ struct SelectSceneIntent: AppIntent {
 struct StageModeIntent: AppIntent {
     static let title: LocalizedStringResource = "Stage Mode"
     static let description = IntentDescription("Opens or closes the full-screen Stage Mode.")
+    static let openAppWhenRun = true
 
     @Parameter(title: "Action", default: .on) var action: ToggleAction
 
@@ -127,6 +142,7 @@ struct StageModeIntent: AppIntent {
 struct EdgeLightIntent: AppIntent {
     static let title: LocalizedStringResource = "Edge Light"
     static let description = IntentDescription("Turns the edge light on or off.")
+    static let openAppWhenRun = true
 
     @Parameter(title: "Action", default: .toggle) var action: ToggleAction
 
@@ -140,6 +156,7 @@ struct EdgeLightIntent: AppIntent {
 struct LyricsStyleIntent: AppIntent {
     static let title: LocalizedStringResource = "Change Lyrics Style"
     static let description = IntentDescription("Sets the lyrics style, or moves to the next one.")
+    static let openAppWhenRun = true
 
     @Parameter(title: "Style", default: .next) var style: LyricsStyleChoice
 
@@ -153,6 +170,7 @@ struct LyricsStyleIntent: AppIntent {
 struct LyricsSyncIntent: AppIntent {
     static let title: LocalizedStringResource = "Adjust Lyrics Sync"
     static let description = IntentDescription("Moves the lyrics earlier or later for the current song (−2 to +2 s), or resets it.")
+    static let openAppWhenRun = true
 
     @Parameter(title: "Milliseconds", default: 100, inclusiveRange: (-2000, 2000)) var milliseconds: Int
     @Parameter(title: "Reset", default: false) var reset: Bool
