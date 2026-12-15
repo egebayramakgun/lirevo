@@ -88,7 +88,7 @@ import Testing
 
     /// Hedefler izin kapalıyken çalsa da gizli; izin gelince çalma durumuna göre görünür (ışık ve sözler).
     @Test func controllersRespectPolicy() {
-        let overlay = OverlayController(eventBus: EventBus(), idleDelay: .seconds(30))
+        let overlay = OverlayController(eventBus: EventBus(), idleDelay: .seconds(30), defaults: freshDefaults())
         defer { overlay.stop() }
         overlay.allowed = false
         overlay.playbackChanged(.playing)
@@ -98,7 +98,7 @@ import Testing
         overlay.allowed = false
         #expect(!overlay.rim.isVisible)
 
-        let lyrics = LyricsOverlayController(eventBus: EventBus(), position: { 1.5 }, reduceMotion: { false })
+        let lyrics = LyricsOverlayController(eventBus: EventBus(), position: { 1.5 }, defaults: freshDefaults(), reduceMotion: { false })
         defer { lyrics.stop() }
         lyrics.allowed = false
         lyrics.trackChanged("A")

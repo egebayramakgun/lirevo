@@ -15,7 +15,7 @@ import Testing
 @MainActor
 @Suite(.serialized) struct OverlayControllerTests {
     @Test func visibleWhilePlayingAndHiddenAfterIdleDelay() async throws {
-        let controller = OverlayController(eventBus: EventBus(), idleDelay: .milliseconds(150))
+        let controller = OverlayController(eventBus: EventBus(), idleDelay: .milliseconds(150), defaults: freshDefaults())
         defer { controller.stop() }
         controller.playbackChanged(.playing)
         #expect(controller.rim.isVisible)
@@ -32,7 +32,7 @@ import Testing
     }
 
     @Test func resumingCancelsPendingHide() async throws {
-        let controller = OverlayController(eventBus: EventBus(), idleDelay: .milliseconds(200))
+        let controller = OverlayController(eventBus: EventBus(), idleDelay: .milliseconds(200), defaults: freshDefaults())
         defer { controller.stop() }
         controller.playbackChanged(.playing)
         controller.playbackChanged(.paused)
@@ -43,14 +43,14 @@ import Testing
     }
 
     @Test func neverShownWithoutPlayback() {
-        let controller = OverlayController(eventBus: EventBus())
+        let controller = OverlayController(eventBus: EventBus(), defaults: freshDefaults())
         defer { controller.stop() }
         controller.playbackChanged(.stopped)
         #expect(!controller.rim.isVisible && controller.rim.panels.isEmpty)
     }
 
     @Test func paletteSetsRimColors() {
-        let controller = OverlayController(eventBus: EventBus())
+        let controller = OverlayController(eventBus: EventBus(), defaults: freshDefaults())
         defer { controller.stop() }
         controller.playbackChanged(.playing)
         let palette = ResolvedPalette(
@@ -73,7 +73,7 @@ import Testing
 
     /// M6-T1: ışık sahne motorundan okur; motor paleti, kare hızını ve yalnız çalan parçanın sözlerini tutar.
     @Test func sceneEngineCollectsInputs() {
-        let controller = OverlayController(eventBus: EventBus(), idleDelay: .seconds(30), position: { 2.2 })
+        let controller = OverlayController(eventBus: EventBus(), idleDelay: .seconds(30), defaults: freshDefaults(), position: { 2.2 })
         defer { controller.stop() }
         controller.apply(.fallback)
         #expect(controller.scene.palette == .fallback)
@@ -195,7 +195,7 @@ import Testing
     }
 
     @Test func missingMetalDegradesWithoutCrashing() async {
-        let controller = OverlayController(eventBus: EventBus(), renderer: nil)
+        let controller = OverlayController(eventBus: EventBus(), renderer: nil, defaults: freshDefaults())
         defer { controller.stop() }
         controller.playbackChanged(.playing)
         #expect(controller.rim.allPanels.isEmpty)
