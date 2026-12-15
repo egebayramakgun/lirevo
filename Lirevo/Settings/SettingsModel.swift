@@ -35,6 +35,15 @@ final class SettingsModel {
     init(store: SceneStore, defaults: UserDefaults) {
         self.store = store
         self.defaults = defaults
+        // Dil ayarı yokken uygulamanın kendi alanında `AppleLanguages` varsa (elle `defaults write` ile verilmiş) onu
+        // seçili göster.
+        if defaults === UserDefaults.standard, defaults.string(forKey: Self.languageKey) == nil,
+           let id = Bundle.main.bundleIdentifier,
+           let first = (defaults.persistentDomain(forName: id)?["AppleLanguages"] as? [String])?.first {
+            let language: AppLanguage = first.hasPrefix("tr") ? .tr : first.hasPrefix("en") ? .en : .system
+            defaults.set(language.rawValue, forKey: Self.languageKey)
+        }
+        launchLanguage = appLanguage
     }
 
     func reload() async {
@@ -260,6 +269,36 @@ final class SettingsModel {
     /// Onboarding'i yeniden göster (Gelişmiş).
     @ObservationIgnored var onShowOnboarding: @MainActor () -> Void = {}
     func preview() { onPreview() }
+
+    // MARK: Dil (uygulamaya özel, sistem dilinden bağımsız)
+
+    enum AppLanguage: String, CaseIterable, Identifiable {
+        case system, en, tr
+        var id: String { rawValue }
+    }
+
+    static let languageKey = "app.language"
+
+    /// Seçilen dil `app.language`'da tutulur ve uygulamanın kendi `AppleLanguages` değerine yazılır (genel alandaki
+    /// sistem dili okunmaz; "Sistemle aynı" uygulamanın değerini kaldırır).
+    var appLanguage: AppLanguage {
+        get {
+            access(keyPath: \.scene)
+            return defaults.string(forKey: Self.languageKey).flatMap(AppLanguage.init(rawValue:)) ?? .system
+        }
+        set {
+            defaults.set(newValue.rawValue, forKey: Self.languageKey)
+            if newValue == .system { defaults.removeObject(forKey: "AppleLanguages") } else { defaults.set([newValue.rawValue], forKey: "AppleLanguages") }
+            languageChanged = newValue != launchLanguage
+            touch()
+        }
+    }
+
+    /// Açılıştaki dil (değişiklik yeniden başlatınca geçerli olur).
+    @ObservationIgnored private var launchLanguage = AppLanguage.system
+    /// Dil değişti, yeniden başlatma bekliyor.
+    private(set) var languageChanged = false
+    @ObservationIgnored var onRestart: @MainActor () -> Void = {}
 
     /// Tercih değişti: gözlemciler yenilensin, denetleyiciler okusun.
     private func touch() {

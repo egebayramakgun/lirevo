@@ -28,20 +28,25 @@ enum IntentRelaunch {
         Task { @MainActor in
             // Eylemin yanıtı Kestirmeler'e ulaşsın.
             try? await Task.sleep(for: .milliseconds(600))
-            beforeRelaunch()
-            let configuration = NSWorkspace.OpenConfiguration()
-            configuration.createsNewApplicationInstance = true
-            configuration.activates = false
-            configuration.addsToRecentItems = false
-            NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
-                Task { @MainActor in
-                    if let error {
-                        logger.error("Yeniden başlatılamadı: \(String(describing: error), privacy: .public)")
-                        scheduled = false
-                        return
-                    }
-                    NSApp.terminate(nil)
+            relaunch { scheduled = false }
+        }
+    }
+
+    /// Uygulamayı yeni örnek olarak açar, bu örneği kapatır (Kestirmeler arka plan açılışı, dil değişimi).
+    static func relaunch(onFailure: @escaping @MainActor () -> Void = {}) {
+        beforeRelaunch()
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        configuration.activates = false
+        configuration.addsToRecentItems = false
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
+            Task { @MainActor in
+                if let error {
+                    logger.error("Yeniden başlatılamadı: \(String(describing: error), privacy: .public)")
+                    onFailure()
+                    return
                 }
+                NSApp.terminate(nil)
             }
         }
     }

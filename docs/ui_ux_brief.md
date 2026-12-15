@@ -140,6 +140,7 @@ Kodda karşılıkları (`Scene.builtins`, M6-T3):
 | Sonraki sahne | ⌃⌥⌘N |
 
 ### 6.7 Gelişmiş
+- Dil: Sistemle aynı / English / Türkçe (kullanıcı isteği 2026-12-15). Uygulamanın kendi `AppleLanguages` değeri; yeniden başlatınca geçerli, "Şimdi yeniden başlat" düğmesi.
 - Görünürlük modu: Her zaman (varsayılan) / Sadece Sahne Modu'nda / Sadece kilitliyken (yalnız deneysel kilit ekranı katmanı açıkken listelenir).
 - Ekranı uyanık tut (müzik çalarken).
 - Boşta kalınca Sahne Modu: Kapalı / 1–30 dk.

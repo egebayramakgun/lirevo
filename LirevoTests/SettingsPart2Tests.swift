@@ -160,3 +160,18 @@ extension SettingsPart2Tests {
         #expect(model.scene.lyrics.style == .ship && !model.scene.rim.enabled && model.scene.builtin)
     }
 }
+
+extension SettingsPart2Tests {
+    /// Uygulama dili sistemden bağımsız seçilir; yeniden başlatma gerektiği gösterilir; "Sistemle aynı" geri alır.
+    @Test func appLanguageSetting() {
+        let d = defaults()
+        let model = SettingsModel(store: SceneStore(folder: FileManager.default.temporaryDirectory.appending(path: "lang-\(UUID().uuidString)"),
+                                                    defaults: d, eventBus: EventBus()), defaults: d)
+        #expect(model.appLanguage == .system && !model.languageChanged)
+        model.appLanguage = .tr
+        #expect(d.stringArray(forKey: "AppleLanguages") == ["tr"] && model.languageChanged)
+        model.appLanguage = .system
+        #expect(d.persistentDomain(forName: "unused") == nil)
+        #expect(!model.languageChanged && d.string(forKey: SettingsModel.languageKey) == "system")
+    }
+}

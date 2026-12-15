@@ -170,6 +170,7 @@ Uygulama (M1-T4): Bakım `AppDatabase.startMaintenanceSchedule()` ile açılış
 | `lyrics.enabled`, `rim.enabled` | Bool (menü hızlı geçişleri; sahne seçilince sahneden yazılır) | true |
 | `rim.animation`, `rim.softFlash`, `rim.flashLimit`, `rim.thickness`, `rim.glow`, `rim.intensity`, `rim.stops`, `rim.ratio`, `motion.beatWeight`, `motion.wordWeight` | Sahnenin canlı kopyası (M7-T2, `SceneApplier`) | Sinema |
 | `lyrics.font`, `lyrics.weight`, `lyrics.size`, `lyrics.position`, `color.mode`, `color.saturationBoost`, `color.manual.<rol>` | Sahnenin canlı kopyası (M7-T3) | Sinema |
+| `app.language` | String (`system` \| `en` \| `tr`; uygulamanın `AppleLanguages` değerini yönetir) | `system` |
 | `shortcuts` | Data (JSON: eylem → `{keyCode, modifiers}` ya da `null` = kaldırıldı; M7-T5) | ui_ux_brief §6.6 varsayılanları |
 | `lyrics.screen` | String (ekran UUID'si; Ekranlar sekmesi, M7-T3) | — (ana ekran) |
 | `card.show`, `card.position`, `card.size`, `card.controls` | Sahnenin kart ayarlarının canlı kopyası (M7-T1/T2) | `lockedAndStage`, `bottomCenter`, `compact`, true |

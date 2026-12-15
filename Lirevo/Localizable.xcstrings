@@ -1336,6 +1336,22 @@
         }
       }
     },
+    "Language" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Language"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dil"
+          }
+        }
+      }
+    },
     "Light" : {
       "localizations" : {
         "en" : {
@@ -2651,6 +2667,22 @@
         }
       }
     },
+    "Restart now" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restart now"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi yeniden başlat"
+          }
+        }
+      }
+    },
     "Restore defaults" : {
       "localizations" : {
         "en" : {
@@ -2679,6 +2711,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Güvenlik"
+          }
+        }
+      }
+    },
+    "Same as system" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Same as system"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistemle aynı"
           }
         }
       }
@@ -3480,6 +3528,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Işık ritim yerine sözlerle yumuşakça nabız atacak."
+          }
+        }
+      }
+    },
+    "The new language applies after a restart." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The new language applies after a restart."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeni dil yeniden başlatınca uygulanır."
           }
         }
       }

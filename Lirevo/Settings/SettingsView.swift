@@ -430,6 +430,21 @@ struct AdvancedPane: View {
             } header: { Text("Hide automatically") }
 
             Section {
+                Picker(selection: $model.appLanguage) {
+                    Text("Same as system").tag(SettingsModel.AppLanguage.system)
+                    Text(verbatim: "English").tag(SettingsModel.AppLanguage.en)
+                    Text(verbatim: "Türkçe").tag(SettingsModel.AppLanguage.tr)
+                } label: { Text("Language") }
+                if model.languageChanged {
+                    HStack {
+                        Text("The new language applies after a restart.").font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Restart now") { model.onRestart() }
+                    }
+                }
+            } header: { Text("Language") }
+
+            Section {
                 Button("Show the welcome guide again") { model.onShowOnboarding() }
                 Button("Open System Status") {
                     NSApplication.shared.activate()
