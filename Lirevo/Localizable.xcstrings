@@ -822,18 +822,18 @@
         }
       }
     },
-    "Couldn't change the login item. Try again from System Settings." : {
+    "Couldn't change the login item. Move the app to the Applications folder and try again." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Couldn't change the login item. Try again from System Settings."
+            "value" : "Couldn't change the login item. Move the app to the Applications folder and try again."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Giriş öğesi değiştirilemedi. Sistem Ayarları'ndan tekrar dene."
+            "value" : "Giriş öğesi değiştirilemedi. Uygulamayı Uygulamalar klasörüne taşıyıp tekrar dene."
           }
         }
       }
@@ -1812,22 +1812,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Milisaniye"
-          }
-        }
-      }
-    },
-    "Move the app to the Applications folder to use this." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move the app to the Applications folder to use this."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bunu kullanmak için uygulamayı Uygulamalar klasörüne taşı."
           }
         }
       }

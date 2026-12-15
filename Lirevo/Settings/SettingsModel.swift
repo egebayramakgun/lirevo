@@ -290,7 +290,7 @@ final class SettingsModel {
                 loginItemError = nil
             } catch {
                 logger.error("Girişte başlat değiştirilemedi: \(String(describing: error), privacy: .public)")
-                loginItemError = String(localized: "Couldn't change the login item. Try again from System Settings.")
+                loginItemError = String(localized: "Couldn't change the login item. Move the app to the Applications folder and try again.")
             }
             touch()
         }

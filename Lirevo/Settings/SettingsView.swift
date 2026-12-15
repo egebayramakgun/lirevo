@@ -454,9 +454,7 @@ struct AdvancedPane: View {
                         Spacer()
                         Button("Open Settings") { model.openLoginItemsSettings() }
                     }
-                case .unavailable:
-                    Text("Move the app to the Applications folder to use this.").font(.caption).foregroundStyle(.secondary)
-                case .enabled, .disabled:
+                case .enabled, .disabled, .unavailable:
                     EmptyView()
                 }
                 if let error = model.loginItemError {

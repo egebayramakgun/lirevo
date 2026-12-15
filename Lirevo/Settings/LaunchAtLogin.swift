@@ -20,7 +20,7 @@ enum LoginItemStatus: Equatable {
     /// Kayıtlı ama kullanıcı Sistem Ayarları'nda onaylamalı.
     case requiresApproval
     case disabled
-    /// Uygulama bulunamadı (ör. DerivedData'dan taşındı).
+    /// Giriş öğesi servisi yok (testler, servis kurulmadan).
     case unavailable
 }
 
@@ -32,8 +32,9 @@ final class SystemLoginItem: LoginItemControlling {
         switch SMAppService.mainApp.status {
         case .enabled: .enabled
         case .requiresApproval: .requiresApproval
-        case .notRegistered: .disabled
-        case .notFound: .unavailable
+        // `.notFound` henüz hiç kaydedilmemiş uygulama için de döner ("record not found"); kayıt denenebilir (M7-T9 elle
+        // test bulgusu: önceden anahtar kilitleniyordu). Kayıt gerçekten olmazsa `register()` hata verir.
+        case .notRegistered, .notFound: .disabled
         @unknown default: .disabled
         }
     }
