@@ -46,6 +46,7 @@ final class AppEnvironment {
     private(set) var sceneApplier: SceneApplier?
     private(set) var settings: SettingsModel?
     private(set) var onboarding: OnboardingController?
+    private(set) var sceneStore: SceneStore?
     private var displayAwakeTasks: [Task<Void, Never>] = []
     /// Kelime → simge eşleyicisi (M5-T13); Fisheye Visual ve Visual simgeleri (M5-T12) kullanır.
     let symbols: SymbolMapper
@@ -165,6 +166,7 @@ final class AppEnvironment {
         visibility.onPrefsTick = reloadAll
         let sceneStore = SceneStore(folder: storage.applicationSupport.appending(path: "scenes", directoryHint: .isDirectory),
                                     defaults: defaults, eventBus: eventBus)
+        self.sceneStore = sceneStore
         let applier = SceneApplier(store: sceneStore, defaults: defaults, eventBus: eventBus)
         applier.onApplied = { [weak self] in
             reloadAll()
@@ -236,6 +238,8 @@ final class AppEnvironment {
         shortcuts.setHandler(.syncForward) { playing.setUserOffset(playing.userOffset + 0.1) }
         shortcuts.registerAll()
         settings.shortcuts = shortcuts
+        // App Intents (M7-T6): Kestirmeler, Siri ve Spotlight eylemleri bu ortama gider.
+        IntentBridge.target = self
         // Işık güç bütçesine abone olduktan sonra: ilk bütçe hemen yayınlanır.
         Task { await power.start() }
         nowPlaying.start()

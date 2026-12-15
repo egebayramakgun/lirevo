@@ -259,5 +259,5 @@ final class SettingsModel {
 
 extension LirevoScene {
     /// Hazır sahne adları yerelleştirilir.
-    var localizedName: String { builtin ? String(localized: String.LocalizationValue(name)) : name }
+    nonisolated var localizedName: String { builtin ? String(localized: String.LocalizationValue(name)) : name }
 }

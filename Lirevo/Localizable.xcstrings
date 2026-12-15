@@ -81,6 +81,22 @@
         }
       }
     },
+    "Action" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Action"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eylem"
+          }
+        }
+      }
+    },
     "Active scene" : {
       "localizations" : {
         "en" : {
@@ -125,6 +141,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dosya ekle…"
+          }
+        }
+      }
+    },
+    "Adjust Lyrics Sync" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adjust Lyrics Sync"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söz Senkronunu Ayarla"
           }
         }
       }
@@ -545,6 +577,22 @@
         }
       }
     },
+    "Change Lyrics Style" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change Lyrics Style"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söz Stilini Değiştir"
+          }
+        }
+      }
+    },
     "Choose a lyrics file (.lrc or .ttml) for this song." : {
       "localizations" : {
         "en" : {
@@ -877,6 +925,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kenar ışığı"
+          }
+        }
+      }
+    },
+    "Edge Light" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Edge Light"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kenar Işığı"
           }
         }
       }
@@ -1505,6 +1569,22 @@
         }
       }
     },
+    "Lyrics Style" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics Style"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söz Stili"
+          }
+        }
+      }
+    },
     "Lyrics sync +100 ms" : {
       "localizations" : {
         "en" : {
@@ -1533,6 +1613,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Söz senkronu −100 ms"
+          }
+        }
+      }
+    },
+    "Lyrics sync: %@ s" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics sync: %@ s"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söz senkronu: %@ sn"
           }
         }
       }
@@ -1581,6 +1677,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Orta"
+          }
+        }
+      }
+    },
+    "Milliseconds" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Milliseconds"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Milisaniye"
+          }
+        }
+      }
+    },
+    "Moves the lyrics earlier or later for the current song (−2 to +2 s), or resets it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moves the lyrics earlier or later for the current song (−2 to +2 s), or resets it."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çalan şarkı için sözleri erkene ya da geçe alır (−2 ile +2 sn) ya da sıfırlar."
           }
         }
       }
@@ -1741,6 +1869,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sonraki sahne"
+          }
+        }
+      }
+    },
+    "Next style" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next style"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sonraki stil"
           }
         }
       }
@@ -1981,6 +2125,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sistem Durumu'nu aç"
+          }
+        }
+      }
+    },
+    "Opens or closes the full-screen Stage Mode." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opens or closes the full-screen Stage Mode."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tam ekran Sahne Modu'nu açar ya da kapatır."
           }
         }
       }
@@ -2369,6 +2529,22 @@
         }
       }
     },
+    "Reset" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reset"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıfırla"
+          }
+        }
+      }
+    },
     "Reset sync" : {
       "localizations" : {
         "en" : {
@@ -2449,6 +2625,22 @@
         }
       }
     },
+    "Scene" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scene"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sahne"
+          }
+        }
+      }
+    },
     "Scenes" : {
       "localizations" : {
         "en" : {
@@ -2513,6 +2705,22 @@
         }
       }
     },
+    "Select Scene" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Select Scene"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sahne Seç"
+          }
+        }
+      }
+    },
     "Semibold" : {
       "localizations" : {
         "en" : {
@@ -2525,6 +2733,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yarı kalın"
+          }
+        }
+      }
+    },
+    "Sets the lyrics style, or moves to the next one." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sets the lyrics style, or moves to the next one."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söz stilini ayarlar ya da sıradakine geçer."
           }
         }
       }
@@ -2993,6 +3217,38 @@
         }
       }
     },
+    "Switched to %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switched to %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ sahnesine geçildi."
+          }
+        }
+      }
+    },
+    "Switches to a scene: lyrics style, edge light and card together." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Switches to a scene: lyrics style, edge light and card together."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir sahneye geçer: söz stili, kenar ışığı ve kart birlikte."
+          }
+        }
+      }
+    },
     "Sync" : {
       "localizations" : {
         "en" : {
@@ -3053,6 +3309,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yazı"
+          }
+        }
+      }
+    },
+    "That scene no longer exists." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That scene no longer exists."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu sahne artık yok."
+          }
+        }
+      }
+    },
+    "The app isn't ready yet. Try again in a moment." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app isn't ready yet. Try again in a moment."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uygulama henüz hazır değil. Birazdan tekrar dene."
           }
         }
       }
@@ -3249,6 +3537,22 @@
         }
       }
     },
+    "Toggle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toggle"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aç/kapat"
+          }
+        }
+      }
+    },
     "Turn off" : {
       "localizations" : {
         "en" : {
@@ -3297,6 +3601,22 @@
         }
       }
     },
+    "Turn on" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn on"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aç"
+          }
+        }
+      }
+    },
     "Turn the light on or off" : {
       "localizations" : {
         "en" : {
@@ -3309,6 +3629,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Işığı aç/kapat"
+          }
+        }
+      }
+    },
+    "Turns the edge light on or off." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turns the edge light on or off."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kenar ışığını açar ya da kapatır."
           }
         }
       }

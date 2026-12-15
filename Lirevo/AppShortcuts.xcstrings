@@ -1,0 +1,166 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Change ${applicationName} lyrics style" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Change ${applicationName} lyrics style"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} söz stilini değiştir"
+            ]
+          }
+        }
+      }
+    },
+    "Next lyrics style in ${applicationName}" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Next lyrics style in ${applicationName}"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} içinde sonraki söz stili"
+            ]
+          }
+        }
+      }
+    },
+    "Open ${applicationName} Stage Mode" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Open ${applicationName} Stage Mode"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} Sahne Modu'nu aç"
+            ]
+          }
+        }
+      }
+    },
+    "Select a scene in ${applicationName}" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Select a scene in ${applicationName}"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} içinde sahne seç"
+            ]
+          }
+        }
+      }
+    },
+    "Start Stage Mode in ${applicationName}" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Start Stage Mode in ${applicationName}"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} içinde Sahne Modu'nu başlat"
+            ]
+          }
+        }
+      }
+    },
+    "Switch ${applicationName} scene" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Switch ${applicationName} scene"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} sahnesini değiştir"
+            ]
+          }
+        }
+      }
+    },
+    "Toggle ${applicationName} light" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Toggle ${applicationName} light"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} ışığını aç kapat"
+            ]
+          }
+        }
+      }
+    },
+    "Turn the ${applicationName} edge light on or off" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Turn the ${applicationName} edge light on or off"
+            ]
+          }
+        },
+        "tr" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} kenar ışığını aç ya da kapat"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
