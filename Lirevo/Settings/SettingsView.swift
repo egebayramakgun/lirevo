@@ -116,6 +116,8 @@ struct ScenesPane: View {
             ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 14)], spacing: 14) {
                     ForEach(model.scenes) { scene in
+                        // Düğme: klavyeyle gezilebilsin (docs/ui_ux_brief.md §10; önceden dokunma hareketiydi).
+                        Button { model.activate(scene) } label: {
                         VStack(spacing: 6) {
                             ScenePreview(scene: scene, palette: nil)
                                 .frame(width: 120, height: 80)
@@ -131,10 +133,12 @@ struct ScenesPane: View {
                             }
                         }
                         .contentShape(Rectangle())
-                        .onTapGesture { model.activate(scene) }
+                        }
+                        .buttonStyle(.plain)
                         .contextMenu { menu(for: scene) }
-                        .accessibilityElement(children: .combine)
-                        .accessibilityAddTraits(.isButton)
+                        .accessibilityLabel(Text(verbatim: scene.localizedName))
+                        .accessibilityValue(scene.id == model.scene.id ? Text("Active scene") : Text(verbatim: ""))
+                        .accessibilityHint(scene.builtin ? Text("Built-in scenes can't be changed. Your first change makes an edited copy.") : Text(verbatim: ""))
                         .accessibilityIdentifier("settings.scene.\(scene.id)")
                     }
                 }
@@ -590,6 +594,7 @@ struct ShortcutsPane: View {
                             }
                             ShortcutRecorder(shortcut: manager.shortcuts[action] ?? nil,
                                              onRecording: { $0 ? manager.suspend() : manager.resume() }) { manager.set(action, $0) }
+                                .accessibilityLabel(Self.title(action))
                         }
                     } label: { Self.title(action) }
                 }
@@ -647,6 +652,8 @@ struct ShortcutRecorder: View {
             }
             .frame(minWidth: 110)
         }
+        .accessibilityValue(recording ? Text("Type shortcut…") : shortcut.map { Text(verbatim: $0.displayString) } ?? Text("None"))
+        .accessibilityHint(Text("Click a shortcut, then press the new keys (with ⌃, ⌥ or ⌘). Esc cancels, Delete clears it."))
         .onDisappear { stop() }
     }
 

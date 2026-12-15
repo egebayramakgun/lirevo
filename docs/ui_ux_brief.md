@@ -213,6 +213,11 @@ Kodda karşılıkları (`Scene.builtins`, M6-T3):
 - VoiceOver: tüm menü ve ayar kontrolleri etiketli; overlay pencereleri erişilebilirlik ağacından gizli (`accessibilityHidden`).
 - Klavye: Ayarlar tamamen klavyeyle gezilebilir.
 - Dinamik tür: Ayarlar ve menü sistem metin boyutunu izler.
+- Uygulama (M7-T7):
+  - Hareketi Azalt: enstrümantal noktalar sabit, simge pop'u yok (doğrudan son boyut), rehber demosunda nabız ve akış yok. Işık, lens, Ship eğimi ve Ken Burns zaten öyleydi.
+  - Kontrastı Artır: söz scrim'i %60, ikincil metin söz rengiyle yarı yarıya karışır, ışığın parıltısı yarıya iner. Sistem ayarı değişince hemen uygulanır.
+  - Masaüstü söz katmanı erişilebilirlik ağacından gizli.
+  - Etiketler: senkron kaydırıcısı adı ve değeri, kısayol kaydedicileri eylem adı ve değeri. Ayarlar ve rehberdeki sahne kartları klavyeyle gezilebilen düğmeler oldu.
 
 ## 11. Boş ve hata durumları (kullanıcı metni)
 

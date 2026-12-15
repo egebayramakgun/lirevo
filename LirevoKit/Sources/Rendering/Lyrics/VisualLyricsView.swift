@@ -164,7 +164,8 @@ public struct VisualLyricsView: View {
         ZStack {
             Scrim(opacity: appearance.scrimOpacity)
             if isInstrumental || frame.isInstrumentalBreak {
-                InstrumentalDots(time: frame.time, color: LyricsColors.color(colors.secondary), size: appearance.fontSize)
+                InstrumentalDots(time: frame.time, color: LyricsColors.color(colors.secondary), size: appearance.fontSize,
+                                 reduceMotion: appearance.reduceMotion)
                     .transition(.opacity)
             } else if let focus {
                 VStack(spacing: appearance.fontSize * 0.35) {
@@ -245,7 +246,8 @@ struct FocusLine: View {
                     // Kelime ve simgesi tek parça: sıra sonunda birlikte kayar.
                     HStack(spacing: appearance.fontSize * 0.18) {
                         wordView
-                        WordIconView(icon: icon, pop: IconPop.state(icon, line: line, lineIndex: lineIndex, frame: frame, inFocus: true),
+                        WordIconView(icon: icon, pop: IconPop.state(icon, line: line, lineIndex: lineIndex, frame: frame, inFocus: true,
+                                                                     reduceMotion: appearance.reduceMotion),
                                      isActiveLine: isActive, colors: colors, size: appearance.fontSize)
                     }
                 } else {
@@ -375,7 +377,8 @@ struct InstrumentalBreakView: View {
     var body: some View {
         ZStack {
             Scrim(opacity: appearance.scrimOpacity)
-            InstrumentalDots(time: time, color: LyricsColors.color(colors.secondary), size: appearance.fontSize)
+            InstrumentalDots(time: time, color: LyricsColors.color(colors.secondary), size: appearance.fontSize,
+                             reduceMotion: appearance.reduceMotion)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityIdentifier("lyrics.instrumentalBreak")
@@ -387,6 +390,8 @@ struct InstrumentalDots: View {
     let time: TimeInterval
     let color: Color
     let size: CGFloat
+    /// Hareketi Azalt: noktalar sabit (nabız yok; docs/ui_ux_brief.md §8).
+    var reduceMotion = false
 
     var body: some View {
         let phase = (time.truncatingRemainder(dividingBy: 1.2) + 1.2).truncatingRemainder(dividingBy: 1.2) / 1.2
@@ -396,7 +401,7 @@ struct InstrumentalDots: View {
                 Circle()
                     .fill(color)
                     .frame(width: size * 0.28, height: size * 0.28)
-                    .opacity(0.3 + 0.7 * max(0, 1 - distance))
+                    .opacity(reduceMotion ? 0.7 : 0.3 + 0.7 * max(0, 1 - distance))
             }
         }
     }

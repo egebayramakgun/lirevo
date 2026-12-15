@@ -131,6 +131,7 @@ struct OnboardingView: View {
             Text("Pick a scene").font(.title3.bold())
             HStack(spacing: 10) {
                 ForEach(LirevoScene.builtins) { scene in
+                    Button { model.selectScene(scene.id) } label: {
                     VStack(spacing: 4) {
                         ScenePreview(scene: scene, palette: nil)
                             .frame(width: 120, height: 72)
@@ -143,10 +144,11 @@ struct OnboardingView: View {
                         Text(LocalizedStringKey(scene.name)).font(.caption)
                     }
                     .contentShape(Rectangle())
-                    .onTapGesture { model.selectScene(scene.id) }
+                    }
+                    .buttonStyle(.plain)
                     .onHover { model.hoveredSceneID = $0 ? scene.id : nil }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isButton)
+                    .accessibilityLabel(Text(LocalizedStringKey(scene.name)))
+                    .accessibilityAddTraits(scene.id == model.sceneID ? .isSelected : [])
                     .accessibilityIdentifier("onboarding.scene.\(scene.id)")
                 }
             }
@@ -205,6 +207,7 @@ struct PlayerPermission: View {
 struct DemoScene: View {
     let scene: LirevoScene
     let start: Date
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ZStack {
@@ -212,9 +215,10 @@ struct DemoScene: View {
             if scene.rim.enabled {
                 TimelineView(.animation(minimumInterval: 1 / 30)) { context in
                     let t = context.date.timeIntervalSince(start)
-                    let pulse = scene.rim.animation == .idle ? 0 : 0.5 + 0.5 * sin(t * (scene.rim.animation == .breathe ? 1 : 4.5))
+                    // Hareketi Azalt: nabız ve akış yok (docs/ui_ux_brief.md §8).
+                    let pulse = scene.rim.animation == .idle || reduceMotion ? 0 : 0.5 + 0.5 * sin(t * (scene.rim.animation == .breathe ? 1 : 4.5))
                     RoundedRectangle(cornerRadius: 12)
-                        .strokeBorder(AngularGradient(colors: [.pink, .indigo, .pink], center: .center, angle: .degrees(t * 30)),
+                        .strokeBorder(AngularGradient(colors: [.pink, .indigo, .pink], center: .center, angle: .degrees(reduceMotion ? 0 : t * 30)),
                                       lineWidth: max(2, min(scene.rim.thickness / 2.5, 18)))
                         .blur(radius: 4 + scene.rim.glow / 8)
                         .opacity(0.55 + 0.35 * pulse * scene.rim.intensity / 100)
@@ -223,7 +227,7 @@ struct DemoScene: View {
             if scene.lyrics.enabled {
                 MetalLyricsView(style: LyricsStyle(setting: scene.lyrics.style.rawValue) ?? .fisheye, timeline: DemoLyrics.timeline,
                                 colors: LyricsColors(lyric: SIMD3(0.96, 0.96, 0.97), highlight: SIMD3(1, 0.42, 0.6), secondary: SIMD3(0.55, 0.55, 0.6)),
-                                appearance: LyricsAppearance(fontSize: 30, maxWidth: 460, scrimOpacity: 0),
+                                appearance: LyricsAppearance(fontSize: 30, maxWidth: 460, scrimOpacity: 0, reduceMotion: reduceMotion),
                                 isPlaying: true, maxFramesPerSecond: 30,
                                 position: { Date().timeIntervalSince(start).truncatingRemainder(dividingBy: DemoLyrics.duration) })
                     .frame(height: 300)

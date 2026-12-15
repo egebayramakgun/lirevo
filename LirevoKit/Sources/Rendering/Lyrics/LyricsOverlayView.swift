@@ -64,6 +64,9 @@ public struct LyricsOverlayView: View {
                 }
             }
             .transition(.opacity)
+            // Masaüstü katmanı erişilebilirlik ağacından gizli (docs/ui_ux_brief.md §10): tıklanamaz, sürekli değişen
+            // metin VoiceOver'ı meşgul eder. Sözler Sahne Modu'nda da aynı görünümle çizilir.
+            .accessibilityHidden(true)
         } else {
             Color.clear
         }

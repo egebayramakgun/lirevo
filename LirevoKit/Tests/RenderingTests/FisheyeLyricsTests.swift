@@ -242,6 +242,10 @@ import Testing
         let after = tl.frame(at: 3.5)
         #expect(IconPop.state(icon, line: line, lineIndex: 0, frame: after, inFocus: true) == (IconPop.activeScale, 1))
         #expect(IconPop.state(icon, line: line, lineIndex: 0, frame: after) == (1, IconPop.pastOpacity))
+        // Hareketi Azalt (M7-T7): pop yok, kelime söylenince doğrudan son boyut.
+        let justSung = tl.frame(at: 2.01)
+        #expect(IconPop.state(icon, line: line, lineIndex: 0, frame: justSung, reduceMotion: true) == (IconPop.activeScale, 1))
+        #expect(IconPop.state(icon, line: line, lineIndex: 0, frame: justSung).0 < 0.5)
     }
 
     static func match(_ concept: String, _ symbol: String?, _ emoji: String) -> SymbolMatch {

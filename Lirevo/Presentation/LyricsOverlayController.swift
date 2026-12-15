@@ -69,13 +69,20 @@ final class LyricsOverlayController {
     /// Son parçanın eşleşmeleri (emoji tercihi değişince simgeler yeniden kurulur).
     private var lastMatches: (trackID: String, matches: [[SymbolMatch?]])?
     private var preferEmoji = false
+    /// Kontrastı Artır (M7-T7, docs/ui_ux_brief.md §9): scrim %60, ikincil metin söz rengine yaklaşır.
+    private let increaseContrast: @MainActor () -> Bool
+    private var lastPalette: ResolvedPalette?
+    static let scrimOpacity = 0.35
+    static let contrastScrimOpacity = 0.6
 
     init(eventBus: EventBus, position: @escaping @MainActor () -> TimeInterval, idleDelay: Duration = .seconds(30),
          defaults: UserDefaults = .standard, symbols: SymbolMapper? = nil,
-         reduceMotion: @escaping @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }) {
+         reduceMotion: @escaping @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion },
+         increaseContrast: @escaping @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast }) {
         self.eventBus = eventBus
         self.defaults = defaults
         self.symbols = symbols
+        self.increaseContrast = increaseContrast
         preferEmoji = defaults.bool(forKey: Self.preferEmojiKey)
         iconsEnabled = (defaults.object(forKey: Self.iconsKey) as? Bool) ?? true
         self.idleDelay = idleDelay
@@ -86,6 +93,7 @@ final class LyricsOverlayController {
         var makeScreen: (@MainActor (ScreenDescriptor) -> [OverlayWindowManager.Piece])?
         windows = OverlayWindowManager(layer: .content) { screen in makeScreen?(screen) ?? [] }
         makeScreen = { [weak self] screen in self?.makePieces(for: screen) ?? [] }
+        applyContrast()
     }
 
     /// Yalnız ana ekran (menü çubuğunun olduğu, genel koordinatlarda başlangıcı 0,0). Ortada, ekranın %70'i genişlikte.
@@ -169,6 +177,7 @@ final class LyricsOverlayController {
             MainActor.assumeIsolated {
                 guard let self else { return }
                 self.model.appearance.reduceMotion = self.reduceMotion()
+                self.applyContrast()
             }
         }
     }
@@ -307,11 +316,29 @@ final class LyricsOverlayController {
     }
 
     func apply(_ palette: ResolvedPalette) {
+        lastPalette = palette
         func rgb(_ c: OKLab) -> SIMD3<Double> {
             let s = c.clampedToSRGB().sRGB
             return SIMD3(min(max(s.x, 0), 1), min(max(s.y, 0), 1), min(max(s.z, 0), 1))
         }
-        model.colors = LyricsColors(lyric: rgb(palette.lyric), highlight: rgb(palette.highlight), secondary: rgb(palette.secondary))
+        let lyric = rgb(palette.lyric), secondary = rgb(palette.secondary)
+        // Kontrastı Artır: ikincil metin söz rengine yarı yarıya yaklaşır.
+        let contrast = increaseContrast()
+        model.colors = LyricsColors(lyric: lyric, highlight: rgb(palette.highlight),
+                                    secondary: contrast ? (secondary + lyric) / 2 : secondary)
+    }
+
+    /// Kontrastı Artır değişti: scrim ve renkler yeniden uygulanır.
+    func applyContrast() {
+        let contrast = increaseContrast()
+        model.appearance.scrimOpacity = contrast ? Self.contrastScrimOpacity : Self.scrimOpacity
+        if let lastPalette {
+            apply(lastPalette)
+        } else {
+            let base = LyricsColors.fallback
+            model.colors = LyricsColors(lyric: base.lyric, highlight: base.highlight,
+                                        secondary: contrast ? (base.secondary + base.lyric) / 2 : base.secondary)
+        }
     }
 
     func setScreensAsleep(_ asleep: Bool) {

@@ -76,10 +76,12 @@ enum IconPop {
     /// (ölçek, opaklık); gizliyse opaklık 0. `inFocus`: satır bitmiş ama hâlâ ortada (boşlukta odakta kalan satır);
     /// simge kelimeleri gibi tam parlaklıkta kalır, satır odaktan çıkınca %40'a iner (M7 elle test bulgusu: satır
     /// kaybolmadan simge sönüyordu).
-    static func state(_ icon: LineIcon, line: LyricLine, lineIndex: Int, frame: LyricsFrame, inFocus: Bool = false)
-        -> (scale: Double, opacity: Double) {
+    /// `reduceMotion`: pop yok, simge doğrudan son boyutunda (docs/ui_ux_brief.md §8).
+    static func state(_ icon: LineIcon, line: LyricLine, lineIndex: Int, frame: LyricsFrame, inFocus: Bool = false,
+                      reduceMotion: Bool = false) -> (scale: Double, opacity: Double) {
         if frame.lineIndex == lineIndex {
             guard let active = frame.wordIndex, active >= icon.wordIndex else { return (0, 0) }
+            if reduceMotion { return (activeScale, 1) }
             let start = line.words.indices.contains(icon.wordIndex) ? line.words[icon.wordIndex].start : line.start
             return (popScale(frame.time - start), 1)
         }

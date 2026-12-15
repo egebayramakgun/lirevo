@@ -189,6 +189,8 @@ private struct SyncSlider: View {
                     in: -PlaybackClock.maxUserOffset...PlaybackClock.maxUserOffset)
                     .controlSize(.small)
                     .simultaneousGesture(TapGesture(count: 2).onEnded { model.setUserOffset(0) })
+                    .accessibilityLabel(Text("Lyrics sync"))
+                    .accessibilityValue(Text("\(NowPlayingModel.formattedOffset(model.userOffset)) s"))
                     .accessibilityIdentifier("panel.sync.slider")
                 // Sıfır işareti: kaydırıcının ortasında, altında.
                 Rectangle().fill(.secondary).frame(width: 1.5, height: 4).accessibilityHidden(true)

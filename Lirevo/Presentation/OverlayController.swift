@@ -62,7 +62,9 @@ final class OverlayController {
 
     init(eventBus: EventBus, idleDelay: Duration = .seconds(30), renderer: RimLightRenderer? = try? RimLightRenderer(),
          defaults: UserDefaults = .standard, position: @escaping @MainActor () -> Double? = { nil },
-         reduceMotion: @escaping @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion }) {
+         reduceMotion: @escaping @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldReduceMotion },
+         increaseContrast: @escaping @MainActor () -> Bool = { NSWorkspace.shared.accessibilityDisplayShouldIncreaseContrast }) {
+        self.increaseContrast = increaseContrast
         scene = SceneEngine(position: position)
         self.eventBus = eventBus
         self.idleDelay = idleDelay
@@ -90,6 +92,9 @@ final class OverlayController {
         return defaults.string(forKey: "rim.animation").flatMap(RimAnimationMode.init(rawValue:)) ?? .musicSync
     }
 
+    /// Kontrastı Artır (M7-T7): ışığın parıltısı yarıya iner (docs/ui_ux_brief.md §9).
+    private let increaseContrast: @MainActor () -> Bool
+
     /// Işık açık mı (`rim.enabled`, menüdeki hızlı geçiş; M7-T2).
     private(set) var enabled = true
 
@@ -101,7 +106,7 @@ final class OverlayController {
         }
         var new = params
         new.thickness = number("rim.thickness", 12, 1...120)
-        new.glow = number("rim.glow", 55, 0...100)
+        new.glow = number("rim.glow", 55, 0...100) * (increaseContrast() ? 0.5 : 1)
         new.intensity = number("rim.intensity", 80, 0...100) / 100
         new.stops = number("rim.stops", 2, 1...2)
         new.ratio = number("rim.ratio", 0.6, 0...1)

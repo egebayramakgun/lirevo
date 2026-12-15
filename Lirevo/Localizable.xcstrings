@@ -1585,6 +1585,22 @@
         }
       }
     },
+    "Lyrics sync" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lyrics sync"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Söz senkronu"
+          }
+        }
+      }
+    },
     "Lyrics sync +100 ms" : {
       "localizations" : {
         "en" : {
