@@ -176,7 +176,7 @@ Uygulama (M1-T4): Bakım `AppDatabase.startMaintenanceSchedule()` ile açılış
 | `card.show`, `card.position`, `card.size`, `card.controls` | Sahnenin kart ayarlarının canlı kopyası (M7-T1/T2) | `lockedAndStage`, `bottomCenter`, `compact`, true |
 | `experimental.lockScreen` | Bool | false |
 | `source.pinned` | String? | nil |
-| `launchAtLogin` | Bool | false (SMAppService) |
+| `launchAtLogin` | — (M7-T9: tercih tutulmaz; durum `SMAppService.mainApp.status`'tan okunur, kullanıcı Giriş Öğeleri'nden de değiştirebilir) | kapalı |
 | `screens.config` | Data (JSON, ekran UUID → ayar) | {} |
 
 ## 4. Sahne (preset) dosya formatı

@@ -270,6 +270,34 @@ final class SettingsModel {
     @ObservationIgnored var onShowOnboarding: @MainActor () -> Void = {}
     func preview() { onPreview() }
 
+    // MARK: Girişte başlat (M7-T9)
+
+    @ObservationIgnored var loginItem: (any LoginItemControlling)?
+    /// Kayıt sırasında hata (kısa metin).
+    private(set) var loginItemError: String?
+
+    var loginItemStatus: LoginItemStatus {
+        access(keyPath: \.scene)
+        return loginItem?.status ?? .unavailable
+    }
+
+    var launchAtLogin: Bool {
+        get { loginItemStatus == .enabled || loginItemStatus == .requiresApproval }
+        set {
+            guard let loginItem else { return }
+            do {
+                if newValue { try loginItem.register() } else { try loginItem.unregister() }
+                loginItemError = nil
+            } catch {
+                logger.error("Girişte başlat değiştirilemedi: \(String(describing: error), privacy: .public)")
+                loginItemError = String(localized: "Couldn't change the login item. Try again from System Settings.")
+            }
+            touch()
+        }
+    }
+
+    func openLoginItemsSettings() { loginItem?.openSystemSettings() }
+
     // MARK: Dil (uygulamaya özel, sistem dilinden bağımsız)
 
     enum AppLanguage: String, CaseIterable, Identifiable {

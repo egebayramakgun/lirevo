@@ -175,3 +175,36 @@ extension SettingsPart2Tests {
         #expect(!model.languageChanged && d.string(forKey: SettingsModel.languageKey) == "system")
     }
 }
+
+@MainActor
+final class FakeLoginItem: LoginItemControlling {
+    var status: LoginItemStatus = .disabled
+    var fail = false
+    var opened = 0
+    struct Failure: Error {}
+    func register() throws { if fail { throw Failure() }; status = .enabled }
+    func unregister() throws { if fail { throw Failure() }; status = .disabled }
+    func openSystemSettings() { opened += 1 }
+}
+
+extension SettingsPart2Tests {
+    /// M7-T9: girişte aç sistemden okunur; açma/kapama, onay bekleyen durum ve hata.
+    @Test func launchAtLogin() {
+        let d = defaults()
+        let model = SettingsModel(store: SceneStore(folder: FileManager.default.temporaryDirectory.appending(path: "login-\(UUID().uuidString)"),
+                                                    defaults: d, eventBus: EventBus()), defaults: d)
+        #expect(model.loginItemStatus == .unavailable)                      // servis yok
+        let fake = FakeLoginItem()
+        model.loginItem = fake
+        #expect(!model.launchAtLogin)
+        model.launchAtLogin = true
+        #expect(fake.status == .enabled && model.launchAtLogin && model.loginItemError == nil)
+        fake.status = .requiresApproval                                      // kullanıcı Ayarlar'da kapattı
+        #expect(model.launchAtLogin && model.loginItemStatus == .requiresApproval)
+        model.openLoginItemsSettings()
+        #expect(fake.opened == 1)
+        fake.fail = true
+        model.launchAtLogin = false
+        #expect(model.loginItemError != nil)
+    }
+}

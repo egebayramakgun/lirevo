@@ -260,6 +260,22 @@
         }
       }
     },
+    "Allow it in System Settings > Login Items." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allow it in System Settings > Login Items."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Ayarları > Giriş Öğeleri'nden izin ver."
+          }
+        }
+      }
+    },
     "Allow system audio" : {
       "localizations" : {
         "en" : {
@@ -802,6 +818,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kontroller masaüstünde tıklanabilir. Sahne Modu'nda yalnız gösterim içindir."
+          }
+        }
+      }
+    },
+    "Couldn't change the login item. Try again from System Settings." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't change the login item. Try again from System Settings."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş öğesi değiştirilemedi. Sistem Ayarları'ndan tekrar dene."
           }
         }
       }
@@ -1784,6 +1816,22 @@
         }
       }
     },
+    "Move the app to the Applications folder to use this." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move the app to the Applications folder to use this."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bunu kullanmak için uygulamayı Uygulamalar klasörüne taşı."
+          }
+        }
+      }
+    },
     "Moves the lyrics earlier or later for the current song (−2 to +2 s), or resets it." : {
       "localizations" : {
         "en" : {
@@ -2197,6 +2245,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spotify veya Müzik'te bir şarkı aç."
+          }
+        }
+      }
+    },
+    "Open at login" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open at login"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Girişte aç"
           }
         }
       }
@@ -3304,6 +3368,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Boşta kalınca Sahne Modu"
+          }
+        }
+      }
+    },
+    "Startup" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startup"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Başlangıç"
           }
         }
       }

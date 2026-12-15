@@ -191,6 +191,7 @@ final class AppEnvironment {
         settings.onPreview = { [weak visibility] in visibility?.preview() }
         // Dil değişimi (Ayarlar > Gelişmiş): yeni örnek o dille açılır.
         settings.onRestart = { IntentRelaunch.relaunch() }
+        settings.loginItem = SystemLoginItem()
         self.settings = settings
         // İlk açılış (M7-T4): izin adımları atlanabilir; sahne ve görünürlük seçimi canlı uygulanır.
         let nowPlayingServices = nowPlaying, audioService = audioAnalysis

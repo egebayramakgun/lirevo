@@ -445,6 +445,26 @@ struct AdvancedPane: View {
             } header: { Text("Language") }
 
             Section {
+                Toggle(isOn: $model.launchAtLogin) { Text("Open at login") }
+                    .disabled(model.loginItemStatus == .unavailable)
+                switch model.loginItemStatus {
+                case .requiresApproval:
+                    HStack {
+                        Text("Allow it in System Settings > Login Items.").font(.caption).foregroundStyle(.orange)
+                        Spacer()
+                        Button("Open Settings") { model.openLoginItemsSettings() }
+                    }
+                case .unavailable:
+                    Text("Move the app to the Applications folder to use this.").font(.caption).foregroundStyle(.secondary)
+                case .enabled, .disabled:
+                    EmptyView()
+                }
+                if let error = model.loginItemError {
+                    Text(verbatim: error).font(.caption).foregroundStyle(.orange)
+                }
+            } header: { Text("Startup") }
+
+            Section {
                 Button("Show the welcome guide again") { model.onShowOnboarding() }
                 Button("Open System Status") {
                     NSApplication.shared.activate()
