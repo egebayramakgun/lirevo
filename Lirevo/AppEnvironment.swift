@@ -240,12 +240,6 @@ final class AppEnvironment {
         settings.shortcuts = shortcuts
         // App Intents (M7-T6): Kestirmeler, Siri ve Spotlight eylemleri bu ortama gider.
         IntentBridge.target = self
-        IntentBridge.returnFocus = { [weak self] in
-            // Lirevo öne geldiyse ve kullanıcıya açık bir pencere (Ayarlar, rehber) yoksa önceki uygulamaya dön.
-            guard NSApp.isActive, !NSApp.windows.contains(where: { $0.isVisible && $0.canBecomeKey && $0.styleMask.contains(.titled) }),
-                  let previous = self?.foregroundApps.lastOtherApp, !previous.isTerminated else { return }
-            previous.activate()
-        }
         // Işık güç bütçesine abone olduktan sonra: ilk bütçe hemen yayınlanır.
         Task { await power.start() }
         nowPlaying.start()
