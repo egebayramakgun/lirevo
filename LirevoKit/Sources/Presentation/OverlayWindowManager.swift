@@ -163,6 +163,12 @@ public final class OverlayPanel: NSPanel {
 
     override public var canBecomeKey: Bool { false }
     override public var canBecomeMain: Bool { false }
+
+    // Erişilebilirlik ağacından gizli (docs/ui_ux_brief.md §10): ışık şeritleri ve söz katmanı VoiceOver'da içeriği boş
+    // "sistem iletişim kutusu" olarak görünüyordu (M7-T7 elle test bulgusu).
+    override public func isAccessibilityElement() -> Bool { false }
+    override public func accessibilityChildren() -> [Any]? { [] }
+    override public func accessibilityRole() -> NSAccessibility.Role? { .unknown }
 }
 
 extension NSScreen {

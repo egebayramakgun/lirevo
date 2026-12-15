@@ -182,3 +182,11 @@ import Testing
         #expect(m.allPanels.count == 2)
     }
 }
+
+/// M7-T7: katman pencereleri VoiceOver'da görünmez (önceden içeriği boş "sistem iletişim kutusu" okunuyordu).
+@MainActor
+@Test func overlayPanelsAreHiddenFromAccessibility() {
+    let panel = OverlayPanel(frame: CGRect(x: 0, y: 0, width: 10, height: 10), screenFrame: .zero, level: .statusBar)
+    #expect(!panel.isAccessibilityElement() && panel.accessibilityChildren()?.isEmpty == true)
+    panel.close()
+}

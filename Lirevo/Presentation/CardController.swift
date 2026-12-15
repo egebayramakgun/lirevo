@@ -94,6 +94,9 @@ final class CardController {
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .stationary, .ignoresCycle]
         panel.sharingType = .none
         panel.hidesOnDeactivate = false
+        // VoiceOver: başlıksız panel "içeriği boş sistem iletişim kutusu" olarak okunmasın (M7-T7).
+        panel.setAccessibilityTitle(String(localized: "Now playing"))
+        panel.setAccessibilitySubrole(.floatingWindow)
         let view = NSHostingView(rootView: CardContent(controller: self, nowPlaying: nowPlaying, settings: settings))
         view.sizingOptions = []
         panel.contentView = view

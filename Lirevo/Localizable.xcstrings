@@ -1985,6 +1985,22 @@
         }
       }
     },
+    "Now playing" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Now playing"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi çalıyor"
+          }
+        }
+      }
+    },
     "Off" : {
       "localizations" : {
         "en" : {
