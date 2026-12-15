@@ -1,6 +1,9 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@" : {
+      "shouldTranslate" : false
+    },
     "%@ (edited)" : {
       "localizations" : {
         "en" : {
@@ -45,6 +48,38 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ sn"
+          }
+        }
+      }
+    },
+    "%lld words" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld words"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kelime"
+          }
+        }
+      }
+    },
+    "%lld words · similar words included" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld words · similar words included"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld kelime · benzer kelimeler dahil"
           }
         }
       }
@@ -241,22 +276,6 @@
         }
       }
     },
-    "Allowed" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Allowed"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "İzin verildi"
-          }
-        }
-      }
-    },
     "Allow…" : {
       "localizations" : {
         "en" : {
@@ -269,6 +288,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "İzin ver…"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allowed"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "İzin verildi"
           }
         }
       }
@@ -513,6 +548,22 @@
         }
       }
     },
+    "Built-in scenes can't be changed. Duplicate it first." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Built-in scenes can't be changed. Duplicate it first."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hazır sahneler değiştirilemez. Önce çoğalt."
+          }
+        }
+      }
+    },
     "Built-in scenes can't be changed. Your first change makes an edited copy." : {
       "localizations" : {
         "en" : {
@@ -610,6 +661,7 @@
       }
     },
     "Cinema" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -642,6 +694,7 @@
       }
     },
     "Club" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -978,6 +1031,7 @@
       }
     },
     "Fisheye Visual" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1010,6 +1064,7 @@
       }
     },
     "Focus" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1842,6 +1897,7 @@
       }
     },
     "Next" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2354,6 +2410,7 @@
       }
     },
     "Previous" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2402,6 +2459,7 @@
       }
     },
     "Quiet" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2962,6 +3020,7 @@
       }
     },
     "Show lyrics on this display" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3425,6 +3484,22 @@
         }
       }
     },
+    "The scene couldn't be saved. Check the disk and try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The scene couldn't be saved. Check the disk and try again."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sahne kaydedilemedi. Diski kontrol edip tekrar dene."
+          }
+        }
+      }
+    },
     "Thickness" : {
       "localizations" : {
         "en" : {
@@ -3873,22 +3948,6 @@
         }
       }
     },
-    "Working" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Working"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Çalışıyor"
-          }
-        }
-      }
-    },
     "Word icons" : {
       "localizations" : {
         "en" : {
@@ -3905,34 +3964,18 @@
         }
       }
     },
-    "%lld words" : {
+    "Working" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld words"
+            "value" : "Working"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld kelime"
-          }
-        }
-      }
-    },
-    "%lld words · similar words included" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld words · similar words included"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld kelime · benzer kelimeler dahil"
+            "value" : "Çalışıyor"
           }
         }
       }

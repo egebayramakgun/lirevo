@@ -106,7 +106,7 @@ struct OnboardingView: View {
                 .foregroundStyle(.secondary)
             HStack(spacing: 10) {
                 PlayerPermission(name: "Spotify", state: model.players[.spotify] ?? .idle) { Task { await model.allow(.spotify) } }
-                PlayerPermission(name: "Music", state: model.players[.music] ?? .idle) { Task { await model.allow(.music) } }
+                PlayerPermission(name: String(localized: "Music"), state: model.players[.music] ?? .idle) { Task { await model.allow(.music) } }
             }
             if model.players.values.contains(.skipped) {
                 Text("Without this, songs can't be read. You can allow it later in System Status.")

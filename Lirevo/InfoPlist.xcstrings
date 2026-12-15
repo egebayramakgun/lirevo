@@ -1,7 +1,19 @@
 {
   "sourceLanguage" : "en",
-  "version" : "1.0",
   "strings" : {
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Lirevo"
+          }
+        }
+      },
+      "shouldTranslate" : false
+    },
     "NSAppleEventsUsageDescription" : {
       "comment" : "Otomasyon izin isteminde gösterilen açıklama. Ürün adı geçmez.",
       "extractionState" : "extracted_with_value",
@@ -22,7 +34,7 @@
     },
     "NSAudioCaptureUsageDescription" : {
       "comment" : "Sistem sesi izin isteminde gösterilen açıklama. Ürün adı geçmez.",
-      "extractionState" : "extracted_with_value",
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -37,6 +49,20 @@
           }
         }
       }
+    },
+    "NSHumanReadableCopyright" : {
+      "comment" : "Copyright (human-readable)",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : ""
+          }
+        }
+      },
+      "shouldTranslate" : false
     }
-  }
+  },
+  "version" : "1.0"
 }

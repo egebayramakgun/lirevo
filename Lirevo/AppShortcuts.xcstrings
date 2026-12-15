@@ -22,6 +22,7 @@
       }
     },
     "Next lyrics style in ${applicationName}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringSet" : {
@@ -62,6 +63,7 @@
       }
     },
     "Select a scene in ${applicationName}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringSet" : {
@@ -82,6 +84,7 @@
       }
     },
     "Start Stage Mode in ${applicationName}" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringSet" : {
@@ -142,6 +145,7 @@
       }
     },
     "Turn the ${applicationName} edge light on or off" : {
+      "extractionState" : "stale",
       "localizations" : {
         "en" : {
           "stringSet" : {

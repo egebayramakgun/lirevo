@@ -99,7 +99,7 @@ final class SettingsModel {
                 }
                 self.scenes = await store.all()
             } catch {
-                self.lastError = String(describing: error)
+                self.lastError = Self.message(for: error)
             }
         }
     }
@@ -127,7 +127,7 @@ final class SettingsModel {
             let created = try await store.duplicate(fresh)
             try await store.setActive(id: created.id)
             await reload()
-        } catch { lastError = String(describing: error) }
+        } catch { lastError = Self.message(for: error) }
     }
 
     func duplicate(_ scene: LirevoScene) async {
@@ -135,7 +135,7 @@ final class SettingsModel {
             let copy = try await store.duplicate(scene, name: scene.builtin ? scene.localizedName : scene.name)
             try await store.setActive(id: copy.id)
             await reload()
-        } catch { lastError = String(describing: error) }
+        } catch { lastError = Self.message(for: error) }
     }
 
     func rename(_ scene: LirevoScene, to name: String) async {
@@ -143,12 +143,12 @@ final class SettingsModel {
         guard !scene.builtin, !trimmed.isEmpty else { return }
         var renamed = scene
         renamed.name = trimmed
-        do { try await store.save(renamed) } catch { lastError = String(describing: error) }
+        do { try await store.save(renamed) } catch { lastError = Self.message(for: error) }
         await reload()
     }
 
     func delete(_ scene: LirevoScene) async {
-        do { try await store.delete(id: scene.id) } catch { lastError = String(describing: error) }
+        do { try await store.delete(id: scene.id) } catch { lastError = Self.message(for: error) }
         await reload()
     }
 
@@ -166,7 +166,18 @@ final class SettingsModel {
     }
 
     func export(_ scene: LirevoScene, to url: URL) async {
-        do { try await store.export(scene, to: url) } catch { lastError = String(describing: error) }
+        do { try await store.export(scene, to: url) } catch { lastError = Self.message(for: error) }
+    }
+
+    /// Kullanıcıya gösterilen hata metni (teknik ayrıntı loga; M7-T8: önceden `String(describing:)` İngilizce gösteriliyordu).
+    nonisolated static func message(for error: any Error) -> String {
+        switch error {
+        case SceneStoreError.builtinIsReadOnly: String(localized: "Built-in scenes can't be changed. Duplicate it first.")
+        case SceneStoreError.notFound: String(localized: "That scene no longer exists.")
+        case SceneFileError.unsupportedSchema: String(localized: "This scene was made with a newer version. Update the app to import it.")
+        case SceneFileError.invalid, SceneFileError.unreadable: String(localized: "This file isn't a valid scene.")
+        default: String(localized: "The scene couldn't be saved. Check the disk and try again.")
+        }
     }
 
     static var sceneType: UTType { UTType(filenameExtension: LirevoScene.fileExtension) ?? .json }

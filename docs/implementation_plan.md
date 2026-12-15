@@ -184,7 +184,7 @@ Bu aşama sonunda uygulama tek başına anlamlıdır (Lumn-eşdeğeri). **İç d
 | M7-T5 | Global kısayollar (Carbon) + çakışma uyarısı | — (birim testler: `ShortcutTests`) |
 | M7-T6 | App Intents (Sahne seç, Sahne Modu, Işık aç/kapa, Stil değiştir; ayrıca senkron, prd N-06) | Shortcuts'ta görünüyor (birim testler: `IntentTests`) |
 | M7-T7 | Erişilebilirlik: Hareketi Azalt, Kontrastı Artır, VoiceOver etiketleri | Kontrol listesi (`docs/manual_tests/M7.md`; birim testler: `AccessibilityTests`) |
-| M7-T8 | Yerelleştirme TR/EN | Eksik anahtar yok |
+| M7-T8 | Yerelleştirme TR/EN | Eksik anahtar yok (`CatalogCompletenessTests`: üç katalogda her çevrilecek anahtarın Türkçesi var, biçim belirteçleri uyuşuyor; `xcodebuild -exportLocalizations` taraması) |
 | M7-T9 | Girişte başlat (`SMAppService`) | — |
 
 ---
