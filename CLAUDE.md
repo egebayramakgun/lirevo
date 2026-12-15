@@ -85,8 +85,9 @@ swift run --package-path Tools/LirevoBench -c release LirevoBench symbols --out 
 # Loglar
 log stream --level debug --predicate 'subsystem BEGINSWITH "app.lirevo"'
 
-# CI ile aynı koşullar (takım yok, ad-hoc imza, uyarılar hata)
-xcodebuild -project Lirevo.xcodeproj -scheme Lirevo -destination 'platform=macOS,arch=arm64' CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= LIREVO_STRICT_WARNINGS=YES test -only-testing:LirevoTests
+# CI ile aynı koşullar (takım yok, ad-hoc imza, uyarılar hata). Ayrı DerivedData: aksi halde Debug uygulamasının
+# üstüne imzasız derler; Kestirmeler (linkd) takım kimliği olmayan uygulamaya bağlanmaz.
+xcodebuild -project Lirevo.xcodeproj -scheme Lirevo -destination 'platform=macOS,arch=arm64' -derivedDataPath build/ci CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= LIREVO_STRICT_WARNINGS=YES test -only-testing:LirevoTests
 ```
 CI (`.github/workflows/ci.yml`) `xcode-27` runner'ında çalışır; arayüz testleri (`LirevoUITests`) yalnız yerelde çalıştırılır.
 Komutlar proje kuruldukça güncellenir; değişirse bu bölümü düzelt.
