@@ -12,11 +12,18 @@ extension AppEnvironment: IntentTarget {
     func intentSelectScene(id: String) async -> Bool {
         guard let store = sceneStore, (try? await store.setActive(id: id)) != nil else { return false }
         menuScenes?.refresh()
+        IntentRelaunch.afterIntent()
         return true
     }
 
     func intentStage(_ action: ToggleAction) {
         guard let stage else { return }
+        if IntentRelaunch.launchedInBackground {
+            // Arka plan sürecinde sahne çizilemez: yeni örnek açılınca açsın.
+            if action != .off { UserDefaults.standard.set(true, forKey: IntentRelaunch.stageOnLaunchKey) }
+            IntentRelaunch.afterIntent()
+            return
+        }
         switch action {
         case .on: stage.open()
         case .off: stage.close()
@@ -32,17 +39,20 @@ extension AppEnvironment: IntentTarget {
         case .off: menuScenes.setRim(false)
         case .toggle: menuScenes.setRim(!menuScenes.rimOn)
         }
+        IntentRelaunch.afterIntent()
     }
 
     func intentStyle(_ style: LirevoScene.Lyrics.Style?) {
         guard let menuScenes else { return }
         menuScenes.refresh()
         if let style { menuScenes.setStyle(style) } else { menuScenes.nextStyle() }
+        IntentRelaunch.afterIntent()
     }
 
     func intentSync(by seconds: Double?) -> Double {
         let model = nowPlayingModel
         model.setUserOffset(seconds.map { model.userOffset + $0 } ?? 0)
+        IntentRelaunch.afterIntent()
         return model.userOffset
     }
 }

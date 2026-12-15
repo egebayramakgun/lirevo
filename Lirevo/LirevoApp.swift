@@ -11,8 +11,10 @@ struct LirevoApp: App {
 
     init() {
         // Kestirmeler ya da Siri uygulamayı kapalıyken başlatınca macOS onu "yalnız arka plan" (BackgroundOnly) süreç
-        // olarak açar: menü tıklamaya yanıt vermez, ekran saati kısılır (M7-T6 elle test bulgusu). Her açılışta normal
-        // menü çubuğu uygulamasına (LSUIElement = accessory) çevrilir.
+        // olarak açar: menü tıklamaya yanıt vermez, ekran saati çalışmaz, eylem bitince 30 sn sonra kapatılır (M7-T6 elle
+        // test bulgusu). Açılış türü kaydedilir; eylemden sonra uygulama kendini normal yoldan yeniden başlatır
+        // (`IntentRelaunch`). Etkinleştirme politikası da her açılışta normal menü çubuğu uygulamasına çevrilir.
+        IntentRelaunch.launchedInBackground = NSRunningApplication.current.activationPolicy == .prohibited
         NSApplication.shared.setActivationPolicy(.accessory)
     }
 

@@ -240,6 +240,15 @@ final class AppEnvironment {
         settings.shortcuts = shortcuts
         // App Intents (M7-T6): Kestirmeler, Siri ve Spotlight eylemleri bu ortama gider.
         IntentBridge.target = self
+        IntentRelaunch.beforeRelaunch = { [weak self] in self?.hotkeys.unregisterAll() }
+        // Kestirmeler'in arka plan açılışından devralınan Sahne Modu isteği (`IntentRelaunch`).
+        if defaults.bool(forKey: IntentRelaunch.stageOnLaunchKey) {
+            defaults.removeObject(forKey: IntentRelaunch.stageOnLaunchKey)
+            Task { @MainActor [weak stage] in
+                try? await Task.sleep(for: .milliseconds(800))
+                stage?.open()
+            }
+        }
         // Işık güç bütçesine abone olduktan sonra: ilk bütçe hemen yayınlanır.
         Task { await power.start() }
         nowPlaying.start()
