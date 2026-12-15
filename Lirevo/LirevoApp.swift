@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import AppKit
 import Core
 import SwiftUI
 
@@ -7,6 +8,13 @@ import SwiftUI
 @main
 struct LirevoApp: App {
     @State private var environment = AppEnvironment()
+
+    init() {
+        // Kestirmeler ya da Siri uygulamayı kapalıyken başlatınca macOS onu "yalnız arka plan" (BackgroundOnly) süreç
+        // olarak açar: menü tıklamaya yanıt vermez, ekran saati kısılır (M7-T6 elle test bulgusu). Her açılışta normal
+        // menü çubuğu uygulamasına (LSUIElement = accessory) çevrilir.
+        NSApplication.shared.setActivationPolicy(.accessory)
+    }
 
     var body: some Scene {
         MenuBarExtra {
