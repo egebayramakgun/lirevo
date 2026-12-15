@@ -26,7 +26,7 @@ import Testing
 
         controller.playbackChanged(.paused)
         #expect(controller.rim.isVisible)          // hemen gizlenmez
-        try await Task.sleep(for: .milliseconds(400))
+        await waitUntil { !controller.rim.isVisible }
         #expect(!controller.rim.isVisible)
         #expect(controller.screens.values.allSatisfy { !$0.isActive })   // gizliyken çizim yok
     }

@@ -82,7 +82,7 @@ import Testing
         c.lyricsReady(Self.document("A"))
         let panel = try #require(c.windows.allPanels.first)
         panel.contentView?.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(400))
+        await waitUntil { (Self.metalView(in: panel.contentView)?.frameCount ?? 0) > 5 }
         let view = try #require(Self.metalView(in: panel.contentView), "\(style): Metal görünümü yok")
         let playing = view.frameCount
         #expect(playing > 5, "çalarken kare üretilmedi (\(playing))")
@@ -229,7 +229,7 @@ import Testing
         c.lyricsReady(Self.document("A"))
         c.playbackChanged(.paused, trackID: "A")
         #expect(c.windows.isVisible && !c.model.isPlaying)            // hemen gizlenmez, zaman donar
-        try await Task.sleep(for: .milliseconds(400))
+        await waitUntil { !c.windows.isVisible }
         #expect(!c.windows.isVisible)
         c.playbackChanged(.playing, trackID: "A")
         #expect(c.windows.isVisible)

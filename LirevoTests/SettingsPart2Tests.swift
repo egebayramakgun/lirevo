@@ -88,7 +88,7 @@ import Testing
         let c = VisibilityCoordinator(eventBus: EventBus(), defaults: d) { outputs.append($0) }
         c.preview(seconds: 0.2)
         #expect(c.policy.state == .desktopVisible && outputs.last?.preview == true)
-        try await Task.sleep(for: .milliseconds(400))
+        await waitUntil { c.policy.state == .idle }
         #expect(c.policy.state == .idle && outputs.last?.preview == false)
 
         let overlay = OverlayController(eventBus: EventBus(), idleDelay: .seconds(30), defaults: defaults())
