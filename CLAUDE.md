@@ -74,7 +74,7 @@ xcodebuild -project Lirevo.xcodeproj -scheme Lirevo -destination 'platform=macOS
 swift build --package-path LirevoKit -c release --product LirevoKit && (cd LirevoKit && python3 Scripts/check_realtime_path.py)
 
 # Fisheye CPU ölçümü (Sahne Modu koşulları, 15 sn; ekranı kaplar, Esc çıkar)
-xcodebuild -project Lirevo.xcodeproj -scheme Lirevo -configuration Release -destination 'platform=macOS,arch=arm64' -derivedDataPath build/bench "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) LIREVO_BENCH" build && build/bench/Build/Products/Release/Lirevo.app/Contents/MacOS/Lirevo -LirevoFisheyeBench YES
+xcodebuild -project Lirevo.xcodeproj -scheme Lirevo -configuration Release -destination 'platform=macOS,arch=arm64' -derivedDataPath build/bench.noindex "SWIFT_ACTIVE_COMPILATION_CONDITIONS=\$(inherited) LIREVO_BENCH" build && build/bench.noindex/Build/Products/Release/Lirevo.app/Contents/MacOS/Lirevo -LirevoFisheyeBench YES
 
 # Söz isabet raporu (LRCLIB'e karşı 200 parçalık korpus; ağ gerekir, ~3 dk)
 swift run --package-path Tools/LirevoBench -c release LirevoBench lrclib --out Tools/LirevoBench/Results/lrclib-$(date +%F).json
@@ -86,8 +86,10 @@ swift run --package-path Tools/LirevoBench -c release LirevoBench symbols --out 
 log stream --level debug --predicate 'subsystem BEGINSWITH "app.lirevo"'
 
 # CI ile aynı koşullar (takım yok, ad-hoc imza, uyarılar hata). Ayrı DerivedData: aksi halde Debug uygulamasının
-# üstüne imzasız derler; Kestirmeler (linkd) takım kimliği olmayan uygulamaya bağlanmaz.
-xcodebuild -project Lirevo.xcodeproj -scheme Lirevo -destination 'platform=macOS,arch=arm64' -derivedDataPath build/ci CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= LIREVO_STRICT_WARNINGS=YES test -only-testing:LirevoTests
+# üstüne imzasız derler; Kestirmeler (linkd) takım kimliği olmayan uygulamaya bağlanmaz. `.noindex` uzantısı
+# klasörü Spotlight'tan gizler; sondaki `lsregister -u` test kopyasını LaunchServices'ten siler (yoksa Spotlight'ta ve
+# Kestirmeler'de birden çok Lirevo görünür, Kestirmeler imzasız kopyayı seçebilir).
+xcodebuild -project Lirevo.xcodeproj -scheme Lirevo -destination 'platform=macOS,arch=arm64' -derivedDataPath build/ci.noindex CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= LIREVO_STRICT_WARNINGS=YES test -only-testing:LirevoTests; /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -u build/ci.noindex/Build/Products/Debug/Lirevo.app
 ```
 CI (`.github/workflows/ci.yml`) `xcode-27` runner'ında çalışır; arayüz testleri (`LirevoUITests`) yalnız yerelde çalıştırılır.
 Komutlar proje kuruldukça güncellenir; değişirse bu bölümü düzelt.
