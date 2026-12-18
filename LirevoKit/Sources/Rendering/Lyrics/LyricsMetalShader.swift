@@ -13,6 +13,7 @@
 /// - Kelime (`word*`): satır dokusundan tek kelimenin kutusu; konum, ölçek, dönme, eğiklik, mip bulanıklığı ve
 ///   yönlü/radyal hareket bulanıklığıyla (Odak stili).
 /// - Kâğıt (`paper*`): Kolaj'ın eğik, yamuk ve tırtıklı şeridi ve gölgesi.
+/// - Şekil (`shape*`): Takımyıldız'ın bağlantı çizgileri ve nişangâhı.
 /// - `lyricsScrim`: metnin arkasındaki koyu, kenarda saydam eliptik zemin.
 ///
 /// Renkler gama (sRGB) uzayında, çıktı önceden çarpılmış alfa.
@@ -414,6 +415,80 @@ enum LyricsMetalShader {
         float a = clamp(d + 0.5, 0.0, 1.0) * paper.opacity * paper.color.a;
         float grain = 0.95 + 0.05 * paperHash(floor(p.x / 2.0) * 31.0 + floor(p.y / 2.0), paper.seed);
         float4 result = float4(paper.color.rgb * grain * a, a) * edgeFade(in.position.y, frame.viewSize.y);
+        if (result.a <= 0.0) { discard_fragment(); }
+        return result;
+    }
+
+    // MARK: Şekiller (Takımyıldız: çizgi, nokta, nişangâh)
+
+    struct ShapeUniforms {
+        float2 a;            // çizgi başı / nokta ve nişangâh merkezi (piksel)
+        float2 b;            // çizgi sonu
+        float thickness;     // çizgi kalınlığı (piksel)
+        float radius;        // nokta ya da nişangâh yarıçapı (piksel)
+        float opacity;
+        float mode;          // 0: çizgi, 1: nişangâh
+        float4 color;
+        float4 accent;       // nişangâh merkezindeki parıltı
+    };
+
+    struct ShapeOut {
+        float4 position [[position]];
+        float2 p;
+    };
+
+    vertex ShapeOut shapeVertex(uint vid [[vertex_id]],
+                                constant FrameUniforms &frame [[buffer(0)]],
+                                constant ShapeUniforms &shape [[buffer(1)]]) {
+        float2 corner = float2(vid & 1, (vid >> 1) & 1);
+        float extent = max(shape.thickness, shape.radius * 1.5) + 2.0;
+        float2 low = min(shape.a, shape.b) - extent, high = max(shape.a, shape.b) + extent;
+        float2 p = mix(low, high, corner);
+        ShapeOut out;
+        out.position = float4(p.x / frame.viewSize.x * 2.0 - 1.0, 1.0 - p.y / frame.viewSize.y * 2.0, 0.0, 1.0);
+        out.p = p;
+        return out;
+    }
+
+    static float segmentDistance(float2 p, float2 a, float2 b) {
+        float2 ab = b - a;
+        float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-4), 0.0, 1.0);
+        return length(p - (a + ab * t));
+    }
+
+    /// Çizgi: kenarı yumuşatılmış kapsül. Nişangâh: ince çember, ortası boş artı çizgileri ve merkezde dört köşeli
+    /// küçük yıldız (vurgu renginde, hafif parıltılı).
+    fragment float4 shapeFragment(ShapeOut in [[stage_in]],
+                                  constant FrameUniforms &frame [[buffer(0)]],
+                                  constant ShapeUniforms &shape [[buffer(1)]]) {
+        float4 result = float4(0.0);
+        if (shape.mode < 0.5) {
+            float d = segmentDistance(in.p, shape.a, shape.b);
+            float a = clamp(shape.thickness * 0.5 - d + 0.5, 0.0, 1.0) * shape.color.a * shape.opacity;
+            result = float4(shape.color.rgb * a, a);
+        } else {
+            float2 q = in.p - shape.a;
+            float r = length(q);
+            float R = shape.radius;
+            float w = shape.thickness * 0.5;
+            float ring = clamp(w - abs(r - R) + 0.5, 0.0, 1.0);
+            // Artı: çemberin içinden dışına uzanan dört kısa çizgi (merkez boş).
+            float lineMask = 0.0;
+            if (r > R * 0.5 && r < R * 1.45) {
+                lineMask = max(clamp(w - abs(q.x) + 0.5, 0.0, 1.0), clamp(w - abs(q.y) + 0.5, 0.0, 1.0));
+            }
+            float stroke = max(ring, lineMask) * shape.color.a;
+            // Dört köşeli yıldız: iki ince eşkenar dörtgen + yumuşak parıltı.
+            float2 aq = abs(q) / (R * 0.32);
+            float star = clamp(1.0 - min(aq.x + aq.y * 4.0, aq.y + aq.x * 4.0), 0.0, 1.0);
+            float glow = exp(-r / (R * 0.22)) * 0.6;
+            float sparkle = max(star, glow) * shape.accent.a;
+            float a = max(stroke, sparkle);
+            float3 rgb = (shape.color.rgb * stroke + shape.accent.rgb * sparkle) / max(stroke + sparkle, 1e-4);
+            a *= shape.opacity;
+            result = float4(rgb * a, a);
+        }
+        result *= edgeFade(in.position.y, frame.viewSize.y);
         if (result.a <= 0.0) { discard_fragment(); }
         return result;
     }

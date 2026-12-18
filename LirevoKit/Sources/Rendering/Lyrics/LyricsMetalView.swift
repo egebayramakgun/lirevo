@@ -17,6 +17,8 @@ public enum LyricsStyle: String, Sendable, CaseIterable {
     case focus
     /// Kolaj (M7S-T2): aynı yığın, odak kelimesi kâğıt şeritte, `CollageStack`.
     case collage
+    /// Takımyıldız (M7S-T3): kelimeler çizgiyle bağlı düğümler, `ConstellationLayout`.
+    case constellation
 
     /// Metal ile çizilen stiller (`MetalLyricsView`); diğerleri SwiftUI.
     public var isMetal: Bool { self != .visual }

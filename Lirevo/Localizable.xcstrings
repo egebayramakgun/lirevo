@@ -806,6 +806,22 @@
         }
       }
     },
+    "Constellation" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Constellation"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Takımyıldız"
+          }
+        }
+      }
+    },
     "Continue" : {
       "localizations" : {
         "en" : {

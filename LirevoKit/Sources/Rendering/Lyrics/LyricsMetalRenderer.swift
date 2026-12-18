@@ -161,11 +161,14 @@ public final class LyricsMetalRenderer {
     private let shipIconPipeline: MTLRenderPipelineState
     let wordPipeline: MTLRenderPipelineState
     let paperPipeline: MTLRenderPipelineState
+    let shapePipeline: MTLRenderPipelineState
     let iconTextures: IconTextures
     /// Satır stilleri (Fisheye, Ship) ve kelime stilleri (Odak: büyük yazı) ayrı önbellekte.
     private var lineCache = LineTextureCache()
     /// Kelime stillerinin (Odak, Kolaj) dokuları: kelimeler ayrı sıralarda (`isolatedWords`).
     var heroCache: (key: CacheKey?, entries: [Int: (raster: LyricLineRaster, pad: Float, texture: MTLTexture)]) = (nil, [:])
+    /// Takımyıldız yerleşimleri (satır başına; doku anahtarı ve görünüm boyutu değişince boşalır).
+    var constellationCache: (key: CacheKey?, size: SIMD2<Float>, entries: [Int: (layout: ConstellationLayout.Result, extras: [Float])]) = (nil, .zero, [:])
     private let timings = OSAllocatedUnfairLock(initialState: [Double]())
 
     /// Satır dokuları: geçerlilik anahtarı + satır indeksine göre dokular.
@@ -214,6 +217,7 @@ public final class LyricsMetalRenderer {
         shipIconPipeline = try pipeline("shipIconVertex", "shipIconFragment")
         wordPipeline = try pipeline("wordVertex", "wordFragment")
         paperPipeline = try pipeline("paperVertex", "paperFragment")
+        shapePipeline = try pipeline("shapeVertex", "shapeFragment")
         iconTextures = IconTextures(device: device, queue: queue)
     }
 
@@ -264,8 +268,13 @@ public final class LyricsMetalRenderer {
 
         let frame = timeline.frame(at: time)
         let lines = timeline.lines
-        // Odak ve Kolaj: kelime zamanı olan satırlarda kelime yığını; kelimesiz satırda (senkronsuz söz) sade kayan satırlar.
-        if style.isWordStack, FocusStack.currentLine(lines, time: time).map({ !lines[$0].words.isEmpty }) ?? true {
+        // Odak, Kolaj ve Takımyıldız: kelime zamanı olan satırlarda kelime yığını; kelimesiz satırda (senkronsuz söz) sade kayan satırlar.
+        if style.isWordStyle, FocusStack.currentLine(lines, time: time).map({ !lines[$0].words.isEmpty }) ?? true {
+            if style == .constellation {
+                encodeConstellation(encoder, frameUniforms: frameUniforms, timeline: timeline, frame: frame, colors: colors,
+                                    appearance: appearance, pixels: pixels, scale: scale, icons: icons)
+                return
+            }
             encodeWordStack(encoder, style: style, frameUniforms: frameUniforms, timeline: timeline, frame: frame,
                             colors: colors, appearance: appearance, pixels: pixels, scale: scale, icons: icons)
             return

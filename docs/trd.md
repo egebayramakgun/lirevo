@@ -10,7 +10,7 @@
 |---|---|---|
 | Dil | Swift 6 (strict concurrency) | `actor` tabanlı servisler |
 | UI | SwiftUI + AppKit | `MenuBarExtra(.window)`, ayar penceresi SwiftUI; overlay pencereleri AppKit `NSPanel` |
-| Render | Metal (`CAMetalLayer`) + SwiftUI | Işık çerçevesi ile Fisheye, Ship, Odak ve Kolaj söz stilleri saf Metal; Visual SwiftUI. **Shader yerleşimi (kullanıcı kararı, 2026-11-30, "karma")**: saf Metal shader'lar `Rendering` paketinde Swift metni olarak durur ve çalışma zamanında bir kez derlenir (`MTLDevice.makeLibrary(source:)`); `swift test` ve CI'da Metal Toolchain gerekmez, GPU testleri paket testlerinde koşar. SwiftUI `[[stitchable]]` shader'ı gerekirse `.metal` dosyası olarak uygulama hedefine girer ve CI'ya Metal Toolchain adımı eklenir; M5-T10'dan sonra böyle bir shader yok (Fisheye SwiftUI `distortionEffect` yolu CPU ölçütünü karşılamadı, Metal'e geçildi — kullanıcı kararı 2026-12-02, `docs/manual_tests/M5.md`) |
+| Render | Metal (`CAMetalLayer`) + SwiftUI | Işık çerçevesi ile Fisheye, Ship, Odak, Kolaj ve Takımyıldız söz stilleri saf Metal; Visual SwiftUI. **Shader yerleşimi (kullanıcı kararı, 2026-11-30, "karma")**: saf Metal shader'lar `Rendering` paketinde Swift metni olarak durur ve çalışma zamanında bir kez derlenir (`MTLDevice.makeLibrary(source:)`); `swift test` ve CI'da Metal Toolchain gerekmez, GPU testleri paket testlerinde koşar. SwiftUI `[[stitchable]]` shader'ı gerekirse `.metal` dosyası olarak uygulama hedefine girer ve CI'ya Metal Toolchain adımı eklenir; M5-T10'dan sonra böyle bir shader yok (Fisheye SwiftUI `distortionEffect` yolu CPU ölçütünü karşılamadı, Metal'e geçildi — kullanıcı kararı 2026-12-02, `docs/manual_tests/M5.md`) |
 | Ses | Core Audio process tap (`CATapDescription`, macOS 14.2+) | Ekran kaydı izni gerektirmez |
 | DSP | Accelerate / vDSP | FFT, spektral akı |
 | Dil işleme | NaturalLanguage (`NLEmbedding`, `NLTokenizer`), `CFStringTokenizer` | Sembol eşleme, hece, romanizasyon |
@@ -401,6 +401,9 @@ struct SceneFrame: Sendable {
   - Odak kelimesinin altında kâğıt şerit ve gölgesi (`paper*` shader'ı, kelime başına iki dörtgen): kenar eğimleri ve tırtıklar kelimeden türetilen tohumla, yüzeyde hafif doku.
   - Kelime dörtgeni dönme ve eğiklikle çizilir (`wordVertex`), şerit aynı dönüşümle. Açı/eğiklik/kayma kelimeden türetilir.
   - Şerit rengi vurgunun krem kâğıda doğru pastel hâli; göreli parlaklık en az 0,4, üstündeki yazı kontrastı yüksek olan (koyu mürekkep ya da söz rengi).
+- `Takımyıldız` (M7S-T3, `Rendering/Lyrics/Constellation.swift`): aynı boşluklu kelime dokuları; `ConstellationLayout` satırın düğüm yerleşimini bir kez hesaplar (önbellekte, görünüm boyutu ve simge payı değişince yenilenir), `ConstellationState` kare durumunu verir (saf).
+  - Yerleşim: soldan sağa iki seviyeli dalga. Her kelime, aktif boyuyla bile, aynı seviyedeki önceki kelimelerin küçülmüş kutularına değmeyecek kadar sağa konur; sağ kenarda alt sıranın soluna geçer. İlk deneme (açı + mesafe aramalı serbest zikzak) uzun satırlarda kelimeleri dağıtıp okuma sırasını bozuyordu.
+  - Çizgi ve nişangâh `shape*` shader'ı (kapsül uzaklığı; nişangâh çember + artı + yıldız). Çizgiler düğüm kutularının (yazı + simge) dışında kırpılır.
 - `estimated` kalitede kelime geçişi yumuşak dolma; `exact` kalitede keskin yanma.
 - Hareketi Azalt açıksa: 3D ve lens kapalı, yalnız renk geçişi.
 

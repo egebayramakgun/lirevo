@@ -100,8 +100,8 @@ enum CollageStack {
 }
 
 extension LyricsStyle {
-    /// Kelime yığını stilleri (`FocusStack` yerleşimi, kelime başına dörtgen).
-    var isWordStack: Bool { self == .focus || self == .collage }
+    /// Kelime stilleri (kelime başına dörtgen; Odak ve Kolaj `FocusStack` yığını, Takımyıldız düğümler).
+    var isWordStyle: Bool { self == .focus || self == .collage || self == .constellation }
 }
 
 extension LyricsMetalRenderer {

@@ -25,7 +25,7 @@ Menü çubuğu paneli
 ├─ Şimdi çalıyor (kapak, başlık, sanatçı, ◀◀ ▶ ▶▶)
 ├─ Sahneler (yatay kaydırılan kartlar)
 ├─ Hızlı geçişler: Işık · Sözler · Kart · Sahne Modu
-├─ Söz stili: Ship · Fisheye · Visual · Odak · Kolaj (dörde kadar tek sıra, fazlası 3 sütunlu ızgara)
+├─ Söz stili: Ship · Fisheye · Visual · Odak · Kolaj · Takımyıldız (dörde kadar tek sıra, fazlası 3 sütunlu ızgara)
 ├─ Senkron: kaydırıcı ±2 sn
 └─ Ayarlar… · Sistem Durumu · Çıkış
 
@@ -169,9 +169,11 @@ Kodda karşılıkları (`Scene.builtins`, M6-T3):
 | Visual | Düz 2–3 satır, ortalı | Vurgu rengi + yanında simge pop (yay, 220 ms) | Söz rengi; simge söz rengi %40 (satır bitince) | İkincil; simge ikincil renk %35, 0.85× |
 | Odak (M7S-T1) | Satırın söylenen kelimeleri dikey yığın; odak noktası görünüm yüksekliğinin %60'ı, kelimeler eksenin sırayla iki yanına (%14) dağılır. Yığın satır başına: yeni satırın ilk kelimesinde önceki satır 350 ms'de yukarı çıkıp söner | Tek başına, söz boyunun 1,6 katı, vurgu rengi, hafif parıltı. Gelişte vuruş 1,18 → 1 (200 ms; `estimated` 1,1, 240 ms) ve radyal hareket bulanıklığı (120 ms; `estimated` 200 ms, daha hafif) | Yay ile (response 0,22) yukarı itilir; ölçek ~0,63 / 0,46 / 0,37, solar, mip bulanıklığı (bir önceki yarım düzey, sonra her basamakta bir); itilirken dikey hareket bulanıklığı. En çok 3 önceki kelime; renk söz renginden ikincile | Görünmez (zamanı gelince belirir) |
 | Kolaj (M7S-T2) | Odak'ın yığını, en çok 3 kelime; odak noktası yüksekliğin %62'si. Her kelime ±2–6° eğik, kabaca beşte biri italik görünümde, eksenin iki yanına (%10) kayık; hepsi kelimeden türetilir | Söz boyunun 1,4 katı, en az kalın; vurgu renginin krem kâğıda doğru pastel hâli bir şeritte (kenarları yamuk ve tırtıklı, sağ altta gölge), şerit üstünde koyu mürekkep (≥ 4,5:1; koyu vurguda şerit en az 0,4 göreli parlaklığa açılır). Yapıştırma vuruşu 1,14 → 1 (160 ms; `estimated` 1,08, 200 ms), anında belirir | Şerit itilirken söner (derinlik 0,3'te), kelime çıplak; ölçek ~0,74 / 0,62, söz renginden ikincile, bulanıklık yok | Görünmez |
+| Takımyıldız (M7S-T3) | Her satır bir takımyıldız: söylenen her kelime bir düğüm, öncekine ince çizgiyle bağlı (çizgi düğüm kutularının dışında başlar ve biter, uçlarında küçük nokta, 140 ms'de uzar). Okunurluk için soldan sağa iki seviyeli dalga (seviye ±0,45–0,6 sıra; arada bir aynı seviye); sağ kenarda metin gibi alt sıranın soluna geçer, sıralar arasında çizgi yok. Yerleşim satırdan türetilir; sığmazsa bütünüyle küçülür. Yeni satırda önceki takımyıldız 350 ms'de söner | Söz boyunun 1,5 katı, söz renginde, hafif vurgu parıltısı; üstünde nişangâh (çember, ortası boş artı, merkezde vurgu renginde dört köşeli yıldız) öncekinden yayla kayar (0,35 / 0,8). `exact` 60 ms'de, `estimated` kelime süresinin ilk yarısında belirir | Sonraki kelime başlayınca yayla 0,5× (bir-iki kelimelik satırda 0,8×) ve %60 opaklık | Görünmez (zamanı gelince düğüm ve çizgi doğar) |
 
 - Kelime "yanma" animasyonu: `exact/aligned` → 60 ms renk geçişi + soldan sağa maske. `estimated` → kelime süresi boyunca soldan sağa dolma (karaoke dolgusu), keskin geçiş yok.
 - Visual'da simge eşleşen kelimenin hemen sağında, satır boyunca yeri ayrılı (çıkınca kelimeler kaymaz). Söylenmeden önce soluk görünür; gizli olsaydı satır ortasında boşluk kalırdı (M5-T12 ek işi, 2026-12-12).
+- Takımyıldız: simge kelimenin sağında; yerleşim simgeye yer ayırır. Hareketi Azalt: çizgi uzaması, küçülme yayı ve nişangâh kayması yok, düğüm ve çizgi 240 ms'de belirir.
 - Kolaj: simge şeridin sağında, şerit renginde (emoji kendi renginde). Hareketi Azalt: açı, eğiklik ve vuruş yok, düz şerit.
 - Odak: simge kelimenin sağında, kelimeyle birlikte küçülür ve solar (odakta vurgu renginde pop). Kelimesiz satırda (senkronsuz söz) Fisheye'ın sade kayan satırları. Hareketi Azalt: vuruş, yay ve hareket bulanıklığı yok, yalnız önceki iki kelime, yeni kelime 240 ms'de belirir; geride kalanların sabit bulanıklığı kalır.
 - Satır geçişi: 320 ms, spring (response 0.45, damping 0.85).

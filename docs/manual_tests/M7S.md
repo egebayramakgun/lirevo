@@ -47,3 +47,24 @@ Elle (kullanıcı). Kelime zamanlı sözü olan bir şarkı çal.
 ### Sonuçlar
 
 Kullanıcı, 2026-12-18: ✅ 1–9 sorunsuz ("All good").
+
+## M7S-T3 — Takımyıldız stili
+
+Otomatik (`swift test --package-path LirevoKit`):
+- `ConstellationTests`: yerleşimde çakışma yok ve okuma soldan sağa (3, 6, 12, 20 kelime), kararlı yerleşim, uzun satırın sığması, kare durumu (düğüm boyu/opaklığı, çizgi uzaması, nişangâh kayması), önceki satırın sönmesi, Hareketi Azalt.
+- `ConstellationSnapshotTests`: yerleşmiş, geçiş anı, uzun satır (iki sıra), Hareketi Azalt, simgeler (`Snapshots/constellation-*.png`); Sahne boyutunda GPU medyanı < 2 ms.
+
+Elle (kullanıcı). Kelime zamanlı sözü olan bir şarkı çal. **Asıl soru okunurluk**: rahat okunmuyorsa bu stili kaldırırız.
+1. Stil seçici iki dolu sıra mı (Ship · Fisheye · Visual / Odak · Kolaj · Takımyıldız)? "Takımyıldız" sığıyor mu? Takımyıldız'ı seç.
+2. Kelimeler belirdikçe öncekine ince bir çizgiyle bağlanıp yukarı-aşağı bir dalga çiziyor mu? Aktif kelime büyük, üstünde nişangâh var mı; nişangâh yeni kelimeye kayıyor mu?
+3. Şarkıyı takip ederken sözleri rahat okuyabiliyor musun? Göz nereye bakacağını kaybediyor mu?
+4. Uzun satırda alt sıraya geçiş anlaşılır mı?
+5. Yeni satır başlayınca eski takımyıldız sönüp yenisi başlıyor mu? Bir-iki kelimelik satırlar ortada büyük mü?
+6. Kelime simgeleri açıkken simge kelimenin sağında, başka bir kelimeye binmeden mi duruyor?
+7. Hareketi Azalt açıkken kayma ve uzama olmadan, yalnız belirerek mi çalışıyor?
+8. Konum ve boyut (S–XL) değişince bir şey pencereden kesiliyor mu? Sahne Modu'nda dengeli mi?
+9. ⌃⌥⌘L Kolaj → Takımyıldız → Ship sırasıyla dolaşıyor mu? Kestirmeler'deki "Söz Stilini Değiştir" listesinde Takımyıldız var mı?
+
+### Sonuçlar
+
+_(kullanıcı sonuçları bekleniyor)_

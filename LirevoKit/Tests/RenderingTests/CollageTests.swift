@@ -12,8 +12,8 @@ struct CollageTests {
     static var lines: [LyricLine] { GPUSuites.VisualLyricsSnapshotTests.lines }
 
     @Test func styleSetting() {
-        #expect(LyricsStyle(setting: "collage") == .collage && LyricsStyle.collage.isMetal && LyricsStyle.collage.isWordStack)
-        #expect(!LyricsStyle.fisheye.isWordStack && LyricsStyle.focus.isWordStack)
+        #expect(LyricsStyle(setting: "collage") == .collage && LyricsStyle.collage.isMetal && LyricsStyle.collage.isWordStyle)
+        #expect(!LyricsStyle.fisheye.isWordStyle && LyricsStyle.focus.isWordStyle && LyricsStyle.constellation.isWordStyle)
     }
 
     /// Yığında en çok 3 kelime: odak + iki önceki; bulanıklık yok.

@@ -131,6 +131,8 @@ public struct LyricsAppearance: Sendable, Equatable {
         case .focus: fontSize * 7.5
         // Kolaj: şeritli odak kelimesi + yukarıda iki kelime (CollageStack.anchor ile).
         case .collage: fontSize * 6.5
+        // Takımyıldız: zikzak ve alt sıralar için alan.
+        case .constellation: fontSize * 7
         }
     }
 }

@@ -52,10 +52,10 @@ enum ToggleAction: String, AppEnum {
 }
 
 enum LyricsStyleChoice: String, AppEnum {
-    case ship, fisheye, visual, focus, collage, next
+    case ship, fisheye, visual, focus, collage, constellation, next
     static let typeDisplayRepresentation: TypeDisplayRepresentation = "Lyrics style"
     static let caseDisplayRepresentations: [LyricsStyleChoice: DisplayRepresentation] = [
-        .ship: "Ship", .fisheye: "Fisheye", .visual: "Visual", .focus: "Focus", .collage: "Collage", .next: "Next style",
+        .ship: "Ship", .fisheye: "Fisheye", .visual: "Visual", .focus: "Focus", .collage: "Collage", .constellation: "Constellation", .next: "Next style",
     ]
 
     var style: LirevoScene.Lyrics.Style? {
@@ -65,6 +65,7 @@ enum LyricsStyleChoice: String, AppEnum {
         case .visual: .visual
         case .focus: .focus
         case .collage: .collage
+        case .constellation: .constellation
         case .next: nil
         }
     }

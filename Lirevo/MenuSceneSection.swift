@@ -124,6 +124,17 @@ struct ScenePreview: View {
                     .overlay(bar(26, .black.opacity(0.6), 3))
                     .rotationEffect(.degrees(-4))
             }
+        case .constellation:
+            ZStack {
+                Path { p in
+                    p.move(to: CGPoint(x: 4, y: 14)); p.addLine(to: CGPoint(x: 18, y: 4)); p.addLine(to: CGPoint(x: 32, y: 14))
+                }
+                .stroke(.white.opacity(0.35), lineWidth: 1)
+                Circle().fill(.white.opacity(0.5)).frame(width: 4).position(x: 4, y: 14)
+                Circle().fill(.white.opacity(0.5)).frame(width: 4).position(x: 18, y: 4)
+                Circle().fill(accent).frame(width: 6).position(x: 32, y: 14)
+            }
+            .frame(width: 36, height: 18)
         }
     }
 
@@ -170,6 +181,7 @@ struct StylePicker: View {
 
     static let options: [(LirevoScene.Lyrics.Style, LocalizedStringKey)] = [
         (.ship, "Ship"), (.fisheye, "Fisheye"), (.visual, "Visual"), (.focus, "Focus"), (.collage, "Collage"),
+        (.constellation, "Constellation"),
     ]
 
     static var columns: [GridItem] {
