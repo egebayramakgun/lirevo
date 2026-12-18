@@ -117,6 +117,13 @@ struct ScenePreview: View {
                 bar(22, .white.opacity(0.45), 3).offset(x: 6)
                 bar(40, accent, 5)
             }
+        case .collage:
+            VStack(spacing: 4) {
+                bar(20, .white.opacity(0.45), 3).offset(x: 6)
+                RoundedRectangle(cornerRadius: 1).fill(accent.opacity(0.75)).frame(width: 38, height: 10)
+                    .overlay(bar(26, .black.opacity(0.6), 3))
+                    .rotationEffect(.degrees(-4))
+            }
         }
     }
 
@@ -162,7 +169,7 @@ struct StylePicker: View {
     let onSelect: (LirevoScene.Lyrics.Style) -> Void
 
     static let options: [(LirevoScene.Lyrics.Style, LocalizedStringKey)] = [
-        (.ship, "Ship"), (.fisheye, "Fisheye"), (.visual, "Visual"), (.focus, "Focus"),
+        (.ship, "Ship"), (.fisheye, "Fisheye"), (.visual, "Visual"), (.focus, "Focus"), (.collage, "Collage"),
     ]
 
     static var columns: [GridItem] {

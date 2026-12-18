@@ -17,16 +17,38 @@ enum FocusStack {
     static let heroScale: CGFloat = 1.6
     /// Odak noktası (görünüm yüksekliğinin oranı, üstten): yığın yukarıda büyüdüğü için ortanın altında.
     static let anchor: CGFloat = 0.6
-    /// Bu derinlikten sonra kelime tamamen sönmüş olur (3 önceki kelime görünür).
-    static let maxDepth = 4.0
-    static let reduceMotionDepth = 3.0
+    /// Yığının stile göre ayarları (Odak, Kolaj aynı yerleşimi kullanır).
+    struct Config: Equatable {
+        /// Bu derinlikte kelime tamamen sönmüş olur.
+        var maxDepth: Double
+        var reduceMotionDepth: Double
+        /// Basamak başına solma.
+        var fadeStep: Double
+        var punchExact: (amount: Double, duration: Double)
+        var punchEstimated: (amount: Double, duration: Double)
+        var motionBlur: Bool
+        /// Yeni kelimenin belirme süresi (exact, estimated).
+        var appear: (exact: Double, estimated: Double)
+
+        static func == (a: Config, b: Config) -> Bool {
+            a.maxDepth == b.maxDepth && a.reduceMotionDepth == b.reduceMotionDepth && a.fadeStep == b.fadeStep
+                && a.punchExact == b.punchExact && a.punchEstimated == b.punchEstimated && a.motionBlur == b.motionBlur
+                && a.appear == b.appear
+        }
+
+        /// Odak: 3 önceki kelime, güçlü vuruş, hareket bulanıklığı.
+        static let focus = Config(maxDepth: 4, reduceMotionDepth: 3, fadeStep: 0.18, punchExact: (0.18, 0.2),
+                                  punchEstimated: (0.1, 0.24), motionBlur: true, appear: (0.08, 0.14))
+        /// Kolaj (M7S-T2): 2 önceki kelime (yığında en çok 3), "yapıştırma" vuruşu 1,14 → 1, bulanıklık yok. Kâğıt
+        /// yarı saydam gelmez: neredeyse anında belirir.
+        static let collage = Config(maxDepth: 3, reduceMotionDepth: 3, fadeStep: 0.12, punchExact: (0.14, 0.16),
+                                    punchEstimated: (0.08, 0.2), motionBlur: false, appear: (0.02, 0.04))
+    }
+    static let maxDepth = Config.focus.maxDepth
     /// İtme yayı (kelime geçişleri hızlı; satır kaymasından çevik).
     static let response = 0.22
     static let damping = 0.86
     static let settle = 0.7
-    /// Yeni kelimenin vuruşu: 1,18 → 1 (exact), 1,1 → 1 (estimated, daha uzun ve yumuşak).
-    static let punchExact = (amount: 0.18, duration: 0.2)
-    static let punchEstimated = (amount: 0.1, duration: 0.24)
     /// Hareket bulanıklığının sürdüğü an (geçişin tepe noktası).
     static let motionBlurExact = 0.12
     static let motionBlurEstimated = 0.2
@@ -86,14 +108,15 @@ enum FocusStack {
     }
 
     /// Bu anda çizilecek kelimeler (arkadan öne: derinliği büyük olan önce).
-    static func items(lines: [LyricLine], time: TimeInterval, reduceMotion: Bool) -> [Item] {
+    static func items(lines: [LyricLine], time: TimeInterval, reduceMotion: Bool, config: Config = .focus) -> [Item] {
         guard let current = currentLine(lines, time: time) else { return [] }
-        var result = stack(line: current, lines: lines, time: time, reduceMotion: reduceMotion, exit: nil)
+        var result = stack(line: current, lines: lines, time: time, reduceMotion: reduceMotion, exit: nil, config: config)
         if current > 0 {
             let elapsed = time - start(of: lines[current])
             let limit = reduceMotion ? fadeDuration : exitDuration
             if elapsed < limit {
-                result += stack(line: current - 1, lines: lines, time: time, reduceMotion: reduceMotion, exit: elapsed / limit)
+                result += stack(line: current - 1, lines: lines, time: time, reduceMotion: reduceMotion, exit: elapsed / limit,
+                                config: config)
             }
         }
         return result.sorted { $0.depth > $1.depth }
@@ -101,7 +124,7 @@ enum FocusStack {
 
     /// Bir satırın başlamış kelimeleri. `exit`: satır yığından çıkıyor (0…1).
     private static func stack(line index: Int, lines: [LyricLine], time: TimeInterval, reduceMotion: Bool,
-                              exit: Double?) -> [Item] {
+                              exit: Double?, config: Config) -> [Item] {
         let words = lines[index].words
         // Çıkan satır: bütün kelimeleri başlamış sayılır (son hâliyle yukarı çıkar).
         let started = exit == nil ? words.prefix { $0.start <= time }.count : words.count
@@ -110,7 +133,7 @@ enum FocusStack {
         let estimated = newest.quality == .estimated
         let blurWindow = estimated ? motionBlurEstimated : motionBlurExact
         let sinceNewest = time - newest.start
-        let motion = reduceMotion || exit != nil ? 0 : max(0, 1 - sinceNewest / blurWindow) * (estimated ? 0.6 : 1)
+        let motion = reduceMotion || exit != nil || !config.motionBlur ? 0 : max(0, 1 - sinceNewest / blurWindow) * (estimated ? 0.6 : 1)
         var items: [Item] = []
         var depth = 0.0
         for w in stride(from: started - 1, through: 0, by: -1) {
@@ -124,16 +147,16 @@ enum FocusStack {
                 fade = 1 - exit
             }
             let d = depth + extra
-            var opacity = Self.opacity(d, reduceMotion: reduceMotion) * fade
+            var opacity = Self.opacity(d, reduceMotion: reduceMotion, config: config) * fade
             var punch = 1.0
             if w == started - 1, exit == nil {
                 let elapsed = time - words[w].start
                 if reduceMotion {
                     opacity *= min(max(elapsed / fadeDuration, 0), 1)
                 } else {
-                    let p = estimated ? punchEstimated : punchExact
+                    let p = estimated ? config.punchEstimated : config.punchExact
                     punch = 1 + p.amount * (1 - easeOut(elapsed / p.duration))
-                    opacity *= min(max(elapsed / (estimated ? 0.14 : 0.08), 0), 1)
+                    opacity *= min(max(elapsed / (estimated ? config.appear.estimated : config.appear.exact), 0), 1)
                 }
             }
             guard opacity > 0.002 else { continue }
@@ -144,11 +167,11 @@ enum FocusStack {
     }
 
     /// Derinliğe göre opaklık: odak 1; her basamakta solar, `maxDepth`'te sıfır.
-    static func opacity(_ depth: Double, reduceMotion: Bool = false) -> Double {
-        let limit = reduceMotion ? reduceMotionDepth : maxDepth
+    static func opacity(_ depth: Double, reduceMotion: Bool = false, config: Config = .focus) -> Double {
+        let limit = reduceMotion ? config.reduceMotionDepth : config.maxDepth
         guard depth > 0 else { return 1 }
-        if depth < limit - 1 { return 1 - 0.18 * depth }
-        return max(0, (1 - 0.18 * (limit - 1)) * (limit - depth))
+        if depth < limit - 1 { return 1 - config.fadeStep * depth }
+        return max(0, (1 - config.fadeStep * (limit - 1)) * (limit - depth))
     }
 
     /// Derinliğe göre ölçek: odak 1; bir önceki ~0,63, iki önceki ~0,46, üç önceki ~0,37.

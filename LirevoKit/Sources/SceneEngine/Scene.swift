@@ -36,7 +36,7 @@ public struct Scene: Codable, Sendable, Equatable, Identifiable {
 
     public struct Lyrics: Codable, Sendable, Equatable {
         public enum Style: String, Codable, Sendable, CaseIterable {
-            case ship, fisheye, visual, focus
+            case ship, fisheye, visual, focus, collage
 
             /// Eski `fisheyeVisual` (kaldırıldı, 2026-12-13) Fisheye olarak okunur.
             public init?(setting: String) {

@@ -18,7 +18,7 @@ Lirevo, Mac'inde çalan müziği bir sahneye dönüştüren bir menü çubuğu u
 
 ### Özellikler
 
-- **Kelime kelime şarkı sözleri**: dört stil (Ship, Fisheye, Visual, Odak), isteğe bağlı kelime simgeleriyle.
+- **Kelime kelime şarkı sözleri**: beş stil (Ship, Fisheye, Visual, Odak, Kolaj), isteğe bağlı kelime simgeleriyle.
 - **Ekran kenarı ışığı**: müzik senkronu, söze duyarlı, sabit ve nefes modları; notch uyumu; çoklu ekran.
 - **Cam oynatıcı kartı**: kapak, başlık, ilerleme ve oynatma kontrolleri.
 - **Albüm kapağından otomatik renkler**, istenirse elle renk seçimi.
@@ -97,7 +97,7 @@ Lirevo is a menu bar app that turns the music playing on your Mac into a scene. 
 
 ### Features
 
-- **Word-by-word lyrics** in four styles (Ship, Fisheye, Visual, Focus), with optional word icons.
+- **Word-by-word lyrics** in five styles (Ship, Fisheye, Visual, Focus, Collage), with optional word icons.
 - **Screen edge light**: music sync, lyric-reactive, static and breathing modes; notch-aware; multiple displays.
 - **Glass player card** with artwork, title, progress and playback controls.
 - **Automatic colors from album artwork**, or pick your own.

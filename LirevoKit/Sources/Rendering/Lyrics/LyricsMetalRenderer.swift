@@ -157,13 +157,15 @@ public final class LyricsMetalRenderer {
     private let fisheyePipeline: MTLRenderPipelineState
     private let shipPipeline: MTLRenderPipelineState
     private let scrimPipeline: MTLRenderPipelineState
-    private let iconPipeline: MTLRenderPipelineState
+    let iconPipeline: MTLRenderPipelineState
     private let shipIconPipeline: MTLRenderPipelineState
-    private let wordPipeline: MTLRenderPipelineState
-    private let iconTextures: IconTextures
+    let wordPipeline: MTLRenderPipelineState
+    let paperPipeline: MTLRenderPipelineState
+    let iconTextures: IconTextures
     /// Satır stilleri (Fisheye, Ship) ve kelime stilleri (Odak: büyük yazı) ayrı önbellekte.
     private var lineCache = LineTextureCache()
-    private var heroCache: (key: CacheKey?, entries: [Int: (raster: LyricLineRaster, pad: Float, texture: MTLTexture)]) = (nil, [:])
+    /// Kelime stillerinin (Odak, Kolaj) dokuları: kelimeler ayrı sıralarda (`isolatedWords`).
+    var heroCache: (key: CacheKey?, entries: [Int: (raster: LyricLineRaster, pad: Float, texture: MTLTexture)]) = (nil, [:])
     private let timings = OSAllocatedUnfairLock(initialState: [Double]())
 
     /// Satır dokuları: geçerlilik anahtarı + satır indeksine göre dokular.
@@ -173,7 +175,7 @@ public final class LyricsMetalRenderer {
     }
 
     /// Doku önbelleğinin geçerliliği (her karede karşılaştırılır; belgenin tamamı değil, kimliği).
-    private struct CacheKey: Equatable {
+    struct CacheKey: Equatable {
         var trackID: String
         var lineCount: Int
         var fontSize: CGFloat
@@ -211,6 +213,7 @@ public final class LyricsMetalRenderer {
         iconPipeline = try pipeline("fisheyeIconVertex", "fisheyeIconFragment")
         shipIconPipeline = try pipeline("shipIconVertex", "shipIconFragment")
         wordPipeline = try pipeline("wordVertex", "wordFragment")
+        paperPipeline = try pipeline("paperVertex", "paperFragment")
         iconTextures = IconTextures(device: device, queue: queue)
     }
 
@@ -261,10 +264,10 @@ public final class LyricsMetalRenderer {
 
         let frame = timeline.frame(at: time)
         let lines = timeline.lines
-        // Odak: kelime zamanı olan satırlarda kelime yığını; kelimesiz satırda (senkronsuz söz) sade kayan satırlar.
-        if style == .focus, FocusStack.currentLine(lines, time: time).map({ !lines[$0].words.isEmpty }) ?? true {
-            encodeFocus(encoder, frameUniforms: frameUniforms, timeline: timeline, frame: frame, colors: colors,
-                        appearance: appearance, pixels: pixels, scale: scale, icons: icons)
+        // Odak ve Kolaj: kelime zamanı olan satırlarda kelime yığını; kelimesiz satırda (senkronsuz söz) sade kayan satırlar.
+        if style.isWordStack, FocusStack.currentLine(lines, time: time).map({ !lines[$0].words.isEmpty }) ?? true {
+            encodeWordStack(encoder, style: style, frameUniforms: frameUniforms, timeline: timeline, frame: frame,
+                            colors: colors, appearance: appearance, pixels: pixels, scale: scale, icons: icons)
             return
         }
         guard let position = FisheyeScroll.position(lines: lines, frame: frame, reduceMotion: appearance.reduceMotion) else { return }
@@ -385,20 +388,6 @@ public final class LyricsMetalRenderer {
         u.fillX = word.x0 - u.feather / 2 + Float(frame.wordProgress) * (width + u.feather)
     }
 
-    /// Odak dokusu: kelimeler ayrı sıralarda, boşluklu (`LyricLineRaster.makeIsolated`).
-    private func isolatedWords(at index: Int, lines: [LyricLine], appearance: LyricsAppearance,
-                               key: CacheKey) -> (raster: LyricLineRaster, pad: Float, texture: MTLTexture) {
-        if key != heroCache.key { heroCache = (key, [:]) }
-        if let cached = heroCache.entries[index] { return cached }
-        let made = LyricLineRaster.makeIsolated(lines[index], fontSize: key.fontSize, scale: key.scale, appearance: appearance)
-        let entry = (made.raster, made.pad, makeTexture(made.raster))
-        if heroCache.entries.count > 6 {
-            for old in heroCache.entries.keys where abs(old - index) > 2 { heroCache.entries[old] = nil }
-        }
-        heroCache.entries[index] = entry
-        return entry
-    }
-
     /// `key` değişince önbellek boşalır. Satır `key.fontSize` ve `key.maxWidth` ile, `key.scale` piksel/pt'de çizilir.
     private func line(at index: Int, lines: [LyricLine], appearance: LyricsAppearance, key: CacheKey, iconSlots: Int,
                       cache: inout LineTextureCache) -> (raster: LyricLineRaster, texture: MTLTexture) {
@@ -421,98 +410,7 @@ public final class LyricsMetalRenderer {
         return (raster, texture)
     }
 
-    // MARK: Odak
-
-    /// Odak stili (M7S-T1): `FocusStack` yerleşimi, kelime başına bir dörtgen. Satırlar söz boyunun
-    /// `FocusStack.heroScale` katında rasterleştirilir; geride kalan kelimeler aynı dokunun mip düzeylerinden
-    /// küçülüp bulanıklaşır. Simge, eşleşen kelimenin sağında kelimeyle birlikte küçülür.
-    private func encodeFocus(_ encoder: MTLRenderCommandEncoder, frameUniforms: LyricsFrameUniforms, timeline: LyricsTimeline,
-                             frame: LyricsFrame, colors: LyricsColors, appearance: LyricsAppearance, pixels: SIMD2<Float>,
-                             scale: CGFloat, icons: LyricsIconSet?) {
-        let lines = timeline.lines
-        let items = FocusStack.items(lines: lines, time: frame.time, reduceMotion: appearance.reduceMotion)
-        guard !items.isEmpty else { return }
-        let rasterScale = scale * Self.focusSupersample
-        let key = CacheKey(trackID: timeline.document.trackID, lineCount: lines.count,
-                           fontSize: appearance.fontSize * FocusStack.heroScale,
-                           maxWidth: appearance.maxWidth * FocusStack.heroScale, scale: rasterScale,
-                           fontFamily: appearance.fontFamily, fontWeight: appearance.fontWeight)
-        let iconSet = icons?.trackID == timeline.document.trackID ? icons : nil
-        let toView = Float(scale / rasterScale)
-        let anchor = SIMD2(pixels.x / 2, pixels.y * Float(FocusStack.anchor))
-        // Yana kayma: yazı sütununun (en çok görünümün) %14'ü.
-        let spread = min(pixels.x, Float(appearance.maxWidth * scale)) * 0.14
-        let lyric = SIMD4(colors.lyric.float, 1), highlight = SIMD4(colors.highlight.float, 1)
-        let secondary = SIMD4(colors.secondary.float, 1)
-
-        var frameUniforms = frameUniforms
-        frameUniforms.lensRadius = .zero
-        frameUniforms.lensPower = 0
-        var iconDraws: [(uniforms: LyricsIconUniforms, texture: MTLTexture)] = []
-        encoder.setRenderPipelineState(wordPipeline)
-        encoder.setVertexBytes(&frameUniforms, length: MemoryLayout<LyricsFrameUniforms>.stride, index: 0)
-        encoder.setFragmentBytes(&frameUniforms, length: MemoryLayout<LyricsFrameUniforms>.stride, index: 0)
-        for item in items {
-            let entry = isolatedWords(at: item.line, lines: lines, appearance: appearance, key: key)
-            let raster = entry.raster, pad = entry.pad
-            guard raster.words.indices.contains(item.word) else { continue }
-            let w = raster.words[item.word]
-            let y0 = Float(w.row) * raster.rowHeight
-            // Kutu boşluğuyla birlikte (bulanıklık ve parıltı kutunun içinde kalır).
-            let box = SIMD2(w.x1 - w.x0 + pad * 2, raster.rowHeight) * toView
-            let textWidth = (w.x1 - w.x0) * toView
-            // Görünümden geniş kelime sığacak kadar küçülür.
-            let fit = min(1, pixels.x * 0.92 / max(textWidth, 1))
-            let rowHeight = (raster.rowHeight - pad * 2) * toView * fit
-            let depthScale = Float(FocusStack.scale(item.depth))
-            let size = box * fit * depthScale * Float(item.punch)
-            let textSize = SIMD2(textWidth, rowHeight) * depthScale * Float(item.punch)
-            let center = anchor + SIMD2(Float(item.side) * spread * Float(min(item.depth, 1)),
-                                        -Float(FocusStack.rise(item.depth)) * rowHeight)
-            // Renk: odak vurgu rengi, geride söz renginden ikincile.
-            let focus = Float(max(0, 1 - item.depth * 2))
-            let back = Float(min(max((item.depth - 1) / 2, 0), 1))
-            let color = item.depth < 0.5 ? lyric + (highlight - lyric) * focus : lyric + (secondary - lyric) * back
-            var u = LyricsWordUniforms(
-                center: center, size: size, uvRect: SIMD4(w.x0 - pad, y0, w.x1 + pad, y0 + raster.rowHeight),
-                textureSize: SIMD2(Float(raster.width), Float(raster.height)), opacity: Float(item.opacity),
-                lod: Float(FocusStack.blur(item.depth)), color: color, glowColor: highlight)
-            if item.motion > 0 {
-                // Geride kalanlar yukarı kayarken dikey, odak kelimesi vuruşta radyal bulanık.
-                if item.depth > 0.05 {
-                    u.blur = SIMD2(0, -Float(item.motion) * rowHeight * 0.22 * depthScale)
-                } else {
-                    u.zoomBlur = Float(item.motion) * 0.08
-                }
-            }
-            if !appearance.reduceMotion { u.glow = 0.3 * focus }
-            encoder.setVertexBytes(&u, length: MemoryLayout<LyricsWordUniforms>.stride, index: 1)
-            encoder.setFragmentBytes(&u, length: MemoryLayout<LyricsWordUniforms>.stride, index: 1)
-            encoder.setFragmentTexture(entry.texture, index: 0)
-            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
-
-            // Simge: kelimenin sağında, kelimeyle aynı ölçek ve opaklıkta; yeni kelimede pop.
-            guard let icon = iconSet?.icons(forLine: item.line).first(where: { $0.wordIndex == item.word }) else { continue }
-            let side = Float(LyricLineRaster.iconSide(fontSize: appearance.fontSize * FocusStack.heroScale, scale: scale)) * fit * depthScale
-            guard side >= 4, let image = iconTextures.texture(for: icon, side: max(Int(side.rounded()), 8)) else { continue }
-            let elapsed = frame.time - lines[item.line].words[item.word].start
-            let pop = appearance.reduceMotion || item.depth > 0.5 ? 1 : IconPop.popScale(elapsed) / IconPop.activeScale
-            iconDraws.append((LyricsIconUniforms(
-                center: center + SIMD2(textSize.x / 2 + side * 0.25 + side / 2, 0), size: SIMD2(side, side), expand: 0,
-                opacity: Float(item.opacity), scale: Float(pop), isTemplate: image.isTemplate ? 1 : 0,
-                tint: item.depth < 0.5 ? highlight : lyric), image.texture))
-        }
-        guard !iconDraws.isEmpty else { return }
-        encoder.setRenderPipelineState(iconPipeline)
-        for var draw in iconDraws {
-            encoder.setVertexBytes(&draw.uniforms, length: MemoryLayout<LyricsIconUniforms>.stride, index: 1)
-            encoder.setFragmentBytes(&draw.uniforms, length: MemoryLayout<LyricsIconUniforms>.stride, index: 1)
-            encoder.setFragmentTexture(draw.texture, index: 0)
-            encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4)
-        }
-    }
-
-    private func makeTexture(_ raster: LyricLineRaster) -> MTLTexture {
+    func makeTexture(_ raster: LyricLineRaster) -> MTLTexture {
         let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r8Unorm, width: raster.width,
                                                                   height: raster.height, mipmapped: true)
         descriptor.usage = [.shaderRead]

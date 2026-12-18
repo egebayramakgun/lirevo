@@ -12,6 +12,7 @@
 ///   sallar ve perspektifle yansıtır. Aktif kelime 1,06 ölçekte, altında dokunun bulanık mip düzeyinden parıltı.
 /// - Kelime (`word*`): satır dokusundan tek kelimenin kutusu; konum, ölçek, dönme, eğiklik, mip bulanıklığı ve
 ///   yönlü/radyal hareket bulanıklığıyla (Odak stili).
+/// - Kâğıt (`paper*`): Kolaj'ın eğik, yamuk ve tırtıklı şeridi ve gölgesi.
 /// - `lyricsScrim`: metnin arkasındaki koyu, kenarda saydam eliptik zemin.
 ///
 /// Renkler gama (sRGB) uzayında, çıktı önceden çarpılmış alfa.
@@ -350,6 +351,69 @@ enum LyricsMetalShader {
             result += float4(word.glowColor.rgb * glowAlpha, glowAlpha);
         }
         result *= edgeFade(in.position.y, frame.viewSize.y);
+        if (result.a <= 0.0) { discard_fragment(); }
+        return result;
+    }
+
+    // MARK: Kâğıt şerit (Kolaj)
+
+    struct PaperUniforms {
+        float2 center;       // görünümde piksel
+        float2 size;         // şerit kutusu (piksel)
+        float rotation;      // radyan
+        float skew;          // yatay eğiklik
+        float opacity;
+        float seed;          // kenar eğimleri ve tırtıklar bundan türetilir
+        float4 color;
+    };
+
+    struct PaperOut {
+        float4 position [[position]];
+        float2 p;            // şerit merkezine göre piksel (dönmeden önce)
+    };
+
+    static float paperHash(float x, float seed) {
+        return fract(sin(x * 12.9898 + seed * 78.233) * 43758.5453);
+    }
+
+    vertex PaperOut paperVertex(uint vid [[vertex_id]],
+                                constant FrameUniforms &frame [[buffer(0)]],
+                                constant PaperUniforms &paper [[buffer(1)]]) {
+        float2 corner = float2(vid & 1, (vid >> 1) & 1);
+        // Kenar eğimleri kutudan biraz taşabilir: pay.
+        float2 half_ = paper.size * 0.5 + paper.size.y * 0.12 + 2.0;
+        float2 p = (corner * 2.0 - 1.0) * half_;
+        float2 q = p;
+        q.x += paper.skew * q.y;
+        float c = cos(paper.rotation), s = sin(paper.rotation);
+        q = float2(q.x * c - q.y * s, q.x * s + q.y * c) + paper.center;
+        PaperOut out;
+        out.position = float4(q.x / frame.viewSize.x * 2.0 - 1.0, 1.0 - q.y / frame.viewSize.y * 2.0, 0.0, 1.0);
+        out.p = p;
+        return out;
+    }
+
+    /// Kesilmiş kâğıt: dört kenar hafif eğik (yamuk), kenarlar 3 piksellik adımlarla tırtıklı, yüzeyde hafif doku.
+    fragment float4 paperFragment(PaperOut in [[stage_in]],
+                                  constant FrameUniforms &frame [[buffer(0)]],
+                                  constant PaperUniforms &paper [[buffer(1)]]) {
+        float2 h = paper.size * 0.5;
+        float2 p = in.p;
+        float hy = paper.size.y;
+        float2 n = p / max(h, float2(1.0));
+        float r1 = paperHash(1.0, paper.seed) * 2.0 - 1.0, r2 = paperHash(2.0, paper.seed) * 2.0 - 1.0;
+        float r3 = paperHash(3.0, paper.seed) * 2.0 - 1.0, r4 = paperHash(4.0, paper.seed) * 2.0 - 1.0;
+        float r5 = paperHash(5.0, paper.seed) * 2.0 - 1.0, r6 = paperHash(6.0, paper.seed) * 2.0 - 1.0;
+        float left = -h.x + r1 * 0.05 * hy + n.y * r2 * 0.09 * hy;
+        float right = h.x + r3 * 0.05 * hy + n.y * r4 * 0.09 * hy;
+        float top = -h.y + n.x * r5 * 0.04 * hy;
+        float bottom = h.y + n.x * r6 * 0.04 * hy;
+        float jagV = (paperHash(floor(p.y / 3.0), paper.seed) - 0.5) * 1.4;
+        float jagH = (paperHash(floor(p.x / 3.0) + 50.0, paper.seed) - 0.5) * 1.0;
+        float d = min(min(p.x - left - jagV, right - p.x + jagV), min(p.y - top - jagH, bottom - p.y + jagH));
+        float a = clamp(d + 0.5, 0.0, 1.0) * paper.opacity * paper.color.a;
+        float grain = 0.95 + 0.05 * paperHash(floor(p.x / 2.0) * 31.0 + floor(p.y / 2.0), paper.seed);
+        float4 result = float4(paper.color.rgb * grain * a, a) * edgeFade(in.position.y, frame.viewSize.y);
         if (result.a <= 0.0) { discard_fragment(); }
         return result;
     }

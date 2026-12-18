@@ -726,6 +726,22 @@
         }
       }
     },
+    "Collage" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Collage"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolaj"
+          }
+        }
+      }
+    },
     "Colors" : {
       "localizations" : {
         "en" : {

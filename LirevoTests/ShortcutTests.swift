@@ -87,7 +87,7 @@ import Testing
         let d = defaults()
         let store = SceneStore(folder: FileManager.default.temporaryDirectory.appending(path: "sc-\(UUID().uuidString)"), defaults: d, eventBus: EventBus())
         let state = MenuSceneState(store: store, defaults: d)
-        state.setStyle(.focus)
+        state.setStyle(.collage)
         state.nextStyle()
         #expect(state.style == .ship)                                     // sondan başa
         state.nextStyle()

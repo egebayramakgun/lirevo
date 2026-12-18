@@ -10,7 +10,7 @@
 |---|---|---|
 | Dil | Swift 6 (strict concurrency) | `actor` tabanlı servisler |
 | UI | SwiftUI + AppKit | `MenuBarExtra(.window)`, ayar penceresi SwiftUI; overlay pencereleri AppKit `NSPanel` |
-| Render | Metal (`CAMetalLayer`) + SwiftUI | Işık çerçevesi ile Fisheye, Ship ve Odak söz stilleri saf Metal; Visual SwiftUI. **Shader yerleşimi (kullanıcı kararı, 2026-11-30, "karma")**: saf Metal shader'lar `Rendering` paketinde Swift metni olarak durur ve çalışma zamanında bir kez derlenir (`MTLDevice.makeLibrary(source:)`); `swift test` ve CI'da Metal Toolchain gerekmez, GPU testleri paket testlerinde koşar. SwiftUI `[[stitchable]]` shader'ı gerekirse `.metal` dosyası olarak uygulama hedefine girer ve CI'ya Metal Toolchain adımı eklenir; M5-T10'dan sonra böyle bir shader yok (Fisheye SwiftUI `distortionEffect` yolu CPU ölçütünü karşılamadı, Metal'e geçildi — kullanıcı kararı 2026-12-02, `docs/manual_tests/M5.md`) |
+| Render | Metal (`CAMetalLayer`) + SwiftUI | Işık çerçevesi ile Fisheye, Ship, Odak ve Kolaj söz stilleri saf Metal; Visual SwiftUI. **Shader yerleşimi (kullanıcı kararı, 2026-11-30, "karma")**: saf Metal shader'lar `Rendering` paketinde Swift metni olarak durur ve çalışma zamanında bir kez derlenir (`MTLDevice.makeLibrary(source:)`); `swift test` ve CI'da Metal Toolchain gerekmez, GPU testleri paket testlerinde koşar. SwiftUI `[[stitchable]]` shader'ı gerekirse `.metal` dosyası olarak uygulama hedefine girer ve CI'ya Metal Toolchain adımı eklenir; M5-T10'dan sonra böyle bir shader yok (Fisheye SwiftUI `distortionEffect` yolu CPU ölçütünü karşılamadı, Metal'e geçildi — kullanıcı kararı 2026-12-02, `docs/manual_tests/M5.md`) |
 | Ses | Core Audio process tap (`CATapDescription`, macOS 14.2+) | Ekran kaydı izni gerektirmez |
 | DSP | Accelerate / vDSP | FFT, spektral akı |
 | Dil işleme | NaturalLanguage (`NLEmbedding`, `NLTokenizer`), `CFStringTokenizer` | Sembol eşleme, hece, romanizasyon |
@@ -397,6 +397,10 @@ struct SceneFrame: Sendable {
   - Mip düzeyi shader'da açıkça hesaplanır (küçülme + alan derinliği). Örtük türev kutu dışını maskeleyen dalda tanımsız kalıp kenarda yanlış düzey seçiyordu.
   - Hareket bulanıklığı tek geçişte 7 örnek (yönlü + radyal), ara doku yok. GPU medyanı < 2 ms (Sahne boyutu, `FocusSnapshotTests.gpuTimeAtStageSize`).
   - Kelimesiz satır (senkronsuz söz): Fisheye yolu.
+- `Kolaj` (M7S-T2, `Rendering/Lyrics/WordStackRenderer.swift`): Odak ile aynı yığın ve kelime yolu (`FocusStack.Config.collage`: 3 kelime, bulanıklık yok, kâğıt anında belirir); ortak çizim `encodeWordStack`.
+  - Odak kelimesinin altında kâğıt şerit ve gölgesi (`paper*` shader'ı, kelime başına iki dörtgen): kenar eğimleri ve tırtıklar kelimeden türetilen tohumla, yüzeyde hafif doku.
+  - Kelime dörtgeni dönme ve eğiklikle çizilir (`wordVertex`), şerit aynı dönüşümle. Açı/eğiklik/kayma kelimeden türetilir.
+  - Şerit rengi vurgunun krem kâğıda doğru pastel hâli; göreli parlaklık en az 0,4, üstündeki yazı kontrastı yüksek olan (koyu mürekkep ya da söz rengi).
 - `estimated` kalitede kelime geçişi yumuşak dolma; `exact` kalitede keskin yanma.
 - Hareketi Azalt açıksa: 3D ve lens kapalı, yalnız renk geçişi.
 

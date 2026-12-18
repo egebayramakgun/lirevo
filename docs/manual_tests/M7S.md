@@ -26,3 +26,24 @@ Bir sorun varsa log: `log stream --level debug --predicate 'subsystem BEGINSWITH
 ### Sonuçlar
 
 Kullanıcı, 2026-12-18: ✅ 1–12 sorunsuz ("All good").
+
+## M7S-T2 — Kolaj stili
+
+Otomatik (`swift test --package-path LirevoKit`):
+- `CollageTests`: 3 kelimelik yığın, bulanıklık yok, yapıştırma vuruşu, açı (±2–6°) ve eğikliğin kelimeden türemesi, şerit üstü yazı kontrastı (≥ 4,5:1, koyu vurgu dahil), en az kalın yazı.
+- `CollageSnapshotTests`: yerleşmiş, yapıştırma anı, Hareketi Azalt, monokrom kapak, simgeler (`Snapshots/collage-*.png`); Sahne boyutunda GPU medyanı < 2 ms.
+
+Elle (kullanıcı). Kelime zamanlı sözü olan bir şarkı çal.
+1. Stil seçici iki sıra mı (Ship · Fisheye · Visual / Odak · Kolaj), panel kaymıyor mu? Kolaj'ı seç.
+2. Odaktaki kelime eğik, pastel bir kâğıt şeridin içinde, koyu yazıyla mı? Şeridin kenarları kesilmiş kâğıt gibi (hafif yamuk, tırtıklı) ve altında gölge var mı?
+3. Yeni kelime "yapıştırılır" gibi (kısa büyüme) geliyor mu? Önceki kelimenin şeridi hızla sönüp kelime çıplak yukarı çıkıyor mu? En çok 3 kelime mi görünüyor?
+4. Farklı kapaklarda (renkli, koyu, siyah-beyaz) şerit rengi ve yazı okunur mu? Göze batan bir renk oldu mu?
+5. Kelime simgeleri açıkken simge şeridin sağında mı?
+6. Hareketi Azalt açıkken şerit ve kelimeler düz (eğiksiz), yeni kelime yumuşakça mı beliriyor?
+7. Konum (orta, alt, köşeler) ve boyut (S–XL) değişince bir şey pencereden kesiliyor mu?
+8. Sahne Modu'nda Kolaj dengeli mi?
+9. ⌃⌥⌘L Odak → Kolaj → Ship sırasıyla dolaşıyor mu? Kestirmeler'deki "Söz Stilini Değiştir" listesinde Kolaj var mı?
+
+### Sonuçlar
+
+_(kullanıcı sonuçları bekleniyor)_
