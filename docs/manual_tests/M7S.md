@@ -46,4 +46,4 @@ Elle (kullanıcı). Kelime zamanlı sözü olan bir şarkı çal.
 
 ### Sonuçlar
 
-_(kullanıcı sonuçları bekleniyor)_
+Kullanıcı, 2026-12-18: ✅ 1–9 sorunsuz ("All good").
