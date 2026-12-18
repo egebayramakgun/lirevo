@@ -111,6 +111,12 @@ struct ScenePreview: View {
         case .ship:
             VStack(spacing: 3) { bar(30, .white.opacity(0.3), 2); bar(40, .white.opacity(0.5), 3); bar(52, accent, 4) }
                 .rotation3DEffect(.degrees(30), axis: (x: 1, y: 0, z: 0))
+        case .focus:
+            VStack(spacing: 3) {
+                bar(16, .white.opacity(0.2), 2).offset(x: -8)
+                bar(22, .white.opacity(0.45), 3).offset(x: 6)
+                bar(40, accent, 5)
+            }
         }
     }
 
@@ -148,18 +154,23 @@ struct QuickToggle: View {
     }
 }
 
-/// Söz stili seçici: panel genişliğine sabit dört eşit düğme. Sistemin segmentli kontrolü uzun etiketle ("Fisheye
-/// Visual") panelden geniş yer isteyip menüyü kaydırıyordu (M7-T2 elle test bulgusu).
+/// Söz stili seçici: panel genişliğine sabit eşit düğmeler; dörde kadar tek sıra, fazlası 3 sütunlu ızgara (M7S).
+/// Sistemin segmentli kontrolü uzun etiketle ("Fisheye Visual") panelden geniş yer isteyip menüyü kaydırıyordu
+/// (M7-T2 elle test bulgusu).
 struct StylePicker: View {
     let selection: LirevoScene.Lyrics.Style
     let onSelect: (LirevoScene.Lyrics.Style) -> Void
 
     static let options: [(LirevoScene.Lyrics.Style, LocalizedStringKey)] = [
-        (.ship, "Ship"), (.fisheye, "Fisheye"), (.visual, "Visual"),
+        (.ship, "Ship"), (.fisheye, "Fisheye"), (.visual, "Visual"), (.focus, "Focus"),
     ]
 
+    static var columns: [GridItem] {
+        Array(repeating: GridItem(.flexible(), spacing: 2), count: options.count <= 4 ? options.count : 3)
+    }
+
     var body: some View {
-        HStack(spacing: 2) {
+        LazyVGrid(columns: Self.columns, spacing: 2) {
             ForEach(Self.options, id: \.0) { style, title in
                 Button { onSelect(style) } label: {
                     Text(title)

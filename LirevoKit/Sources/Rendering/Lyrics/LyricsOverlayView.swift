@@ -28,7 +28,7 @@ public final class LyricsPresentationModel {
 }
 
 /// Seçili stili çizer. Visual: `TimelineView` her ekran karesinde (güç bütçesi sınırında) çalma konumunu okur.
-/// Fisheye ve Ship: Metal görünümü kendi ekran saatiyle çizer. Çalmıyorken zaman durur (son kare kalır).
+/// Fisheye, Ship ve Odak: Metal görünümü kendi ekran saatiyle çizer. Çalmıyorken zaman durur (son kare kalır).
 public struct LyricsOverlayView: View {
     let model: LyricsPresentationModel
     /// Sahne Modu (M6-T7): aynı sözler, daha büyük yazı ve geniş satır.
@@ -57,7 +57,7 @@ public struct LyricsOverlayView: View {
                                          colors: model.colors,
                                          appearance: appearance)
                     }
-                case .fisheye, .ship:
+                case .fisheye, .ship, .focus:
                     MetalLyricsView(style: model.style, timeline: timeline, icons: model.icons, colors: model.colors,
                                     appearance: appearance, isPlaying: model.isPlaying,
                                     maxFramesPerSecond: model.maxFramesPerSecond, position: model.position)

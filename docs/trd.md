@@ -10,7 +10,7 @@
 |---|---|---|
 | Dil | Swift 6 (strict concurrency) | `actor` tabanlı servisler |
 | UI | SwiftUI + AppKit | `MenuBarExtra(.window)`, ayar penceresi SwiftUI; overlay pencereleri AppKit `NSPanel` |
-| Render | Metal (`CAMetalLayer`) + SwiftUI | Işık çerçevesi ile Fisheye ve Ship söz stilleri saf Metal; Visual SwiftUI. **Shader yerleşimi (kullanıcı kararı, 2026-11-30, "karma")**: saf Metal shader'lar `Rendering` paketinde Swift metni olarak durur ve çalışma zamanında bir kez derlenir (`MTLDevice.makeLibrary(source:)`); `swift test` ve CI'da Metal Toolchain gerekmez, GPU testleri paket testlerinde koşar. SwiftUI `[[stitchable]]` shader'ı gerekirse `.metal` dosyası olarak uygulama hedefine girer ve CI'ya Metal Toolchain adımı eklenir; M5-T10'dan sonra böyle bir shader yok (Fisheye SwiftUI `distortionEffect` yolu CPU ölçütünü karşılamadı, Metal'e geçildi — kullanıcı kararı 2026-12-02, `docs/manual_tests/M5.md`) |
+| Render | Metal (`CAMetalLayer`) + SwiftUI | Işık çerçevesi ile Fisheye, Ship ve Odak söz stilleri saf Metal; Visual SwiftUI. **Shader yerleşimi (kullanıcı kararı, 2026-11-30, "karma")**: saf Metal shader'lar `Rendering` paketinde Swift metni olarak durur ve çalışma zamanında bir kez derlenir (`MTLDevice.makeLibrary(source:)`); `swift test` ve CI'da Metal Toolchain gerekmez, GPU testleri paket testlerinde koşar. SwiftUI `[[stitchable]]` shader'ı gerekirse `.metal` dosyası olarak uygulama hedefine girer ve CI'ya Metal Toolchain adımı eklenir; M5-T10'dan sonra böyle bir shader yok (Fisheye SwiftUI `distortionEffect` yolu CPU ölçütünü karşılamadı, Metal'e geçildi — kullanıcı kararı 2026-12-02, `docs/manual_tests/M5.md`) |
 | Ses | Core Audio process tap (`CATapDescription`, macOS 14.2+) | Ekran kaydı izni gerektirmez |
 | DSP | Accelerate / vDSP | FFT, spektral akı |
 | Dil işleme | NaturalLanguage (`NLEmbedding`, `NLTokenizer`), `CFStringTokenizer` | Sembol eşleme, hece, romanizasyon |
@@ -391,6 +391,12 @@ struct SceneFrame: Sendable {
   - Eşleme sözler gelince `LyricsOverlayController`'da asenkron; parça değiştiyse sonuç atılır. `lyrics.preferEmoji` açıksa SF Symbol yerine emoji.
   - Ölçüm (M5-T12, simgeli Fisheye): CPU %6,8, GPU 0,9–1,8 ms.
 - `Visual`: Düz satırlar, eşleşen kelimenin yanında SF Symbol/emoji "pop" (yay animasyonu, 220 ms).
+- `Odak` (M7S-T1, `Rendering/Lyrics/FocusStack.swift`; ayrıntı `ui_ux_brief.md` §7.2): Fisheye ile aynı Metal yolu, kelime başına bir dörtgen (`word*` shader'ları).
+  - `FocusStack` saf yerleşim: odaktaki satır = başlamış son satır; kelime derinliği sonraki kelimelerin başlangıçlarından yay (0,22 / 0,86) toplamı. Aynı zaman aynı görüntü.
+  - Doku: satır söz boyunun 1,6 katında, her kelime kendi sırasında ve çevresinde boşlukla (`LyricLineRaster.makeIsolated`): mip bulanıklığı ve parıltı komşuya taşmaz, kutu kenarında iz kalmaz. Ekran ölçeğinin 1,25 katı (vuruş payı).
+  - Mip düzeyi shader'da açıkça hesaplanır (küçülme + alan derinliği). Örtük türev kutu dışını maskeleyen dalda tanımsız kalıp kenarda yanlış düzey seçiyordu.
+  - Hareket bulanıklığı tek geçişte 7 örnek (yönlü + radyal), ara doku yok. GPU medyanı < 2 ms (Sahne boyutu, `FocusSnapshotTests.gpuTimeAtStageSize`).
+  - Kelimesiz satır (senkronsuz söz): Fisheye yolu.
 - `estimated` kalitede kelime geçişi yumuşak dolma; `exact` kalitede keskin yanma.
 - Hareketi Azalt açıksa: 3D ve lens kapalı, yalnız renk geçişi.
 

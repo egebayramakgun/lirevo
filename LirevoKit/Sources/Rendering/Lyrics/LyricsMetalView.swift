@@ -13,6 +13,8 @@ public enum LyricsStyle: String, Sendable, CaseIterable {
     case visual
     case fisheye
     case ship
+    /// Odak (M7S-T1): kelime yığını, `FocusStack`.
+    case focus
 
     /// Metal ile çizilen stiller (`MetalLyricsView`); diğerleri SwiftUI.
     public var isMetal: Bool { self != .visual }

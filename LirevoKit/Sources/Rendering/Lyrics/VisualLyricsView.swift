@@ -127,6 +127,8 @@ public struct LyricsAppearance: Sendable, Equatable {
         switch style {
         case .visual: contentHeight
         case .fisheye, .ship: fontSize * 8.5
+        // Odak: büyük odak kelimesi + yukarıda küçülen üç kelime (FocusStack.anchor ile).
+        case .focus: fontSize * 7.5
         }
     }
 }

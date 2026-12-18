@@ -84,6 +84,45 @@ struct LyricLineRaster: Sendable {
                                icons: Array(words.dropFirst(ctLines.count)), pixels: pixels)
     }
 
+    /// Kelime stilleri (M7S, Odak) için: her kelime kendi sırasında, çevresinde `pad` kadar boşlukla. Mip bulanıklığı ve
+    /// parıltı komşu kelimeye ya da sıraya taşmaz; kelime kutusu boşluğuyla birlikte örneklenir, kenarda kesik iz kalmaz.
+    /// `words[i]`: i. sıra, x0…x1 yazının kendisi; sıra yüksekliği yazı + 2 × `pad`.
+    static func makeIsolated(_ line: LyricLine, fontSize: CGFloat, scale: CGFloat,
+                             appearance: LyricsAppearance = LyricsAppearance()) -> (raster: LyricLineRaster, pad: Float) {
+        let font = appearance.nsFont(fontSize * scale)
+        let ctLines = wordTexts(line).map { CTLineCreateWithAttributedString(NSAttributedString(string: $0, attributes: [
+            .font: font,
+            NSAttributedString.Key(kCTForegroundColorFromContextAttributeName as String): true,
+        ])) }
+        let widths = ctLines.map { CGFloat(CTLineGetTypographicBounds($0, nil, nil, nil)) }
+        let textHeight = (fontSize * 1.15 * scale).rounded(.up)
+        // Mip 4 (parıltı) bir dokuyu 16 piksellik bloklara ortalar: boşluk bunun iki katından az olmasın.
+        let pad = max((fontSize * 0.5 * scale).rounded(.up), 32)
+        let rowHeight = textHeight + pad * 2
+        let width = Int(((widths.max() ?? 0) + pad * 2).rounded(.up)).clamped(1, 16384)
+        let height = Int((rowHeight * CGFloat(max(ctLines.count, 1))).rounded(.up)).clamped(1, 16384)
+        var pixels = [UInt8](repeating: 0, count: width * height)
+        var words: [Word] = []
+        let ascent = font.ascender, descent = -font.descender
+        pixels.withUnsafeMutableBytes { buffer in
+            guard let context = CGContext(data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                                          bytesPerRow: width, space: CGColorSpaceCreateDeviceGray(),
+                                          bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return }
+            context.setFillColor(gray: 1, alpha: 1)
+            context.setAllowsFontSmoothing(false)
+            context.setShouldAntialias(true)
+            for (index, ctLine) in ctLines.enumerated() {
+                let x = (CGFloat(width) - widths[index]) / 2
+                let baselineFromTop = rowHeight * CGFloat(index) + pad + (textHeight - (ascent + descent)) / 2 + ascent
+                context.textPosition = CGPoint(x: x, y: CGFloat(height) - baselineFromTop)
+                CTLineDraw(ctLine, context)
+                words.append(Word(row: index, x0: Float(x), x1: Float(x + widths[index])))
+            }
+        }
+        return (LyricLineRaster(width: width, height: height, rowHeight: Float(rowHeight), rows: max(ctLines.count, 1),
+                                rowTop: 0, words: words, icons: [], pixels: pixels), Float(pad))
+    }
+
     /// Simge karesinin kenarı (piksel): yazı boyunun 0,9'u.
     static func iconSide(fontSize: CGFloat, scale: CGFloat) -> CGFloat {
         (fontSize * 0.9 * scale).rounded()

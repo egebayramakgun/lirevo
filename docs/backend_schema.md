@@ -164,7 +164,7 @@ Uygulama (M1-T4): Bakım `AppDatabase.startMaintenanceSchedule()` ile açılış
 | `power.limitOnBattery` | Bool | true |
 | `lyrics.providerOrder` | [String] | `["local","lrclib"]` |
 | `lyrics.localFolder` | Bookmark Data | ~/Music/Lyrics |
-| `lyrics.style` | String (`visual` \| `fisheye` \| `ship`; eski `fisheyeVisual` → `fisheye`) | `visual` (M7 sahnelerine kadar masaüstü katmanının stili) |
+| `lyrics.style` | String (`visual` \| `fisheye` \| `ship` \| `focus`; eski `fisheyeVisual` → `fisheye`) | `visual` (M7 sahnelerine kadar masaüstü katmanının stili) |
 | `lyrics.preferEmoji` | Bool (sahnedeki `icons.preferEmoji`; M7 sahnelerine kadar) | false |
 | `scene.appliedId` | String (canlı ayarlara en son yazılan sahne; M7-T2) | — |
 | `lyrics.enabled`, `rim.enabled` | Bool (menü hızlı geçişleri; sahne seçilince sahneden yazılır) | true |
@@ -236,7 +236,7 @@ Dosya uzantısı `.lirevoscene`, UTF-8 JSON. Şema sürümlüdür.
 ```
 
 Doğrulama kuralları:
-- `style` ∈ `ship | fisheye | visual` (eski `fisheyeVisual` Fisheye olarak okunur; simgeler `icons.enabled` ile, 2026-12-13)
+- `style` ∈ `ship | fisheye | visual | focus` (`focus` M7S-T1; eski `fisheyeVisual` Fisheye olarak okunur; simgeler `icons.enabled` ile, 2026-12-13)
 - `rim.animation` ∈ `musicSync | lyricReactive | idle | breathe`
 - `thickness` 1–120, `glow`/`intensity` 0–100, `ratio` 0–1, `beatWeight`/`wordWeight` 0–1
 - Diğer enum değerleri:

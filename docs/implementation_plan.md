@@ -56,6 +56,7 @@ Bağımlılıklar (SPM): GRDB, Sparkle. Başka üçüncü taraf bağımlılığ�
 | M5 | Sözler | 8 gün | Sağlayıcı zinciri, zamanlama, 4 stil |
 | M6 | Sahne motoru + sahneler + görünürlük | 5 gün | Presetler, Stage Modu, otomatik gizleme |
 | M7 | Cam kart, ayarlar, onboarding, kısayollar | 6 gün | Tam kullanıcı deneyimi |
+| M7S | Ek söz stilleri (Odak, Kolaj, Takımyıldız) | 4–5 gün | 6 stil |
 | M8 | Sertleştirme + dağıtım | 5 gün | Notarize dmg, Sparkle, v1.0 |
 | M9 | Deneysel kilit ekranı katmanı | 4 gün | Opt-in, korumalı |
 | M10 | v1.5 | 8–10 gün | Çeviri, romanizasyon, klip |
@@ -186,6 +187,20 @@ Bu aşama sonunda uygulama tek başına anlamlıdır (Lumn-eşdeğeri). **İç d
 | M7-T7 | Erişilebilirlik: Hareketi Azalt, Kontrastı Artır, VoiceOver etiketleri | Kontrol listesi (`docs/manual_tests/M7.md`; birim testler: `AccessibilityTests`) |
 | M7-T8 | Yerelleştirme TR/EN | Eksik anahtar yok (`CatalogCompletenessTests`: üç katalogda her çevrilecek anahtarın Türkçesi var, biçim belirteçleri uyuşuyor; `xcodebuild -exportLocalizations` taraması) |
 | M7-T9 | Girişte başlat (`SMAppService`) | — (birim test: `SettingsPart2Tests.launchAtLogin`) |
+
+---
+
+## M7S — Ek söz stilleri
+
+Kullanıcı kararı (2026-12-18): M8'den önce söz stilleri çoğaltılır. Önerilen 7 aday değerlendirildi; kalan üçü mevcut stillerden belirgin farklı, masaüstünde okunur ve ortak bir kelime çizimiyle yapılabilir.
+- Elenenler: Terminal/IDE (yazı tipini yok sayar, sözle ilgisiz süs), Poster/Editorial (tam ekran açık zemin ve flaş masaüstünde göz alır), Nabız (dalgalı yazı dikkat dağıtır; ileride ritim ayarı olabilir), Neon (sahne ayarıyla yapılabilir).
+- Ortak kurallar: senkronsuz sözde Fisheye yolu (sade kayan satırlar), enstrümantal arada üç nokta (`MetalLyricsView`), Hareketi Azalt'ta yalnız opaklık geçişi.
+
+| ID | Görev | Kabul kriteri |
+|---|---|---|
+| M7S-T1 | Kelime çizimi (satır dokusundan kelime dörtgeni: konum, ölçek, dönme, eğiklik, mip bulanıklığı, yönlü/radyal hareket bulanıklığı) + **Odak** stili (aktif kelime büyük, önceki 3 kelime yukarıda küçülüp bulanıklaşır) + stil seçici 3 sütunlu ızgara | Snapshot'lar, GPU < 2 ms; elle kontrol listesi (`docs/manual_tests/M7S.md`) |
+| M7S-T2 | **Kolaj** stili: aynı yığın, aktif kelime eğik pastel kâğıt şeritte, geçmiş kelimeler çıplak | Snapshot'lar; elle kontrol |
+| M7S-T3 | **Takımyıldız** stili: her satır bir takımyıldız, kelimeler çizgiyle bağlı düğümler, aktif kelimede nişangâh | Snapshot'lar; okunurluk elle kontrol (okunmazsa iptal) |
 
 ---
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-/// Metal ile çizilen söz stillerinin shader'ları: Fisheye (M5-T10), Ship (M5-T11) ve Fisheye Visual simgeleri (M5-T12). Çalışma zamanında bir kez derlenir
+/// Metal ile çizilen söz stillerinin shader'ları: Fisheye (M5-T10), Ship (M5-T11), simgeler (M5-T12) ve kelime
+/// dörtgenleri (M7S: Odak). Çalışma zamanında bir kez derlenir
 /// (docs/trd.md §1 shader yerleşimi: saf Metal shader'lar `Rendering` paketinde Swift metni; `swift test` Metal
 /// Toolchain istemez).
 ///
@@ -9,6 +10,8 @@
 ///   noktasını lensle kaynağa çevirip dokuyu orada örnekler. Tam ekran ara doku yoktur.
 /// - Ship (`shipLine*`): satırlar eğik bir duvar düzleminde; köşe shader'ı duvarı X ekseninde eğip Y ekseninde
 ///   sallar ve perspektifle yansıtır. Aktif kelime 1,06 ölçekte, altında dokunun bulanık mip düzeyinden parıltı.
+/// - Kelime (`word*`): satır dokusundan tek kelimenin kutusu; konum, ölçek, dönme, eğiklik, mip bulanıklığı ve
+///   yönlü/radyal hareket bulanıklığıyla (Odak stili).
 /// - `lyricsScrim`: metnin arkasındaki koyu, kenarda saydam eliptik zemin.
 ///
 /// Renkler gama (sRGB) uzayında, çıktı önceden çarpılmış alfa.
@@ -263,6 +266,92 @@ enum LyricsMetalShader {
         float4 color = shadeLine(line, coverage, in.uv * line.textureSize) * edgeFade(in.position.y, frame.viewSize.y);
         if (color.a <= 0.0) { discard_fragment(); }
         return color;
+    }
+
+    // MARK: Kelime (Odak ve sonraki kelime stilleri)
+
+    struct WordUniforms {
+        float2 center;       // görünümde piksel
+        float2 size;         // görünümde piksel (çizilen kelime kutusu)
+        float4 uvRect;       // satır dokusunda kelime kutusu (piksel): x0, y0, x1, y1
+        float2 textureSize;  // doku pikseli
+        float rotation;      // radyan (saat yönü)
+        float skew;          // yatay eğiklik (x += skew · y, kutu yüksekliği oranında)
+        float opacity;
+        float lod;           // ek mip düzeyi (alan derinliği bulanıklığı)
+        float2 blur;         // yönlü hareket bulanıklığı (görünüm pikseli)
+        float zoomBlur;      // radyal (vuruş) bulanıklığı, kutu oranı
+        float glow;          // 0…1, vurgu renginde dış parıltı
+        float margin;        // dörtgenin kutudan taşma payı (piksel): bulanıklık ve parıltı için
+        float pad0;
+        float4 color;
+        float4 glowColor;
+    };
+
+    struct WordOut {
+        float4 position [[position]];
+        float2 local;        // kelime kutusunda 0…1 (payda dışarı taşar)
+    };
+
+    vertex WordOut wordVertex(uint vid [[vertex_id]],
+                              constant FrameUniforms &frame [[buffer(0)]],
+                              constant WordUniforms &word [[buffer(1)]]) {
+        float2 corner = float2(vid & 1, (vid >> 1) & 1);
+        float2 grow = float2(word.margin) / max(word.size, float2(1.0));
+        float2 local = -grow + corner * (1.0 + grow * 2.0);
+        float2 p = (local - 0.5) * word.size;
+        p.x += word.skew * p.y;
+        float c = cos(word.rotation), s = sin(word.rotation);
+        p = float2(p.x * c - p.y * s, p.x * s + p.y * c) + word.center;
+        WordOut out;
+        out.position = float4(p.x / frame.viewSize.x * 2.0 - 1.0, 1.0 - p.y / frame.viewSize.y * 2.0, 0.0, 1.0);
+        out.local = local;
+        return out;
+    }
+
+    /// Kelime kutusundaki kaplama (`lod`: mip düzeyi): kutunun dışı 0. Örnek her zaman alınır, sonra maskelenir;
+    /// dallanmada örtük türev tanımsız kalıp kutu kenarında yanlış (çok bulanık) mip düzeyi seçiliyordu.
+    static float wordCoverage(constant WordUniforms &word, texture2d<float> coverage, float2 local, float lod) {
+        float2 t = mix(word.uvRect.xy, word.uvRect.zw, clamp(local, 0.0, 1.0)) / word.textureSize;
+        float c = coverage.sample(coverageSampler, t, level(lod)).r;
+        return (any(local < 0.0) || any(local > 1.0)) ? 0.0 : c;
+    }
+
+    fragment float4 wordFragment(WordOut in [[stage_in]],
+                                 constant FrameUniforms &frame [[buffer(0)]],
+                                 constant WordUniforms &word [[buffer(1)]],
+                                 texture2d<float> coverage [[texture(0)]]) {
+        // Mip düzeyi: ekrandaki küçülme (doku pikseli / ekran pikseli) + alan derinliği bulanıklığı.
+        float2 texel = (word.uvRect.zw - word.uvRect.xy);
+        float2 dx = dfdx(in.local) * texel, dy = dfdy(in.local) * texel;
+        float lod = max(0.5 * log2(max(max(dot(dx, dx), dot(dy, dy)), 1e-8)), 0.0) + word.lod;
+        float a = 0.0;
+        float2 blurUV = word.blur / max(word.size, float2(1.0));
+        if (length(word.blur) > 0.5 || word.zoomBlur > 0.002) {
+            // 7 örnek: yönlü kayma ve kutu ortasına doğru radyal yakınlaşma birlikte.
+            for (int k = 0; k < 7; k++) {
+                float f = float(k) / 6.0 - 0.5;
+                float2 l = in.local + blurUV * f;
+                l = 0.5 + (l - 0.5) * (1.0 + word.zoomBlur * f);
+                a += wordCoverage(word, coverage, l, lod);
+            }
+            a /= 7.0;
+        } else {
+            a = wordCoverage(word, coverage, in.local, lod);
+        }
+        float alpha = a * word.color.a * word.opacity;
+        float4 result = float4(word.color.rgb * alpha, alpha);
+        if (word.glow > 0.0) {
+            float2 l = clamp(in.local, 0.0, 1.0);
+            float2 t = mix(word.uvRect.xy, word.uvRect.zw, l) / word.textureSize;
+            float inside = all(in.local == l) ? 1.0 : 0.6;
+            float g = coverage.sample(coverageSampler, t, level(4.0)).r * word.glow * word.opacity * inside;
+            float glowAlpha = g * (1.0 - alpha);
+            result += float4(word.glowColor.rgb * glowAlpha, glowAlpha);
+        }
+        result *= edgeFade(in.position.y, frame.viewSize.y);
+        if (result.a <= 0.0) { discard_fragment(); }
+        return result;
     }
 
     // MARK: Scrim
