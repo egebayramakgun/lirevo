@@ -5,6 +5,7 @@ import AppKit
 import SwiftUI
 import Core
 import Language
+import LockScreenBridge
 import Lyrics
 import NowPlaying
 import Observation
@@ -47,6 +48,9 @@ final class AppEnvironment {
     private(set) var settings: SettingsModel?
     private(set) var onboarding: OnboardingController?
     private(set) var sceneStore: SceneStore?
+    /// Deneysel kilit ekranı katmanı (M9): etkinleştirme akışı ve Sistem Durumu satırı.
+    private(set) var lockScreen: LockScreenActivation?
+    let lockScreenHealth: LockScreenHealthService
     private var displayAwakeTasks: [Task<Void, Never>] = []
     /// Kelime → simge eşleyicisi (M5-T13); Fisheye Visual ve Visual simgeleri (M5-T12) kullanır.
     let symbols: SymbolMapper
@@ -84,6 +88,7 @@ final class AppEnvironment {
         power = PowerGovernor(eventBus: eventBus)
         screenSleep = ScreenSleepMonitor(eventBus: eventBus)
         lockState = LockStateMonitor(eventBus: eventBus)
+        lockScreenHealth = LockScreenHealthService(eventBus: eventBus)
         foregroundApps = ForegroundAppMonitor(eventBus: eventBus)
         displayAwake = DisplayAwake(enabled: (defaults.object(forKey: DisplayAwake.enabledKey) as? Bool) ?? true)
         symbols = SymbolMapper(database: database,
@@ -112,6 +117,7 @@ final class AppEnvironment {
         let audio = audioAnalysis
         let rimHealth = overlay.health
         let power = power
+        let lockScreenHealth = lockScreenHealth
         Task {
             // Sıra docs/app_flow.md §11 tablosunu izler; veritabanı en sonda.
             for source in sources { await registry.register(source) }
@@ -121,12 +127,20 @@ final class AppEnvironment {
             await registry.register(symbols)
             await registry.register(rimHealth)
             await registry.register(power)
+            await registry.register(lockScreenHealth)
             for service in samples { await registry.register(service) }
             await registry.register(database)
             await database.startMaintenanceSchedule()
             await status.refresh()
         }
         systemStatus.startObserving()
+        let lockScreen = LockScreenActivation(bridge: LockScreenBridge(), probes: database, defaults: defaults)
+        lockScreen.onChange = { [weak lockScreen] _ in
+            guard let health = lockScreen?.health else { return }
+            Task { await lockScreenHealth.set(health) }
+        }
+        self.lockScreen = lockScreen
+        Task { await lockScreen.refresh() }
         nowPlayingModel.start()
         overlay.start()
         lyricsOverlay.start()

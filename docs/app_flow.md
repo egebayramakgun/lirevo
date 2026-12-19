@@ -189,6 +189,8 @@ flowchart TD
     K4 -- Başarılı --> OK[Etkin.<br/>'Şimdi dene: ⌃⌘Q ile kilitle']
 ```
 
+Uygulama (M9-T3, `Lirevo/Presentation/LockScreenActivation.swift`): öz-test alan oluşturur (kimlik ≠ 0), 1×1 pt saydam test panelini alana taşır ve alanı kaldırır; sonuç build başına `lockscreen_probe`'a yazılır (`ok` / `failed` / uzaktan kapatmada `disabled_remote`). Başarısızlıkta tercih kapanır ve o build kalıcı devre dışıdır. Açılışta tercih açıksa koşullar yeniden değerlendirilir; tercih korunur (build sonradan doğrulanırsa geri gelir). Sistem Durumu: tercih kapalı → kapalı (uyarı yok), açık ve çalışıyor → tamam, açık ama olmuyor → kullanılamıyor.
+
 Çalışma zamanı: Her kilitlenmede host etkinleştirilir; hata fırlatırsa o oturum için `LockFallback` durumuna geçilir, bir sonraki kilit açılışta kullanıcıya tek seferlik bildirim gösterilir.
 
 ## 8. Sahne Modu akışı
