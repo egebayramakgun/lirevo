@@ -54,15 +54,23 @@ struct LockScreenSection: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
         case let .unavailable(verdict):
-            unavailable(Self.message(for: verdict))
+            unavailable(Self.message(for: verdict), retry: Self.canRetry(verdict))
         case .failed:
-            unavailable(Text("The self-test failed on this version of macOS, so the layer stays off."))
+            unavailable(Text("The self-test failed on this version of macOS, so the layer stays off."), retry: true)
         }
     }
 
-    private func unavailable(_ message: Text) -> some View {
+    private func unavailable(_ message: Text, retry: Bool) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            message.font(.caption).foregroundStyle(.orange)
+            HStack(alignment: .firstTextBaseline) {
+                message.font(.caption).foregroundStyle(.orange)
+                if retry {
+                    Spacer()
+                    Button("Try Again") { Task { await activation.retry() } }
+                        .controlSize(.small)
+                        .accessibilityIdentifier("settings.lockScreen.retry")
+                }
+            }
             HStack {
                 Text("Stage Mode shows the same scene full screen.").font(.caption).foregroundStyle(.secondary)
                 Spacer()
@@ -71,6 +79,12 @@ struct LockScreenSection: View {
             }
         }
         .accessibilityIdentifier("settings.lockScreen.unavailable")
+    }
+
+    /// Öz-test ya da kilitte çökme kaydı kullanıcı isteğiyle silinip yeniden denenebilir.
+    static func canRetry(_ verdict: LockScreenEligibility.Verdict) -> Bool {
+        if case .probeFailed = verdict { return true }
+        return false
     }
 
     static func message(for verdict: LockScreenEligibility.Verdict) -> Text {
@@ -83,6 +97,8 @@ struct LockScreenSection: View {
             Text("Turned off remotely for this version of macOS or \(AppInfo.current.name).")
         case .unsupported:
             Text("This version of macOS doesn't provide what the layer needs.")
+        case let .probeFailed(detail) where detail == LockScreenActivation.crashDetail:
+            Text("\(AppInfo.current.name) quit unexpectedly while the screen was locked, so the layer was turned off for this version of macOS.")
         case .probeFailed:
             Text("The self-test failed on this version of macOS, so the layer stays off.")
         }

@@ -36,6 +36,22 @@
         }
       }
     },
+    "%@ quit unexpectedly while the screen was locked, so the layer was turned off for this version of macOS." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ quit unexpectedly while the screen was locked, so the layer was turned off for this version of macOS."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ekran kilitliyken beklenmedik biçimde kapandı; katman bu macOS sürümü için kapatıldı."
+          }
+        }
+      }
+    },
     "%@ s" : {
       "localizations" : {
         "en" : {
@@ -1748,6 +1764,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bu macOS sürümü katmanın ihtiyaç duyduğu arayüzleri sunmuyor."
+          }
+        }
+      }
+    },
+    "Try Again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Try Again"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden Dene"
           }
         }
       }

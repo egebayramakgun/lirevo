@@ -3,7 +3,7 @@
 | Alan | Değer |
 |---|---|
 | Tarih | 2026-12-19 |
-| Durum | Öneri: **taşınmasın**, aynı süreçte kalsın; yerine ucuz bir çökme koruması eklensin (kullanıcı onayı bekleniyor) |
+| Durum | Kabul edildi (kullanıcı, 2026-12-19): taşınmaz, aynı süreçte kalır; çökme koruması uygulandı |
 | İlgili | `docs/trd.md` §4.7 `LockScreenHost` kural 5, `docs/spikes/S5.md`, `docs/manual_tests/M9.md` |
 
 ## Soru
@@ -28,4 +28,5 @@ Kalan açık risk: allowlist'teki bir build'de çağrının **anlamı** değişi
 
 - **v1 ve v1.5'te XPC'ye taşınmasın.** Plan M9-T6 "karar notu" olarak kapanır; `trd.md` kural 5 buna göre güncellenir.
 - **Yerine çökme koruması (küçük, aynı süreçte):** host alanı açmadan önce bu build için "kilit oturumu sürüyor" işareti bırakır, kilit açılınca siler. Uygulama açılışta işareti bulursa (kilitliyken çökmüş demektir) bu build için öz-test kaydını `failed` ("kilitliyken çöktü") yapar ve katmanı kapatır; Ayarlar'da neden görünür, Sahne Modu önerilir. Böylece bozuk bir build en çok bir kez çöker.
+- Uygulama (2026-12-19): `LockScreenHost` alan açmadan önce `lockScreen.inSession` = OS build yazar, kilit açılınca (ve alan açılamazsa, normal kapanışta) siler. `LockScreenActivation` kurulurken işareti eşzamanlı okuyup siler (bu oturumun kilidiyle karışmaz); `refresh()` o build için `failed` ("crashed while locked") yazar. Ayarlar'da ayrı metin ve "Yeniden Dene" (kayıt silinip öz-test tekrarlanır). Testler: `LockScreenActivationTests.crashWhileLockedDisablesBuild`, `LockScreenHostTests`.
 - Yeniden değerlendirme koşulu: sahadan kilitliyken çökme raporu gelirse ya da Apple bu çağrıları yalnız ayrıcalıklı süreçlere kısıtlarsa.

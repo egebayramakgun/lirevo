@@ -144,7 +144,7 @@ final class AppEnvironment {
         }
         self.lockScreen = lockScreen
         Task { await lockScreen.refresh() }
-        let lockHost = LockScreenHost(bridge: bridge, defaults: defaults)
+        let lockHost = LockScreenHost(bridge: bridge, defaults: defaults, osBuild: lockScreen.osBuild)
         // "Yalnız Sahne Modu" görünürlüğünde kilit ekranına taşınmaz (VisibilityPolicy.showsOnLockScreen ile aynı).
         let lockPrefs = defaults
         lockHost.isEnabled = { [weak lockScreen] in

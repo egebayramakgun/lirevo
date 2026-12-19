@@ -32,6 +32,7 @@ extension LockScreenSpace: LockScreenSpacing {}
 nonisolated protocol LockScreenProbeRecording: Sendable {
     func lockScreenProbe(osBuild: String) async throws -> LockScreenProbeRecord?
     func storeLockScreenProbe(_ record: LockScreenProbeRecord) async throws
+    func clearLockScreenProbe(osBuild: String) async throws
 }
 
 nonisolated extension AppDatabase: LockScreenProbeRecording {}
@@ -48,6 +49,8 @@ nonisolated extension AppDatabase: LockScreenProbeRecording {}
 @Observable
 final class LockScreenActivation {
     static let preferenceKey = "experimental.lockScreen"
+    /// Kilitliyken çökme sonrası öz-test kaydındaki neden (Ayarlar'da ayrı metin).
+    static let crashDetail = "crashed while locked"
 
     /// Son kilitte katman açılamadı (alan oluşturulamadı); menüde tek seferlik uyarı (app_flow §7).
     var fallbackNotice = false
@@ -88,7 +91,16 @@ final class LockScreenActivation {
         self.featureEnabled = featureEnabled
         self.verified = verified
         self.makeTestWindow = makeTestWindow
+        // Çökme koruması (docs/decisions/M9-T6-xpc.md): önceki çalıştırma kilitliyken bitmediyse işaret kalmıştır.
+        // Host kurulmadan, eşzamanlı okunur (bu oturumun kilidiyle karışmasın).
+        if let build = defaults.string(forKey: LockScreenHost.sessionMarkerKey) {
+            crashedBuild = build
+            defaults.removeObject(forKey: LockScreenHost.sessionMarkerKey)
+        }
     }
+
+    /// Önceki çalıştırma kilitliyken çöktüyse o build; `refresh()` kaydeder.
+    @ObservationIgnored private var crashedBuild: String?
 
     var isPreferred: Bool { defaults.bool(forKey: Self.preferenceKey) }
 
@@ -107,6 +119,11 @@ final class LockScreenActivation {
 
     /// Açılışta: tercih açıksa koşullar hâlâ sağlanıyor mu.
     func refresh() async {
+        if let build = crashedBuild {
+            crashedBuild = nil
+            try? await probes.storeLockScreenProbe(LockScreenProbeRecord(osBuild: build, result: .failed, detail: Self.crashDetail))
+            Log.logger(.lockScreen).error("Önceki çalıştırma kilitliyken bitti; katman bu build için kapatıldı (\(build, privacy: .public))")
+        }
         guard isPreferred else { state = .off; return }
         let verdict = await eligibility()
         state = verdict.isEligible ? .enabled : .unavailable(verdict)
@@ -143,6 +160,13 @@ final class LockScreenActivation {
 
     /// Kapatır. "Kilit ekranı ve Sahne Modu" görünürlüğü seçiliyse "Yalnız Sahne Modu"na döner (kilit ekranı yokken
     /// aynı anlam; seçenek listeden kalkar).
+    /// Bu build'in başarısız kaydını silip yeniden dener (Ayarlar > "Yeniden dene").
+    @discardableResult
+    func retry() async -> State {
+        try? await probes.clearLockScreenProbe(osBuild: osBuild)
+        return await enable()
+    }
+
     func disable() {
         defaults.set(false, forKey: Self.preferenceKey)
         if VisibilityCoordinator.mode(in: defaults) == .lockedOnly {

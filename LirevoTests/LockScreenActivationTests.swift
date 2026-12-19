@@ -37,6 +37,7 @@ struct LockScreenActivationTests {
         var records: [String: LockScreenProbeRecord] = [:]
         func lockScreenProbe(osBuild: String) async throws -> LockScreenProbeRecord? { records[osBuild] }
         func storeLockScreenProbe(_ record: LockScreenProbeRecord) async throws { records[record.osBuild] = record }
+        func clearLockScreenProbe(osBuild: String) async throws { records[osBuild] = nil }
         func result(_ build: String) -> LockScreenProbeRecord.Result? { records[build]?.result }
     }
 
@@ -126,6 +127,21 @@ struct LockScreenActivationTests {
         #expect(StageController.isLockShortcut(keyCode: 12, modifiers: [.control, .command]))
         #expect(!StageController.isLockShortcut(keyCode: 12, modifiers: [.command]))
         #expect(!StageController.isLockShortcut(keyCode: 13, modifiers: [.control, .command]))
+    }
+
+    /// Çökme koruması: önceki çalıştırma kilitliyken bittiyse (işaret kaldıysa) o build kalıcı devre dışı; "Yeniden dene"
+    /// kaydı silip öz-testi tekrarlar.
+    @Test func crashWhileLockedDisablesBuild() async {
+        let defaults = freshDefaults(), probes = FakeProbes()
+        defaults.set(true, forKey: LockScreenActivation.preferenceKey)
+        defaults.set("B1", forKey: LockScreenHost.sessionMarkerKey)
+        let activation = make(probes: probes, defaults: defaults)
+        #expect(defaults.string(forKey: LockScreenHost.sessionMarkerKey) == nil)   // eşzamanlı okunup silindi
+        await activation.refresh()
+        #expect(activation.state == .unavailable(.probeFailed(detail: LockScreenActivation.crashDetail)))
+        #expect(await probes.result("B1") == .failed)
+        #expect(await activation.retry() == .enabled)
+        #expect(await probes.result("B1") == .ok)
     }
 
     /// Durum değişince bildirim (Sistem Durumu güncellenir).

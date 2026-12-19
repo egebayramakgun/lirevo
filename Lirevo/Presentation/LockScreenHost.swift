@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import Core
+import AppKit
 import Foundation
 import LockScreenBridge
 import os
@@ -17,15 +18,19 @@ import os
 @MainActor
 final class LockScreenHost {
     static let fallbackNoticeKey = "lockScreen.fallbackNotice"
+    /// Kilit oturumu sürüyor (değer: OS build). Kilit açılınca silinir; açılışta bulunursa uygulama kilitliyken çökmüştür
+    /// (`LockScreenActivation`, docs/decisions/M9-T6-xpc.md).
+    static let sessionMarkerKey = "lockScreen.inSession"
     static let syncInterval: Duration = .milliseconds(500)
 
     private let bridge: any LockScreenBridging
     private let defaults: UserDefaults
+    private let osBuild: String
     /// Katman şu an etkin mi (`LockScreenActivation.state == .enabled`).
     var isEnabled: () -> Bool = { false }
     /// Taşınacak pencerelerin numaraları (`NSWindow.windowNumber`).
     var windowNumbers: () -> [Int] = { [] }
-    /// Kilit oturumu başladı/bitti (kart salt bilgi, ışık ve sözler gösterilsin).
+    /// Kilit oturumu başladı/bitti (ör. Sahne Modu kilitte kapanır).
     var onLockChange: ((_ onLockScreen: Bool) -> Void)?
     /// Kilit açıldıktan sonra pencereleri masaüstünde yeniden kurar.
     var onUnlock: (() -> Void)?
@@ -37,10 +42,18 @@ final class LockScreenHost {
     private var syncTask: Task<Void, Never>?
     private(set) var isLocked = false
 
-    init(bridge: any LockScreenBridging, defaults: UserDefaults = .standard) {
+    init(bridge: any LockScreenBridging, defaults: UserDefaults = .standard, osBuild: String = SystemInfo.osBuild) {
         self.bridge = bridge
         self.defaults = defaults
+        self.osBuild = osBuild
+        // Kilitliyken normal kapanış (ör. oturum kapatma) çökme sayılmasın.
+        terminationObserver = NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { _ in
+            defaults.removeObject(forKey: Self.sessionMarkerKey)
+        }
     }
+
+    nonisolated(unsafe) private var terminationObserver: (any NSObjectProtocol)?
 
     func lockChanged(_ locked: Bool) {
         guard locked != isLocked else { return }
@@ -50,9 +63,12 @@ final class LockScreenHost {
 
     private func begin() {
         guard isEnabled() else { return }
+        // Çökme koruması: private çağrılardan önce işaret; kilit açılınca silinir.
+        defaults.set(osBuild, forKey: Self.sessionMarkerKey)
         do {
             space = try bridge.openSpace()
         } catch {
+            defaults.removeObject(forKey: Self.sessionMarkerKey)
             Log.logger(.lockScreen).error("Kilit ekranı alanı açılamadı: \(String(describing: error), privacy: .public)")
             defaults.set(true, forKey: Self.fallbackNoticeKey)
             onFallback?()
@@ -82,6 +98,7 @@ final class LockScreenHost {
         syncTask = nil
         guard let space else { return }
         space.destroy()
+        defaults.removeObject(forKey: Self.sessionMarkerKey)
         self.space = nil
         added.removeAll()
         onLockChange?(false)
