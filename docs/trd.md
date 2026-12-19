@@ -550,7 +550,7 @@ Test korpusu: 200 parçalık liste (TR/EN/ES/JP/KR) — kaynak isabet oranı ve 
 
 | ID | Konu | Not |
 |---|---|---|
-| T-1 | Kilit ekranı katmanının hangi macOS build'lerinde çalıştığı | 27.2.1 (26B131) doğrulandı (`docs/spikes/S5.md`); 14/15/26 test edilmedi |
+| T-1 | Kilit ekranı katmanının hangi macOS build'lerinde çalıştığı | 27.2.1 (26B131, `docs/spikes/S5.md`) ve 27.3 (26C62, `docs/manual_tests/M9.md`) doğrulandı; 14/15/26 test edilmedi |
 | T-2 | `NSAudioCaptureUsageDescription` ve tap izni akışının macOS 14.2/15/26'daki davranış farkları | 27.2'de ölçüldü (`docs/spikes/S1.md`); 14.2/15/26 açık |
 | T-3 | Stage Modu'ndan çıkışta Mac'i public API ile kilitleme yolu | Yoksa ayar önerisiyle yetinilecek |
 | T-4 | `sharingType = .none`'ın güncel yakalama API'lerinde etkisi | Otomatik gizleme asıl korumadır |

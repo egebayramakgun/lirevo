@@ -11,6 +11,7 @@ public enum LockScreenEligibility {
     /// docs/spikes/S5.md). Yeni build: S5 deneyi ya da M9 elle kontrol listesi geçince eklenir.
     public static let verifiedBuilds: Set<String> = [
         "26B131",   // macOS 27.2.1, S5 Test A (2026-11-17)
+        "26C62",    // macOS 27.3, S5 yeniden (2026-12-19, docs/manual_tests/M9.md)
     ]
 
     /// Bu build için daha önce kaydedilmiş öz-test sonucu (`lockscreen_probe`).
