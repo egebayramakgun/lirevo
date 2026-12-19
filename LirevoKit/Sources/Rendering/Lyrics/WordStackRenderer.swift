@@ -112,8 +112,9 @@ extension LyricsMetalRenderer {
         if let cached = heroCache.entries[index] { return cached }
         let made = LyricLineRaster.makeIsolated(lines[index], fontSize: key.fontSize, scale: key.scale, appearance: appearance)
         let entry = (made.raster, made.pad, makeTexture(made.raster))
-        if heroCache.entries.count > 6 {
-            for old in heroCache.entries.keys where abs(old - index) > 2 { heroCache.entries[old] = nil }
+        // Takımyıldız kümesi birkaç satıra yayılır: yakındaki satırlar kalır.
+        if heroCache.entries.count > 10 {
+            for old in heroCache.entries.keys where abs(old - index) > 6 { heroCache.entries[old] = nil }
         }
         heroCache.entries[index] = entry
         return entry

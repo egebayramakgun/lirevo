@@ -401,9 +401,10 @@ struct SceneFrame: Sendable {
   - Odak kelimesinin altında kâğıt şerit ve gölgesi (`paper*` shader'ı, kelime başına iki dörtgen): kenar eğimleri ve tırtıklar kelimeden türetilen tohumla, yüzeyde hafif doku.
   - Kelime dörtgeni dönme ve eğiklikle çizilir (`wordVertex`), şerit aynı dönüşümle. Açı/eğiklik/kayma kelimeden türetilir.
   - Şerit rengi vurgunun krem kâğıda doğru pastel hâli; göreli parlaklık en az 0,4, üstündeki yazı kontrastı yüksek olan (koyu mürekkep ya da söz rengi).
-- `Takımyıldız` (M7S-T3, `Rendering/Lyrics/Constellation.swift`): aynı boşluklu kelime dokuları; `ConstellationLayout` satırın düğüm yerleşimini bir kez hesaplar (önbellekte, görünüm boyutu ve simge payı değişince yenilenir), `ConstellationState` kare durumunu verir (saf).
-  - Yerleşim: soldan sağa iki seviyeli dalga. Her kelime, aktif boyuyla bile, aynı seviyedeki önceki kelimelerin küçülmüş kutularına değmeyecek kadar sağa konur; sağ kenarda alt sıranın soluna geçer. İlk deneme (açı + mesafe aramalı serbest zikzak) uzun satırlarda kelimeleri dağıtıp okuma sırasını bozuyordu.
-  - Çizgi ve nişangâh `shape*` shader'ı (kapsül uzaklığı; nişangâh çember + artı + yıldız). Çizgiler düğüm kutularının (yazı + simge) dışında kırpılır.
+- `Takımyıldız` (M7S-T3, `Rendering/Lyrics/Constellation.swift`): aynı boşluklu kelime dokuları. `ConstellationLayout.clusters` satırları kümelere ayırır (en çok 18 düğüm, alan küçükse `capacity`; satır bölünmez; 5 sn'lik arada yeni küme), `layout` kümenin yıldızlarını yerleştirir (önbellekte; görünüm boyutu değişince yenilenir), `ConstellationState` kare durumunu verir (saf).
+  - Yerleşim: her yıldız öncekinden 24 rastgele aday (yön, alanla orantılı uzaklık); aktif boydaki yazısı önceki etiketlere değmeyen adaylardan önceki yıldızlara en uzak olanı, bir eşiğe kadar (ağ yayılır ama kenara dizilmez).
+  - İlk sürüm (soldan sağa iki seviyeli dalga) okunur ama istenen yıldız haritası değildi (kullanıcı kararı 2026-12-19).
+  - Çizgi, yıldız ve nişangâh `shape*` shader'ı (kapsül uzaklığı; nişangâh çember + artı + yıldız). Çizgiler yıldızdan yıldıza, etiketlerin üstünden geçebilir.
 - `estimated` kalitede kelime geçişi yumuşak dolma; `exact` kalitede keskin yanma.
 - Hareketi Azalt açıksa: 3D ve lens kapalı, yalnız renk geçişi.
 

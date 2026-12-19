@@ -200,7 +200,7 @@ Kullanıcı kararı (2026-12-18): M8'den önce söz stilleri çoğaltılır. Ön
 |---|---|---|
 | M7S-T1 | Kelime çizimi (satır dokusundan kelime dörtgeni: konum, ölçek, dönme, eğiklik, mip bulanıklığı, yönlü/radyal hareket bulanıklığı) + **Odak** stili (aktif kelime büyük, önceki 3 kelime yukarıda küçülüp bulanıklaşır) + stil seçici 3 sütunlu ızgara | Snapshot'lar, GPU < 2 ms; elle kontrol listesi (`docs/manual_tests/M7S.md`) |
 | M7S-T2 | **Kolaj** stili: aynı yığın, aktif kelime eğik pastel kâğıt şeritte, geçmiş kelimeler çıplak | Snapshot'lar; elle kontrol |
-| M7S-T3 | **Takımyıldız** stili: her satır bir takımyıldız, kelimeler çizgiyle bağlı düğümler, aktif kelimede nişangâh | Snapshot'lar; okunurluk elle kontrol (okunmazsa iptal) |
+| M7S-T3 | **Takımyıldız** stili: yıldız haritası; kelimeler dağılmış yıldızlar ve küçük etiketler, ardışık yıldızlar çizgiyle bağlı, ağ satırlar boyunca büyür (kullanıcı kararı 2026-12-19), aktif kelimede nişangâh | Snapshot'lar; elle kontrol |
 
 ---
 
