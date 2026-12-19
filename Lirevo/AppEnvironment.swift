@@ -236,6 +236,11 @@ final class AppEnvironment {
         self.onboarding = onboarding
         settings.onShowOnboarding = { [weak onboarding] in onboarding?.show() }
         settings.lockScreen = lockScreen
+        // Fiş/pil değişince Performans bölümü hemen güncellensin (M8-T1 elle test).
+        let budgets = eventBus.subscribe(to: PowerBudget.self)
+        Task { [weak settings] in
+            for await budget in budgets { settings?.powerChanged(onBattery: budget.reason == .battery || PowerConditions.current().source == .battery) }
+        }
         settings.onOpenStage = { [weak stage] in stage?.open() }
         if OnboardingModel.needsOnboarding(defaults) {
             Task { @MainActor [weak onboarding] in

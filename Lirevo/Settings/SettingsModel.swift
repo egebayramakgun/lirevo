@@ -204,8 +204,13 @@ final class SettingsModel {
         set { defaults.set(newValue, forKey: PowerConditions.smoothKey); touch() }
     }
 
-    /// Şu an pilde mi (seçim etkisiz, gri).
-    var onBattery: Bool { PowerConditions.current().source == .battery }
+    /// Şu an pilde mi (seçim etkisiz, gri). Güç kaynağı değişince `powerChanged` günceller (gözlemlenir).
+    private(set) var onBattery = PowerConditions.current().source == .battery
+
+    /// Güç bütçesi yayınlandığında (fiş/pil değişti) çağrılır.
+    func powerChanged(onBattery: Bool) {
+        if self.onBattery != onBattery { self.onBattery = onBattery }
+    }
 
     var keepAwake: Bool {
         get { access(keyPath: \.scene); return (defaults.object(forKey: DisplayAwake.enabledKey) as? Bool) ?? true }

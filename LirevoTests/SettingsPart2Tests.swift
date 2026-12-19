@@ -173,6 +173,10 @@ extension SettingsPart2Tests {
         #expect(d.bool(forKey: PowerConditions.smoothKey))
         model.smoothPerformance = false
         #expect(!d.bool(forKey: PowerConditions.smoothKey))
+        model.powerChanged(onBattery: true)
+        #expect(model.onBattery)
+        model.powerChanged(onBattery: false)
+        #expect(!model.onBattery)
     }
 
     /// Uygulama dili sistemden bağımsız seçilir; yeniden başlatma gerektiği gösterilir; "Sistemle aynı" geri alır.
