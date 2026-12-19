@@ -660,6 +660,22 @@
         }
       }
     },
+    "Checking…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Checking…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontrol ediliyor…"
+          }
+        }
+      }
+    },
     "Choose a lyrics file (.lrc or .ttml) for this song." : {
       "localizations" : {
         "en" : {
@@ -1058,6 +1074,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kenar Işığı"
+          }
+        }
+      }
+    },
+    "Experimental" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Experimental"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deneysel"
           }
         }
       }
@@ -1524,6 +1556,230 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kısıtlı çalışıyor"
+          }
+        }
+      }
+    },
+    "Not tested on this version of macOS (%@) yet." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not tested on this version of macOS (%@) yet."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu macOS sürümünde (%@) henüz test edilmedi."
+          }
+        }
+      }
+    },
+    "On battery, macOS turns the display off shortly after locking; the layer shows while the display is on." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On battery, macOS turns the display off shortly after locking; the layer shows while the display is on."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pildeyken macOS kilitledikten kısa süre sonra ekranı kapatır; katman ekran açıkken görünür."
+          }
+        }
+      }
+    },
+    "On. Try it: lock your Mac with ⌃⌘Q." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On. Try it: lock your Mac with ⌃⌘Q."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açık. Denemek için Mac'ini ⌃⌘Q ile kilitle."
+          }
+        }
+      }
+    },
+    "Only when locked" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Only when locked"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnız kilitliyken"
+          }
+        }
+      }
+    },
+    "Open Stage Mode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Stage Mode"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sahne Modu'nu aç"
+          }
+        }
+      }
+    },
+    "Show on the lock screen" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show on the lock screen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilit ekranında göster"
+          }
+        }
+      }
+    },
+    "Show on the lock screen?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show on the lock screen?"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilit ekranında gösterilsin mi?"
+          }
+        }
+      }
+    },
+    "Stage Mode shows the same scene full screen." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stage Mode shows the same scene full screen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sahne Modu aynı sahneyi tam ekran gösterir."
+          }
+        }
+      }
+    },
+    "The lock screen layer couldn't open during the last lock." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The lock screen layer couldn't open during the last lock."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilit ekranı katmanı son kilitte açılamadı."
+          }
+        }
+      }
+    },
+    "The self-test failed on this version of macOS, so the layer stays off." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The self-test failed on this version of macOS, so the layer stays off."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öz-test bu macOS sürümünde başarısız oldu; katman kapalı kalıyor."
+          }
+        }
+      }
+    },
+    "This uses parts of macOS that Apple doesn't document, so it may stop working after a macOS update. Anyone who looks at your locked screen will see the song, lyrics and card." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This uses parts of macOS that Apple doesn't document, so it may stop working after a macOS update. Anyone who looks at your locked screen will see the song, lyrics and card."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu özellik macOS'un Apple'ın belgelemediği kısımlarını kullanır; bir macOS güncellemesinden sonra çalışmayabilir. Kilitli ekranına bakan herkes şarkıyı, sözleri ve kartı görür."
+          }
+        }
+      }
+    },
+    "This version of macOS doesn't provide what the layer needs." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This version of macOS doesn't provide what the layer needs."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu macOS sürümü katmanın ihtiyaç duyduğu arayüzleri sunmuyor."
+          }
+        }
+      }
+    },
+    "Turn On" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turn On"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aç"
+          }
+        }
+      }
+    },
+    "Turned off remotely for this version of macOS or %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Turned off remotely for this version of macOS or %@."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu macOS ya da %@ sürümü için uzaktan kapatıldı."
           }
         }
       }

@@ -14,7 +14,7 @@ import Testing
         let flags = FeatureFlags.default
         #expect(flags[.lrclibProvider])
         #expect(flags[.symbolMapperML])
-        #expect(!flags[.lockScreenBridge])
+        #expect(flags[.lockScreenBridge])                 // M9-T5: deneysel, kullanıcı ayrıca açar
         #expect(!flags[.translation])
         #expect(!flags[.clipExport])
     }

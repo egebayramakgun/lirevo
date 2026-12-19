@@ -90,7 +90,7 @@ Sistem Durumu paneli bunları listeler. `unavailable` bir alt sistem, sahne moto
 ### 3.3 Feature flags
 - Yerel varsayılanlar (`FeatureFlags.default`) + uzaktan `capabilities.json` (yalnızca kapatabilir, açamaz; fail-open değil fail-safe: uzak dosya alınamazsa yerel varsayılan geçerli).
 - Kritik bayraklar: `lockScreenBridge`, `lrclibProvider`, `translation`, `clipExport`, `symbolMapperML`.
-- Yerel varsayılanlar yalnız tamamlanmış özellikleri açar: şu an `lrclibProvider`, `symbolMapperML`. `lockScreenBridge` (M9), `translation` (M10-T1) ve `clipExport` (M10-T3/T4) kendi görevleri bitince açılır.
+- Yerel varsayılanlar yalnız tamamlanmış özellikleri açar: şu an `lrclibProvider`, `symbolMapperML`, `lockScreenBridge` (M9-T5; kullanıcı ayrıca açar). `translation` (M10-T1) ve `clipExport` (M10-T3/T4) kendi görevleri bitince açılır.
 - Uzak kural: Bayrak açık kalır ⇔ yerelde açık ∧ uzakta `enabled ≠ false` ∧ OS build `blockedOSBuilds`'te değil ∧ uygulama sürümü `blockedAppVersions`'ta değil. Bilinmeyen özellik adları ve anahtarlar yok sayılır; `schema` desteklenenden büyükse dosya hiç uygulanmaz; bozuk veri yerel varsayılanlara düşer (`Core/FeatureFlags.swift`).
 - Bayraklar "özellik bu sürümde kullanılabilir mi" sorusunu yanıtlar; kullanıcı tercihi (ör. `experimental.lockScreen`) ayrıca gerekir.
 

@@ -394,6 +394,10 @@ struct AdvancedPane: View {
                 Picker(selection: $model.visibilityMode) {
                     Text("Always").tag(VisibilityMode.always)
                     Text("Only in Stage Mode").tag(VisibilityMode.stageOnly)
+                    // Yalnız deneysel kilit ekranı katmanı açıkken (ui_ux_brief §6.7) ya da zaten seçiliyse.
+                    if model.lockScreen?.state == .enabled || model.visibilityMode == .lockedOnly {
+                        Text("Only when locked").tag(VisibilityMode.lockedOnly)
+                    }
                 } label: { Text("Show on desktop") }
                 Toggle(isOn: $model.keepAwake) { Text("Keep the display awake while music plays") }
                 Picker(selection: $model.stageIdleMinutes) {
@@ -461,6 +465,10 @@ struct AdvancedPane: View {
                     Text(verbatim: error).font(.caption).foregroundStyle(.orange)
                 }
             } header: { Text("Startup") }
+
+            if let lockScreen = model.lockScreen {
+                LockScreenSection(activation: lockScreen, openStage: model.onOpenStage)
+            }
 
             Section {
                 Button("Show the welcome guide again") { model.onShowOnboarding() }

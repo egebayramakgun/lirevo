@@ -229,7 +229,7 @@ M0-S5 başarılıysa yapılır; değilse v1.5'e veya iptale kayar.
 | M9-T2 | OS build allowlist + `capabilities.json` engel listesi + `lockscreen_probe` tablosu | — (birim testler: `LockScreenEligibilityTests`, `LockScreenProbeStoreTests`); yeni build allowlist'e elle doğrulamayla girer (`docs/manual_tests/M9.md`) |
 | M9-T3 | Öz-test akışı (`app_flow.md` §7) | Başarısızlıkta kalıcı devre dışı + Stage önerisi (birim testler: `LockScreenActivationTests`; öneri metni ve arayüz M9-T5) |
 | M9-T4 | Kilitliyken etkileşim yok (kart salt bilgi), kilit açılışında temiz kapanma | 100× kilit döngüsü (birim testler: `LockScreenHostTests`; elle test T5 ile birlikte, `docs/manual_tests/M9.md`) |
-| M9-T5 | Ayarlarda "Deneysel" bölümü + uyarı metinleri | — |
+| M9-T5 | Ayarlarda "Deneysel" bölümü + uyarı metinleri | Elle kontrol (T4 ile birlikte, `docs/manual_tests/M9.md`); bayrak açıldı |
 | M9-T6 | (Değerlendirme) Bridge'i XPC yardımcı sürece taşıma | Karar notu |
 
 ---

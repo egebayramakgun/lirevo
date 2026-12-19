@@ -3,6 +3,7 @@
 import AppKit
 import Core
 import LockScreenBridge
+import Observation
 import os
 import Persistence
 
@@ -43,8 +44,12 @@ nonisolated extension AppDatabase: LockScreenProbeRecording {}
 /// - `refresh()`: açılışta tercih açıksa uygunluk yeniden değerlendirilir (ör. macOS güncellendi).
 /// - Ayarlar arayüzü M9-T5'te; bayrak (`FeatureFlag.lockScreenBridge`) o zamana kadar kapalı.
 @MainActor
+@Observable
 final class LockScreenActivation {
     static let preferenceKey = "experimental.lockScreen"
+
+    /// Son kilitte katman açılamadı (alan oluşturulamadı); menüde tek seferlik uyarı (app_flow §7).
+    var fallbackNotice = false
 
     enum State: Equatable {
         /// Kullanıcı açmadı.
@@ -60,16 +65,16 @@ final class LockScreenActivation {
     private(set) var state: State = .off {
         didSet { if state != oldValue { onChange?(state) } }
     }
-    var onChange: ((State) -> Void)?
+    @ObservationIgnored var onChange: ((State) -> Void)?
 
-    private let bridge: any LockScreenBridging
-    private let probes: any LockScreenProbeRecording
-    private let defaults: UserDefaults
-    private let osBuild: String
-    private let featureEnabled: () -> Bool
-    private let verified: Set<String>
+    @ObservationIgnored private let bridge: any LockScreenBridging
+    @ObservationIgnored private let probes: any LockScreenProbeRecording
+    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored let osBuild: String
+    @ObservationIgnored private let featureEnabled: () -> Bool
+    @ObservationIgnored private let verified: Set<String>
     /// Öz-test penceresi; testlerde sahte numara verilir.
-    private let makeTestWindow: @MainActor () -> (number: Int, close: () -> Void)?
+    @ObservationIgnored private let makeTestWindow: @MainActor () -> (number: Int, close: () -> Void)?
 
     init(bridge: any LockScreenBridging, probes: any LockScreenProbeRecording, defaults: UserDefaults = .standard,
          osBuild: String = SystemInfo.osBuild, featureEnabled: @escaping () -> Bool = { FeatureFlags.default[.lockScreenBridge] },

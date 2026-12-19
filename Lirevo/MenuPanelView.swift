@@ -15,6 +15,7 @@ struct MenuPanelView: View {
     var visibility: VisibilityCoordinator?
     var stage: StageController?
     var scenes: MenuSceneState?
+    var lockScreen: LockScreenActivation?
 
     @Environment(\.openWindow) private var openWindow
 
@@ -29,6 +30,9 @@ struct MenuPanelView: View {
             header
             if let visibility, visibility.policy.panicHidden {
                 PanicRow(visibility: visibility)
+            }
+            if let lockScreen, lockScreen.fallbackNotice {
+                LockScreenFallbackRow(activation: lockScreen)
             }
             Divider()
             if nowPlaying.item != nil {
@@ -192,6 +196,30 @@ struct LyricsStatusRow: View {
                     showing ? Action(label: "Hide", run: { state.onShowUnsynced(false) })
                             : Action(label: "Show anyway", run: { state.onShowUnsynced(true) }))
         }
+    }
+}
+
+/// Son kilitte kilit ekranı katmanı açılamadı (M9-T5): tek seferlik, kapatılabilir.
+struct LockScreenFallbackRow: View {
+    let activation: LockScreenActivation
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "lock.trianglebadge.exclamationmark")
+                .foregroundStyle(.orange)
+                .accessibilityHidden(true)
+            Text("The lock screen layer couldn't open during the last lock.")
+                .font(.system(size: 11))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            Button("OK") { activation.fallbackNotice = false }
+                .controlSize(.small)
+                .accessibilityIdentifier("panel.lockScreenFallback.dismiss")
+        }
+        .padding(.horizontal, 14)
+        .padding(.bottom, 8)
+        .accessibilityIdentifier("panel.lockScreenFallback")
     }
 }
 

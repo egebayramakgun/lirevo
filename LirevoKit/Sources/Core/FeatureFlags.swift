@@ -34,7 +34,7 @@ public struct FeatureFlags: Sendable, Equatable {
     public static let `default` = FeatureFlags(enabled: [
         .lrclibProvider,   // M5-T5
         .symbolMapperML,   // M5-T13
-        // .lockScreenBridge → M9 (deneysel, M0-S5 sonucuna bağlı)
+        .lockScreenBridge, // M9 (deneysel; kullanıcı ayrıca açar, build allowlist'i ve öz-test gerekir)
         // .translation      → M10-T1 (macOS 15+)
         // .clipExport       → M10-T3/T4
     ])

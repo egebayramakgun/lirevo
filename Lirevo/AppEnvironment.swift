@@ -229,6 +229,8 @@ final class AppEnvironment {
         }
         self.onboarding = onboarding
         settings.onShowOnboarding = { [weak onboarding] in onboarding?.show() }
+        settings.lockScreen = lockScreen
+        settings.onOpenStage = { [weak stage] in stage?.open() }
         if OnboardingModel.needsOnboarding(defaults) {
             Task { @MainActor [weak onboarding] in
                 try? await Task.sleep(for: .milliseconds(600))
@@ -455,7 +457,13 @@ extension AppEnvironment {
             visibility?.update { $0.lockScreenAvailable = lockScreen?.state == .enabled }
         }
         let locks = eventBus.subscribe(to: LockStateChanged.self)
-        Task { [weak lockHost] in for await event in locks { lockHost?.lockChanged(event.isLocked) } }
+        Task { [weak lockHost, weak lockScreen] in
+            for await event in locks {
+                lockHost?.lockChanged(event.isLocked)
+                // Tek seferlik uyarı: alan bu kilitte açılamadıysa kilit açılınca menüde gösterilir.
+                if !event.isLocked, lockHost?.takeFallbackNotice() == true { lockScreen?.fallbackNotice = true }
+            }
+        }
         if lockState.isLocked { lockHost.lockChanged(true) }
     }
 }
