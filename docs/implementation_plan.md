@@ -56,7 +56,7 @@ Bağımlılıklar (SPM): GRDB, Sparkle. Başka üçüncü taraf bağımlılığ�
 | M5 | Sözler | 8 gün | Sağlayıcı zinciri, zamanlama, 4 stil |
 | M6 | Sahne motoru + sahneler + görünürlük | 5 gün | Presetler, Stage Modu, otomatik gizleme |
 | M7 | Cam kart, ayarlar, onboarding, kısayollar | 6 gün | Tam kullanıcı deneyimi |
-| M7S | Ek söz stilleri (Odak, Kolaj, Takımyıldız) | 4–5 gün | 6 stil |
+| M7S | Ek söz stilleri (Odak, Kolaj, Takımyıldız) — tamamlandı 2026-12-19 | 4–5 gün | 6 stil |
 | M8 | Sertleştirme + dağıtım | 5 gün | Notarize dmg, Sparkle, v1.0 |
 | M9 | Deneysel kilit ekranı katmanı | 4 gün | Opt-in, korumalı |
 | M10 | v1.5 | 8–10 gün | Çeviri, romanizasyon, klip |
