@@ -226,7 +226,7 @@ M0-S5 başarılıysa yapılır; değilse v1.5'e veya iptale kayar.
 | ID | Görev | Kabul kriteri |
 |---|---|---|
 | M9-T1 | `LockScreenBridge` hedefi (LirevoKit içinde ayrı modül; ayrı framework yerine — aynı izolasyon, Xcode projesi değişmez): tüm private çağrılar tek dosyada (`SkyLightAPI.swift`), `dlsym` ile dinamik | Sembol yoksa `unsupported`, çökme yok (birim testler: `LockScreenBridgeTests`, `ModuleGraphTests.privateAPIOnlyInBridge`) |
-| M9-T2 | OS build allowlist + `capabilities.json` engel listesi + `lockscreen_probe` tablosu | — |
+| M9-T2 | OS build allowlist + `capabilities.json` engel listesi + `lockscreen_probe` tablosu | — (birim testler: `LockScreenEligibilityTests`, `LockScreenProbeStoreTests`); yeni build allowlist'e elle doğrulamayla girer (`docs/manual_tests/M9.md`) |
 | M9-T3 | Öz-test akışı (`app_flow.md` §7) | Başarısızlıkta kalıcı devre dışı + Stage önerisi |
 | M9-T4 | Kilitliyken etkileşim yok (kart salt bilgi), kilit açılışında temiz kapanma | 100× kilit döngüsü |
 | M9-T5 | Ayarlarda "Deneysel" bölümü + uyarı metinleri | — |
