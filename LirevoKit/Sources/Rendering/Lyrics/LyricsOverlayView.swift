@@ -27,8 +27,7 @@ public final class LyricsPresentationModel {
     public var hasContent: Bool { timeline != nil }
 }
 
-/// Seçili stili çizer. Visual: `TimelineView` her ekran karesinde (güç bütçesi sınırında) çalma konumunu okur.
-/// Fisheye, Ship ve kelime stilleri: Metal görünümü kendi ekran saatiyle çizer. Çalmıyorken zaman durur (son kare kalır).
+/// Seçili stili çizer: Metal görünümü kendi ekran saatiyle çizer. Çalmıyorken zaman durur (son kare kalır).
 public struct LyricsOverlayView: View {
     let model: LyricsPresentationModel
     /// Sahne Modu (M6-T7): aynı sözler, daha büyük yazı ve geniş satır.
@@ -48,21 +47,11 @@ public struct LyricsOverlayView: View {
     public var body: some View {
         if let timeline = model.timeline {
             Group {
-                switch model.style {
-                case .visual:
-                    TimelineView(.animation(minimumInterval: 1 / Double(max(model.maxFramesPerSecond, 1)), paused: !model.isPlaying)) { _ in
-                        VisualLyricsView(lines: timeline.lines, frame: timeline.frame(at: model.position()),
-                                         isInstrumental: timeline.document.isInstrumental,
-                                         icons: model.icons?.trackID == timeline.document.trackID ? model.icons : nil,
-                                         colors: model.colors,
-                                         appearance: appearance)
-                        .equatable()   // M8-T1: değişmeyen karede gövde yeniden hesaplanmaz
-                    }
-                case .fisheye, .ship, .focus, .collage, .constellation:
-                    MetalLyricsView(style: model.style, timeline: timeline, icons: model.icons, colors: model.colors,
-                                    appearance: appearance, isPlaying: model.isPlaying,
-                                    maxFramesPerSecond: model.maxFramesPerSecond, position: model.position)
-                }
+                // Hepsi Metal (M8-T1; Visual SwiftUI'da ~%24 CPU tutuyordu). SwiftUI Visual, Metal yoksa ve enstrümantal
+                // parçada `MetalLyricsView` içinde yedek.
+                MetalLyricsView(style: model.style, timeline: timeline, icons: model.icons, colors: model.colors,
+                                appearance: appearance, isPlaying: model.isPlaying,
+                                maxFramesPerSecond: model.maxFramesPerSecond, position: model.position)
             }
             .transition(.opacity)
             // Masaüstü katmanı erişilebilirlik ağacından gizli (docs/ui_ux_brief.md §10): tıklanamaz, sürekli değişen

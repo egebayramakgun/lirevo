@@ -34,8 +34,10 @@ struct LyricLineRaster: Sendable {
     /// - `fontSize`: punto (pt); `scale`: pt başına piksel (ekran ölçeği × örnekleme payı).
     /// - `maxWidth`: satırın en geniş hâli (pt).
     /// - `iconSlots`: satır sonunda simge yuvası sayısı (dengeli bölmeye kelime gibi katılır).
+    /// - `inlineIcons`: simgesi kelimenin hemen sağında olan kelimeler (Visual stil, M8-T1): kelime ve simgesi dengeli
+    ///   bölmede tek parça; `icons` bu kelimelerin sırasıyla simge yuvaları (kenar 0,72 × punto, aralık 0,18 × punto).
     static func make(_ line: LyricLine, fontSize: CGFloat, maxWidth: CGFloat, scale: CGFloat, iconSlots: Int = 0,
-                     appearance: LyricsAppearance = LyricsAppearance()) -> LyricLineRaster {
+                     inlineIcons: [Int] = [], appearance: LyricsAppearance = LyricsAppearance()) -> LyricLineRaster {
         let font = appearance.nsFont(fontSize * scale)
         let texts = Self.wordTexts(line)
         let ctLines = texts.map { CTLineCreateWithAttributedString(NSAttributedString(string: $0, attributes: [
@@ -44,7 +46,10 @@ struct LyricLineRaster: Sendable {
             NSAttributedString.Key(kCTForegroundColorFromContextAttributeName as String): true,
         ])) }
         let iconSize = iconSide(fontSize: fontSize, scale: scale)
-        let widths = ctLines.map { CGFloat(CTLineGetTypographicBounds($0, nil, nil, nil)) }
+        let textWidths = ctLines.map { CGFloat(CTLineGetTypographicBounds($0, nil, nil, nil)) }
+        let inline = Set(inlineIcons.filter { $0 < ctLines.count })
+        let inlineGap = fontSize * 0.18 * scale, inlineSide = fontSize * 0.72 * scale
+        let widths = textWidths.enumerated().map { inline.contains($0.offset) ? $0.element + inlineGap + inlineSide : $0.element }
             + Array(repeating: iconSize, count: iconSlots)
         let spacing = fontSize * 0.28 * scale
         let rows = BalancedFlowLayout.rows(widths, maxWidth: maxWidth * scale, spacing: spacing)
@@ -56,6 +61,7 @@ struct LyricLineRaster: Sendable {
 
         var pixels = [UInt8](repeating: 0, count: width * height)
         var words = [Word](repeating: Word(row: 0, x0: 0, x1: 0), count: widths.count)
+        var inlineSlots: [Int: Word] = [:]
         let ascent = font.ascender, descent = -font.descender
         pixels.withUnsafeMutableBytes { buffer in
             guard let context = CGContext(data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
@@ -74,14 +80,24 @@ struct LyricLineRaster: Sendable {
                         context.textPosition = CGPoint(x: x, y: CGFloat(height) - baselineFromTop)
                         CTLineDraw(ctLines[index], context)
                     }
-                    words[index] = Word(row: rowIndex, x0: Float(x), x1: Float(x + widths[index]))
+                    if index < ctLines.count {
+                        words[index] = Word(row: rowIndex, x0: Float(x), x1: Float(x + textWidths[index]))
+                        if inline.contains(index) {
+                            let slotX = x + textWidths[index] + inlineGap
+                            inlineSlots[index] = Word(row: rowIndex, x0: Float(slotX), x1: Float(slotX + inlineSide))
+                        }
+                    } else {
+                        words[index] = Word(row: rowIndex, x0: Float(x), x1: Float(x + widths[index]))
+                    }
                     x += widths[index] + spacing
                 }
             }
         }
         return LyricLineRaster(width: width, height: height, rowHeight: Float(rowHeight), rows: max(rows.count, 1),
                                rowTop: Float(pad), words: Array(words.prefix(ctLines.count)),
-                               icons: Array(words.dropFirst(ctLines.count)), pixels: pixels)
+                               icons: inline.isEmpty ? Array(words.dropFirst(ctLines.count))
+                                   : inline.sorted().compactMap { inlineSlots[$0] },
+                               pixels: pixels)
     }
 
     /// Kelime stilleri (M7S, Odak) için: her kelime kendi sırasında, çevresinde `pad` kadar boşlukla. Mip bulanıklığı ve

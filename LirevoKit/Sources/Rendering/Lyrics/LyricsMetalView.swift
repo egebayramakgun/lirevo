@@ -20,8 +20,9 @@ public enum LyricsStyle: String, Sendable, CaseIterable {
     /// Takımyıldız (M7S-T3): kelimeler çizgiyle bağlı düğümler, `ConstellationLayout`.
     case constellation
 
-    /// Metal ile çizilen stiller (`MetalLyricsView`); diğerleri SwiftUI.
-    public var isMetal: Bool { self != .visual }
+    /// Metal ile çizilen stiller (`MetalLyricsView`). M8-T1'den beri hepsi (Visual da); SwiftUI `VisualLyricsView` Metal
+    /// yoksa ve enstrümantal parçada yedek.
+    public var isMetal: Bool { true }
 
     /// Bilinmeyen değerde `nil`. Eski `fisheyeVisual` (Fisheye + simgeler; kullanıcı kararı 2026-12-13 ile kaldırıldı,
     /// simgeler artık Kelime simgeleri ayarıyla her stilde) Fisheye olarak okunur.

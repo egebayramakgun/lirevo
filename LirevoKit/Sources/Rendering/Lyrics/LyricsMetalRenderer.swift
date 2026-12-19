@@ -41,6 +41,10 @@ struct LyricsLineUniforms {
     var glow: Float = 0
     var pastAlpha: Float = 0.9
     var futureAlpha: Float = 1
+    var coverageGamma: Float = 1
+    var pad0: Float = 0
+    var pad1: Float = 0
+    var pad2: Float = 0
     var lyric: SIMD4<Float>
     var highlight: SIMD4<Float>
     var secondary: SIMD4<Float>
@@ -155,7 +159,7 @@ public final class LyricsMetalRenderer {
 
     public let device: MTLDevice
     private let queue: MTLCommandQueue
-    private let fisheyePipeline: MTLRenderPipelineState
+    let fisheyePipeline: MTLRenderPipelineState
     private let shipPipeline: MTLRenderPipelineState
     private let scrimPipeline: MTLRenderPipelineState
     let iconPipeline: MTLRenderPipelineState
@@ -168,6 +172,9 @@ public final class LyricsMetalRenderer {
     private var lineCache = LineTextureCache()
     /// Kelime stillerinin (Odak, Kolaj) dokuları: kelimeler ayrı sıralarda (`isolatedWords`).
     var heroCache: (key: CacheKey?, entries: [Int: (raster: LyricLineRaster, pad: Float, texture: MTLTexture)]) = (nil, [:])
+    /// Visual (Metal): odak satırı (satır içi simge yuvalarıyla) ve sonraki satır dokuları.
+    var visualCache: (key: CacheKey?, focus: [Int: (raster: LyricLineRaster, texture: MTLTexture, inline: [Int])],
+                      next: [Int: (raster: LyricLineRaster, texture: MTLTexture)]) = (nil, [:], [:])
     /// Takımyıldız: satırların küme numaraları ve küme başına yerleşim (doku anahtarı ve görünüm boyutu değişince boşalır).
     var constellationCache: (key: CacheKey?, size: SIMD2<Float>, clusters: [Int], entries: [Int: ConstellationLayout.Result]) = (nil, .zero, [], [:])
     private let timings = OSAllocatedUnfairLock(initialState: [Double]())
@@ -269,6 +276,11 @@ public final class LyricsMetalRenderer {
 
         let frame = timeline.frame(at: time)
         let lines = timeline.lines
+        if style == .visual {
+            encodeVisual(encoder, frameUniforms: frameUniforms, timeline: timeline, frame: frame, colors: colors,
+                         appearance: appearance, pixels: pixels, scale: scale, icons: icons)
+            return
+        }
         // Odak, Kolaj ve Takımyıldız: kelime zamanı olan satırlarda kelime yığını; kelimesiz satırda (senkronsuz söz) sade kayan satırlar.
         if style.isWordStyle, FocusStack.currentLine(lines, time: time).map({ !lines[$0].words.isEmpty }) ?? true {
             if style == .constellation {
@@ -527,7 +539,16 @@ public final class LyricsMetalRenderer {
             h.combine(FisheyeScroll.position(lines: timeline.lines, frame: frame, reduceMotion: true).map(q))
             h.combine(q(frame.wordProgress))
         case .visual:
-            return nil
+            if let focus = frame.focusLineIndex(), timeline.lines.indices.contains(focus) {
+                let lines = timeline.lines
+                h.combine(focus)
+                h.combine(q(min(time - FisheyeScroll.focusStart(lines, focus), 1.5)))
+                h.combine(time >= lines[focus].end)
+            }
+            h.combine(q(frame.wordProgress))
+            if let line = frame.lineIndex, let word = frame.wordIndex, timeline.lines[line].words.indices.contains(word) {
+                h.combine(q(min(time - timeline.lines[line].words[word].start, 1)))
+            }
         }
         return h.finalize()
     }

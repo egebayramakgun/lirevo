@@ -105,7 +105,7 @@ import Testing
         #expect(LyricsStyle(setting: "ship") == .ship)
         #expect(LyricsStyle(setting: "fisheyeVisual") == .fisheye)               // kaldırıldı: Fisheye + simgeler
         #expect(LyricsStyle(setting: "other") == nil)
-        #expect(LyricsStyle.ship.isMetal && LyricsStyle.fisheye.isMetal && !LyricsStyle.visual.isMetal)
+        #expect(LyricsStyle.allCases.allSatisfy { $0.isMetal })                 // M8-T1: Visual da Metal
         #expect(LyricsStyle(setting: nil) == nil)
         #expect(LyricsAppearance(fontSize: 44).contentHeight(for: .fisheye) > LyricsAppearance(fontSize: 44).contentHeight(for: .visual))
     }

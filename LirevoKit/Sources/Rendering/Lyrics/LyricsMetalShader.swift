@@ -53,6 +53,10 @@ enum LyricsMetalShader {
         float glow;          // aktif kelime parıltısı 0…1
         float pastAlpha;     // geçmiş satır/kelime opaklığı
         float futureAlpha;   // gelecek satır/kelime opaklığı
+        float coverageGamma; // kaplama eğrisi (1: olduğu gibi; < 1 yazıyı dolgunlaştırır, Visual SwiftUI ile eşleşsin)
+        float pad0;
+        float pad1;
+        float pad2;
         float4 lyric;
         float4 highlight;
         float4 secondary;
@@ -89,7 +93,7 @@ enum LyricsMetalShader {
                 sampleT = wordCenter + (t - wordCenter) / line.wordScale;
             }
         }
-        float a = coverage.sample(coverageSampler, sampleT / size).r;
+        float a = pow(coverage.sample(coverageSampler, sampleT / size).r, line.coverageGamma);
 
         float4 color;
         float lit = 0.0;                 // aktif kelimenin dolmuş kısmı (parıltı yalnız orada)

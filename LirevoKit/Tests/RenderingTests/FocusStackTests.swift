@@ -183,7 +183,8 @@ struct FrameSignatureTests {
     }
 
     @Test func shipAlwaysDrawsUnlessReduceMotion() {
-        #expect(sig(.ship, 8) == nil && sig(.visual, 8) == nil)
+        #expect(sig(.ship, 8) == nil)
+        #expect(sig(.visual, 8.25) == sig(.visual, 8.35) && sig(.visual, 6.45) != sig(.visual, 6.5))   // Visual Metal (M8-T1)
         #expect(sig(.ship, 8.25, reduceMotion: true) == sig(.ship, 8.35, reduceMotion: true))
     }
 
