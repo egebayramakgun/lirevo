@@ -46,6 +46,9 @@ final class StageController {
 
     func toggle() { isActive ? close() : open() }
 
+    /// Sahne pencereleri (kilit ekranı alanına taşımak için, M9-T4).
+    var allWindows: [NSWindow] { windows }
+
     func open() {
         guard !isActive else { return }
         isActive = true

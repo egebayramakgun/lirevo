@@ -51,6 +51,8 @@ final class AppEnvironment {
     /// Deneysel kilit ekranı katmanı (M9): etkinleştirme akışı ve Sistem Durumu satırı.
     private(set) var lockScreen: LockScreenActivation?
     let lockScreenHealth: LockScreenHealthService
+    /// Kilitliyken pencereleri kilit ekranı alanına taşır (M9-T4).
+    private(set) var lockHost: LockScreenHost?
     private var displayAwakeTasks: [Task<Void, Never>] = []
     /// Kelime → simge eşleyicisi (M5-T13); Fisheye Visual ve Visual simgeleri (M5-T12) kullanır.
     let symbols: SymbolMapper
@@ -134,13 +136,17 @@ final class AppEnvironment {
             await status.refresh()
         }
         systemStatus.startObserving()
-        let lockScreen = LockScreenActivation(bridge: LockScreenBridge(), probes: database, defaults: defaults)
+        let bridge = LockScreenBridge()
+        let lockScreen = LockScreenActivation(bridge: bridge, probes: database, defaults: defaults)
         lockScreen.onChange = { [weak lockScreen] _ in
             guard let health = lockScreen?.health else { return }
             Task { await lockScreenHealth.set(health) }
         }
         self.lockScreen = lockScreen
         Task { await lockScreen.refresh() }
+        let lockHost = LockScreenHost(bridge: bridge, defaults: defaults)
+        lockHost.isEnabled = { [weak lockScreen] in lockScreen?.state == .enabled }
+        self.lockHost = lockHost
         nowPlayingModel.start()
         overlay.start()
         lyricsOverlay.start()
@@ -234,6 +240,7 @@ final class AppEnvironment {
         stage.onActiveChange = { [weak visibility] active in visibility?.update { $0.stageActive = active } }
         visibility.onPanic = { [weak stage] in stage?.close() }
         visibility.start()
+        wireLockScreen(visibility: visibility, card: card, stage: stage)
         let nowPlayingModel = nowPlayingModel
         stage.startIdleTrigger { nowPlayingModel.state == .playing }
         foregroundApps.start()
@@ -418,5 +425,37 @@ final class AppEnvironment {
         default:
             return nil
         }
+    }
+}
+
+extension AppEnvironment {
+    /// M9-T4: kilit ekranı katmanını görünürlük kuralına ve pencerelere bağlar.
+    fileprivate func wireLockScreen(visibility: VisibilityCoordinator, card: CardController, stage: StageController) {
+        guard let lockScreen, let lockHost else { return }
+        let healthService = lockScreenHealth
+        lockScreen.onChange = { [weak visibility, weak lockScreen] state in
+            visibility?.update { $0.lockScreenAvailable = state == .enabled }
+            guard let health = lockScreen?.health else { return }
+            Task { await healthService.set(health) }
+        }
+        visibility.update { $0.lockScreenAvailable = lockScreen.state == .enabled }
+        let overlay = overlay, lyricsOverlay = lyricsOverlay
+        lockHost.windowNumbers = { [weak card, weak stage] in
+            (overlay.rim.allPanels.map(\.windowNumber) + lyricsOverlay.windows.allPanels.map(\.windowNumber)
+                + [card?.window?.windowNumber].compactMap { $0 } + (stage?.allWindows.map(\.windowNumber) ?? []))
+        }
+        lockHost.onLockChange = { [weak card] onLockScreen in card?.onLockScreen = onLockScreen }
+        lockHost.onFallback = { [weak visibility] in visibility?.update { $0.lockScreenAvailable = false } }
+        lockHost.onUnlock = { [weak card, weak stage, weak visibility, weak lockScreen] in
+            // Kilit ekranı alanındaki pencereler bırakılır, masaüstünde yenileri kurulur.
+            stage?.close()
+            overlay.rim.reloadContent()
+            lyricsOverlay.windows.reloadContent()
+            card?.rebuildPanel()
+            visibility?.update { $0.lockScreenAvailable = lockScreen?.state == .enabled }
+        }
+        let locks = eventBus.subscribe(to: LockStateChanged.self)
+        Task { [weak lockHost] in for await event in locks { lockHost?.lockChanged(event.isLocked) } }
+        if lockState.isLocked { lockHost.lockChanged(true) }
     }
 }

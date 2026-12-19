@@ -73,9 +73,25 @@ final class CardController {
 
     var isVisible: Bool { panel?.isVisible ?? false }
 
+    /// Kart penceresi (kilit ekranı alanına taşımak için, M9-T4).
+    var window: NSWindow? { panel }
+
+    /// Kilit ekranında kart salt bilgi: tıklama almaz (M9-T4).
+    var onLockScreen = false {
+        didSet { panel?.ignoresMouseEvents = onLockScreen }
+    }
+
+    /// Kilit açılınca: kilit ekranı alanındaki panel bırakılır, gerekirse masaüstünde yenisi kurulur.
+    func rebuildPanel() {
+        panel?.orderOut(nil)
+        panel = nil
+        update()
+    }
+
     private func update() {
         if allowed {
             let panel = panel ?? makePanel()
+            panel.ignoresMouseEvents = onLockScreen
             self.panel = panel
             if let screen = NSScreen.screens.first { panel.setFrame(settings.frame(in: screen.frame), display: true) }
             panel.orderFrontRegardless()
