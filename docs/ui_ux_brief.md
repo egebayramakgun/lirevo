@@ -141,7 +141,8 @@ Kodda karşılıkları (`Scene.builtins`, M6-T3):
 
 ### 6.7 Gelişmiş
 - Dil: Sistemle aynı / English / Türkçe (kullanıcı isteği 2026-12-15). Uygulamanın kendi `AppleLanguages` değeri; yeniden başlatınca geçerli, "Şimdi yeniden başlat" düğmesi.
-- Görünürlük modu: Her zaman (varsayılan) / Sadece Sahne Modu'nda / Sadece kilitliyken (yalnız deneysel kilit ekranı katmanı açıkken listelenir).
+- Görünürlük modu: Her zaman (varsayılan) / Sadece Sahne Modu'nda / Kilit ekranı ve Sahne Modu (`lockedOnly`; yalnız deneysel kilit ekranı katmanı açıkken listelenir; katman kapatılınca Sadece Sahne Modu'na döner — kullanıcı isteği 2026-12-19, eski ad "Sadece kilitliyken").
+- Kart düğmeleri Sahne Modu'nda ve kilit ekranında gösterilmez: sahnede fare hareketi sahneyi kapatır, kilitliyken basmak macOS parola uyarısı açar (M9 elle test, 2026-12-19).
 - Ekranı uyanık tut (müzik çalarken).
 - Boşta kalınca Sahne Modu: Kapalı / 1–30 dk.
 - Otomatik gizle: Tam ekran uygulamalarda, video görüşme uygulamalarında, sunumlarda (her biri anahtar) + özel uygulama listesi.

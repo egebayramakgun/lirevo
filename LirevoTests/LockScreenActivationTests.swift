@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import AppKit
 import Core
 import Foundation
 import LockScreenBridge
 import Persistence
+import Presentation
 import Testing
 @testable import Lirevo
 
@@ -104,6 +106,26 @@ struct LockScreenActivationTests {
         await updated.refresh()
         #expect(updated.state == .unavailable(.osNotVerified(build: "B9")))
         #expect(defaults.bool(forKey: LockScreenActivation.preferenceKey))   // tercih korunur: build doğrulanınca geri gelir
+    }
+
+    /// Kapatınca "Kilit ekranı ve Sahne Modu" görünürlüğü "Yalnız Sahne Modu"na döner; başka seçim korunur.
+    @Test func disableResetsLockOnlyVisibility() async {
+        let defaults = freshDefaults()
+        let activation = make(defaults: defaults)
+        await activation.enable()
+        defaults.set(VisibilityMode.lockedOnly.rawValue, forKey: VisibilityCoordinator.modeKey)
+        activation.disable()
+        #expect(VisibilityCoordinator.mode(in: defaults) == .stageOnly)
+        defaults.set(VisibilityMode.always.rawValue, forKey: VisibilityCoordinator.modeKey)
+        activation.disable()
+        #expect(VisibilityCoordinator.mode(in: defaults) == .always)
+    }
+
+    /// Sahne Modu ⌃⌘Q ile kapanmaz (sahne kilit ekranında sürsün); başka tuşlar kapatır.
+    @Test func lockShortcutKeepsStage() {
+        #expect(StageController.isLockShortcut(keyCode: 12, modifiers: [.control, .command]))
+        #expect(!StageController.isLockShortcut(keyCode: 12, modifiers: [.command]))
+        #expect(!StageController.isLockShortcut(keyCode: 13, modifiers: [.control, .command]))
     }
 
     /// Durum değişince bildirim (Sistem Durumu güncellenir).

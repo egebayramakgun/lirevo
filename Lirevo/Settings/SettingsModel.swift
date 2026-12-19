@@ -270,6 +270,11 @@ final class SettingsModel {
     @ObservationIgnored var onShowOnboarding: @MainActor () -> Void = {}
     /// Deneysel kilit ekranı katmanı (M9-T5, Gelişmiş > Deneysel).
     @ObservationIgnored var lockScreen: LockScreenActivation?
+    /// Kilit ekranını kapatır; görünürlük seçimi değiştiyse arayüz yenilenir.
+    func disableLockScreen() {
+        lockScreen?.disable()
+        touch()
+    }
     /// Sahne Modu'nu aç (kilit ekranı olmadığında öneri).
     @ObservationIgnored var onOpenStage: @MainActor () -> Void = {}
     func preview() { onPreview() }

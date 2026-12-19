@@ -11,6 +11,7 @@ import SwiftUI
 struct LockScreenSection: View {
     let activation: LockScreenActivation
     let openStage: @MainActor () -> Void
+    let disable: @MainActor () -> Void
     @State private var confirming = false
 
     var body: some View {
@@ -18,7 +19,7 @@ struct LockScreenSection: View {
             Toggle(isOn: Binding(
                 get: { activation.state == .enabled || activation.state == .testing },
                 set: { on in
-                    if on { confirming = true } else { activation.disable() }
+                    if on { confirming = true } else { disable() }
                 })) {
                 Text("Show on the lock screen")
             }

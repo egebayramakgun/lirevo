@@ -126,12 +126,19 @@ final class StageController {
     }
 
     func handle(_ event: NSEvent) {
+        // ⌃⌘Q (Mac'i kilitle) sahneyi kapatmaz: sahne kilit ekranında sürsün (M9 elle test).
+        if event.type == .keyDown, Self.isLockShortcut(keyCode: event.keyCode, modifiers: event.modifierFlags) { return }
         switch event.type {
         case .mouseMoved, .leftMouseDragged, .rightMouseDragged:
             mouseMoved(to: NSEvent.mouseLocation)
         default:
             close()
         }
+    }
+
+    /// Sistem kilit kısayolu: ⌃⌘Q.
+    static func isLockShortcut(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) -> Bool {
+        keyCode == 12 && modifiers.intersection(.deviceIndependentFlagsMask).isSuperset(of: [.control, .command])
     }
 
     /// Fare açılıştaki konumdan 8 pt'den fazla uzaklaşınca kapanır (küçük titremeler kapatmaz).

@@ -1560,6 +1560,22 @@
         }
       }
     },
+    "Lock screen and Stage Mode" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lock screen and Stage Mode"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kilit ekranı ve Sahne Modu"
+          }
+        }
+      }
+    },
     "Not tested on this version of macOS (%@) yet." : {
       "localizations" : {
         "en" : {
@@ -1604,22 +1620,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Açık. Denemek için Mac'ini ⌃⌘Q ile kilitle."
-          }
-        }
-      }
-    },
-    "Only when locked" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only when locked"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yalnız kilitliyken"
           }
         }
       }

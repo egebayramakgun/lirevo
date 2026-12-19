@@ -76,9 +76,10 @@ final class CardController {
     /// Kart penceresi (kilit ekranı alanına taşımak için, M9-T4).
     var window: NSWindow? { panel }
 
-    /// Kilit ekranında kart salt bilgi: tıklama almaz (M9-T4).
+    /// Kilit ekranında kart salt bilgi: düğmeler gizli ve tıklama almaz (M9-T4). Kilitliyken düğmeye basmak macOS'un
+    /// parola uyarısını açıyordu (M9 elle test); kart yeniden kurulur.
     var onLockScreen = false {
-        didSet { panel?.ignoresMouseEvents = onLockScreen }
+        didSet { if onLockScreen != oldValue, panel != nil { rebuildPanel() } }
     }
 
     /// Kilit açılınca: kilit ekranı alanındaki panel bırakılır, gerekirse masaüstünde yenisi kurulur.
@@ -113,7 +114,8 @@ final class CardController {
         // VoiceOver: başlıksız panel "içeriği boş sistem iletişim kutusu" olarak okunmasın (M7-T7).
         panel.setAccessibilityTitle(String(localized: "Now playing"))
         panel.setAccessibilitySubrole(.floatingWindow)
-        let view = NSHostingView(rootView: CardContent(controller: self, nowPlaying: nowPlaying, settings: settings))
+        let view = NSHostingView(rootView: CardContent(controller: self, nowPlaying: nowPlaying, settings: settings,
+                                                       interactive: !onLockScreen))
         view.sizingOptions = []
         panel.contentView = view
         return panel
@@ -137,13 +139,15 @@ struct CardContent: View {
     let controller: CardController
     let nowPlaying: NowPlayingModel
     let settings: CardSettings
+    /// Etkileşimsizken (Sahne Modu, kilit ekranı) düğmeler hiç gösterilmez: fare hareketi sahneyi kapatır, kilitliyken
+    /// basmak parola ister (M9 elle test).
     var interactive = true
 
     var body: some View {
         if let item = nowPlaying.item {
             GlassCardView(
                 content: .init(title: item.title, artist: item.artist, artwork: nowPlaying.artwork, isPlaying: nowPlaying.state == .playing),
-                size: settings.size, showsControls: settings.controls, interactive: interactive,
+                size: settings.size, showsControls: settings.controls && interactive, interactive: interactive,
                 highlight: Self.color(nowPlaying.palette?.highlight) ?? Color(red: 1, green: 0.42, blue: 0.6),
                 tint: Self.color(nowPlaying.palette?.rimPrimary) ?? .clear,
                 progress: { nowPlaying.progress() },

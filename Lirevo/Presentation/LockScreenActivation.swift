@@ -6,6 +6,7 @@ import LockScreenBridge
 import Observation
 import os
 import Persistence
+import Presentation
 
 /// Köprünün etkinleştirme akışına gereken kısmı (testlerde sahtesi verilir).
 @MainActor
@@ -140,8 +141,13 @@ final class LockScreenActivation {
         return state
     }
 
+    /// Kapatır. "Kilit ekranı ve Sahne Modu" görünürlüğü seçiliyse "Yalnız Sahne Modu"na döner (kilit ekranı yokken
+    /// aynı anlam; seçenek listeden kalkar).
     func disable() {
         defaults.set(false, forKey: Self.preferenceKey)
+        if VisibilityCoordinator.mode(in: defaults) == .lockedOnly {
+            defaults.set(VisibilityMode.stageOnly.rawValue, forKey: VisibilityCoordinator.modeKey)
+        }
         state = .off
     }
 
