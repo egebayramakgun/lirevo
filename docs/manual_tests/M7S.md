@@ -54,12 +54,13 @@ Otomatik (`swift test --package-path LirevoKit`):
 - `ConstellationTests`: kümeler (18 düğüm, satır bölünmez, uzun arada yeni küme), yerleşim (alan içinde, kararlı, etiketler çakışmıyor, ardışık yıldızlar arası görünür çizgi; 4–18 düğüm), kare durumu (aktif/etiket/çapa boyu, önceki satırlar daha soluk, çizgi uzaması, nişangâh kayması), önceki kümenin sönmesi, Hareketi Azalt.
 - `ConstellationSnapshotTests`: yerleşmiş, geçiş, dolu küme (13 kelime), uzun satır, Sahne boyutu, Hareketi Azalt, simgeler (`Snapshots/constellation-*.png`); Sahne boyutunda GPU medyanı < 2 ms.
 
-İlk sürüm (soldan sağa dalga) kullanıcının istediği görünüm değildi (2026-12-19, referans fotoğraflar): serbest yıldız haritası olarak yeniden yazıldı.
+İlk sürüm (soldan sağa dalga) kullanıcının istediği görünüm değildi (2026-12-19, kullanıcının kendi tasarım görselleri): serbest yıldız haritası olarak yeniden yazıldı. Ardından işaretçi görsellerdeki gibi çember + uzun ışınlı yıldız oldu (artı çizgileri kalktı), etiketler yıldızın sağ altına alındı ve takımyıldız görüntüsü için ek (soluk) bağlantılar eklendi.
 
 Elle (kullanıcı). Kelime zamanlı sözü olan bir şarkı çal; Takımyıldız'ı seç.
 1. Kelimeler alana dağılmış yıldızlar olarak, altlarında küçük etiketle mi beliriyor? Ardışık yıldızlar ince çizgilerle bağlanıyor mu?
 2. Ağ birkaç satır boyunca büyüyüp sonra sönerek yeni bir ağ başlıyor mu?
-3. Aktif kelime büyük, yıldızındaki nişangâh öncekinden yeni yıldıza kayıyor mu?
+3. Aktif kelime büyük ve işaretçinin (çember + yıldız) sağ altında mı? İşaretçi öncekinden yeni yıldıza kayıyor mu?
+3a. Bazı yıldızlar ardışık olmayan yıldızlara soluk çizgilerle bağlanıp üçgenler/şekiller oluşturuyor mu? Okuma sırası yine takip edilebiliyor mu?
 4. Görünüm istediğin gibi mi (etiket boyu, çizgi kalınlığı/soluk oluşu, ağın yoğunluğu)? Değiştirmek istediğin oran var mı?
 5. Etiketler ve büyük kelime birbirinin üstüne biniyor mu?
 6. Satır sonu kelimeleri biraz daha büyük kalıyor mu?

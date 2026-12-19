@@ -23,8 +23,35 @@ enum ConstellationLayout {
     static let maxNodes = 18
     /// Satırlar arasında bu kadar boşluk varsa yeni küme (uzun ara).
     static let clusterGap = 5.0
-    /// Etiketin yıldızın altında başladığı pay (etiket yüksekliği oranı).
+    /// Etiketin yıldızın altında başladığı pay (etiket yüksekliği oranı); etiket yıldızın sağ altında, sol kenarı
+    /// yıldızın biraz solunda (`labelLead`).
     static let labelGap = 0.35
+    static let labelLead = 0.35
+    /// İşaretçi (çember + yıldız) yarıçapı, aktif sıra yüksekliği oranı; aktif kelime çemberin sağ altına çekilir.
+    static let markerRadius = 0.42
+    static let markerClearance = 0.7
+    /// Ek bağlantı: ardışık olmayan yakın bir yıldıza (takımyıldız şekli), olasılık ve yıldız başına en çok çizgi.
+    static let linkChance = 0.45
+    static let maxDegree = 3
+
+    struct Link: Equatable {
+        var from: Int
+        var to: Int
+    }
+
+    struct Result: Equatable {
+        /// Yıldızlar (alan merkezine göre piksel).
+        var positions: [SIMD2<Double>]
+        /// Ana zincirin dışındaki ek bağlantılar (`to` yıldızı doğunca çizilir).
+        var links: [Link]
+    }
+
+    /// Yazı merkezinin yıldıza göre yeri: sağ altta. `grow` 0 (etiket) … 1 (aktif): aktif kelime işaretçi çemberinin
+    /// dışına çekilir.
+    static func textOffset(size: SIMD2<Double>, labelHeight: Double, markerRadius: Double, grow: Double) -> SIMD2<Double> {
+        let extra = markerRadius * markerClearance * grow
+        return SIMD2(size.x / 2 - labelHeight * labelLead + extra, labelHeight * labelGap + size.y / 2 + extra)
+    }
 
     /// Satır başına küme numarası: satırlar sırayla eklenir; düğüm sınırı aşılınca ya da uzun aradan sonra yeni küme.
     /// Alana sığan düğüm sayısı: alan / (etiket yüksekliği² × 28), 6…18. Masaüstü katmanı ve Sahne Modu çoğunlukla
@@ -53,22 +80,25 @@ enum ConstellationLayout {
 
     /// Kümedeki düğümlerin yeri (alan merkezine göre piksel).
     ///
-    /// - `labels`: etiket boyutları; `heroes`: aynı kelimenin aktif boydaki boyutu (piksel). Yazı yıldızın altında
-    ///   ortalanır (`labelGap`).
+    /// - `labels`: etiket boyutları; `heroes`: aynı kelimenin aktif boydaki boyutu (piksel). Yazı yıldızın sağ altında
+    ///   (`textOffset`).
     /// - Her düğüm bir öncekinden rastgele yönde, alanın boyutuyla orantılı uzaklıkta denenir (24 aday, kümeden
     ///   türetilmiş tohumla). Aktif boydaki yazısı önceki etiketlere değmeyen adaylardan önceki yıldızlara en uzak olanı
     ///   seçilir (bir eşiğe kadar; ağ alanın boş kısımlarına yayılır ama kenarlara dizilmez); hiçbiri değmeden sığmıyorsa
-    ///   en açık olanı. Böylece çizgiler uzun
-    ///   ve kesişen, etiketler birbirine binmeyen bir harita çıkar.
-    static func layout(seed: Int, labels: [SIMD2<Double>], heroes: [SIMD2<Double>], area: SIMD2<Double>) -> [SIMD2<Double>] {
-        guard !labels.isEmpty else { return [] }
+    ///   en açık olanı. Böylece çizgiler uzun ve kesişen, etiketler birbirine binmeyen bir harita çıkar.
+    /// - Ek bağlantılar: üçüncü yıldızdan sonra her yıldız %45 olasılıkla ardışık olmayan en yakın yıldıza (alanın
+    ///   boyutuna göre yakınsa) bağlanır; yıldız başına en çok 3 çizgi. Üçgenler ve kapalı şekiller takımyıldız görüntüsü
+    ///   verir; okuma sırasını parlak ana zincir ve işaretçi taşır.
+    static func layout(seed: Int, labels: [SIMD2<Double>], heroes: [SIMD2<Double>], area: SIMD2<Double>) -> Result {
+        guard !labels.isEmpty else { return Result(positions: [], links: []) }
         let half = area / 2
-        let pad = max(labels.map(\.y).max() ?? 0, 1) * 0.4
+        let labelHeight = max(labels.map(\.y).max() ?? 0, 1)
+        let pad = labelHeight * 0.4
         let reach = (area.x * area.y).squareRoot()
-        /// Yazı kutusu (merkez, yarı boyut): yıldızın altında.
-        func box(_ node: SIMD2<Double>, _ size: SIMD2<Double>) -> (SIMD2<Double>, SIMD2<Double>) {
-            let labelHeight = labels.map(\.y).max() ?? size.y
-            return (node + SIMD2(0, labelHeight * labelGap + size.y / 2), size / 2)
+        /// Yazı kutusu (merkez, yarı boyut): yıldızın sağ altında; aktif boyda işaretçinin dışında.
+        func box(_ node: SIMD2<Double>, _ size: SIMD2<Double>, active: Bool) -> (SIMD2<Double>, SIMD2<Double>) {
+            let radius = (heroes.map(\.y).max() ?? size.y) * markerRadius
+            return (node + textOffset(size: size, labelHeight: labelHeight, markerRadius: radius, grow: active ? 1 : 0), size / 2)
         }
         /// İki kutu arasındaki açıklık (pozitif: ayrık).
         func clearance(_ a: (SIMD2<Double>, SIMD2<Double>), _ b: (SIMD2<Double>, SIMD2<Double>)) -> Double {
@@ -76,10 +106,13 @@ enum ConstellationLayout {
             return max(d.x, d.y)
         }
         func inside(_ p: SIMD2<Double>, _ i: Int) -> SIMD2<Double> {
-            let w = min(max(labels[i].x, heroes[i].x * 0.6) / 2, half.x * 0.9)
-            let top = -half.y + heroes[i].y * 0.35
-            let bottom = max(half.y - heroes[i].y - labels[i].y * labelGap, top)
-            return SIMD2(min(max(p.x, -half.x + w), half.x - w), min(max(p.y, top), bottom))
+            let radius = heroes[i].y * markerRadius
+            let w = min(max(labels[i].x, heroes[i].x * 0.6), area.x * 0.9)
+            let left = -half.x + max(labelHeight * labelLead, radius) + 4
+            let right = max(half.x - w + labelHeight * labelLead - radius * markerClearance, left)
+            let top = -half.y + radius
+            let bottom = max(half.y - heroes[i].y - labelHeight * labelGap - radius * markerClearance, top)
+            return SIMD2(min(max(p.x, left), right), min(max(p.y, top), bottom))
         }
         var positions = [inside(SIMD2((hash(seed, 0, 1) - 0.5) * area.x * 0.5, (hash(seed, 0, 2) - 0.5) * area.y * 0.4), 0)]
         for i in 1..<labels.count {
@@ -90,9 +123,9 @@ enum ConstellationLayout {
                 let angle = 2 * Double.pi * hash(seed, i * 64 + k, 3)
                 let distance = reach * (0.18 + 0.22 * hash(seed, i * 64 + k, 4))
                 let candidate = inside(previous + SIMD2(cos(angle), sin(angle) * 0.75) * distance, i)
-                let mine = box(candidate, heroes[i])
+                let mine = box(candidate, heroes[i], active: true)
                 var score = Double.infinity
-                for j in 0..<i { score = min(score, clearance(mine, box(positions[j], labels[j]))) }
+                for j in 0..<i { score = min(score, clearance(mine, box(positions[j], labels[j], active: false))) }
                 // Yıldızlar da birbirine çok yakın olmasın (çizgi görünsün).
                 for j in 0..<i { score = min(score, simd_length(candidate - positions[j]) - pad * 2) }
                 if score > bestScore { best = candidate; bestScore = score }
@@ -105,7 +138,18 @@ enum ConstellationLayout {
             }
             positions.append(spread?.0 ?? best)
         }
-        return positions
+        var degree = [Int](repeating: 0, count: positions.count)
+        for i in positions.indices.dropFirst() { degree[i] += 1; degree[i - 1] += 1 }
+        var links: [Link] = []
+        for i in positions.indices.dropFirst(2) where hash(seed, i, 5) < linkChance && degree[i] < maxDegree {
+            let near = (0..<(i - 1)).filter { degree[$0] < maxDegree && simd_length(positions[$0] - positions[i]) < reach * 0.45 }
+            guard let j = near.min(by: { simd_length(positions[$0] - positions[i]) < simd_length(positions[$1] - positions[i]) })
+            else { continue }
+            links.append(Link(from: j, to: i))
+            degree[i] += 1
+            degree[j] += 1
+        }
+        return Result(positions: positions, links: links)
     }
 }
 
@@ -316,7 +360,7 @@ extension LyricsMetalRenderer {
                 return SIMD2((r.x1 - r.x0), e.raster.rowHeight - e.pad * 2) * toView
             }
             let heroes = state.words.map(heroSize)
-            let layout: [SIMD2<Double>]
+            let layout: ConstellationLayout.Result
             if let cached = constellationCache.entries[state.cluster] {
                 layout = cached
             } else {
@@ -327,22 +371,36 @@ extension LyricsMetalRenderer {
                                                     area: SIMD2<Double>(area))
                 constellationCache.entries[state.cluster] = layout
             }
-            guard layout.count == state.words.count else { continue }
-            let labelHeight = (heroes.map(\.y).max() ?? 0) * Float(ConstellationLayout.labelScale)
-            let scales = Dictionary(uniqueKeysWithValues: state.nodes.map { ($0.index, Float($0.scale)) })
-            func star(_ i: Int) -> SIMD2<Float> { areaCenter + SIMD2(Float(layout[i].x), Float(layout[i].y)) }
-            /// Yazının merkezi: yıldızın altında; ekrandan taşan büyük yazı yatayda içeri kaydırılır.
+            guard layout.positions.count == state.words.count else { continue }
+            let heroHeight = heroes.map(\.y).max() ?? 0
+            let labelHeight = Double(heroHeight) * ConstellationLayout.labelScale
+            let markerRadius = heroHeight * Float(ConstellationLayout.markerRadius)
+            let scales = Dictionary(uniqueKeysWithValues: state.nodes.map { ($0.index, $0.scale) })
+            func star(_ i: Int) -> SIMD2<Float> {
+                areaCenter + SIMD2(Float(layout.positions[i].x), Float(layout.positions[i].y))
+            }
+            /// Yazının merkezi: yıldızın sağ altında, büyüdükçe işaretçinin dışına; ekrandan taşan büyük yazı yatayda içeri
+            /// kaydırılır.
             func textCenter(_ i: Int) -> SIMD2<Float> {
-                let size = heroes[i] * (scales[i] ?? 1)
-                var c = star(i) + SIMD2(0, labelHeight * Float(ConstellationLayout.labelGap) + size.y / 2)
-                c.x = min(max(c.x, size.x / 2 + 4), pixels.x - size.x / 2 - 4)
+                let scale = scales[i] ?? 1
+                let size = SIMD2<Double>(heroes[i]) * scale
+                let grow = max(0, (scale - ConstellationLayout.labelScale) / (1 - ConstellationLayout.labelScale))
+                let offset = ConstellationLayout.textOffset(size: size, labelHeight: labelHeight,
+                                                            markerRadius: Double(markerRadius), grow: min(grow, 1))
+                var c = star(i) + SIMD2(Float(offset.x), Float(offset.y))
+                c.x = min(max(c.x, Float(size.x) / 2 + 4), pixels.x - Float(size.x) / 2 - 4)
                 return c
             }
 
             // Çizgiler: yıldızdan yıldıza (yazıların üstünden geçebilir; ince ve soluk).
             encoder.setRenderPipelineState(shapePipeline)
             let lineColor = SIMD4(colors.lyric.float, 1)
-            for edge in state.edges {
+            // Ek bağlantılar ana zincirle aynı anda uzar, daha soluk.
+            let grows = Dictionary(uniqueKeysWithValues: state.edges.map { ($0.to, $0) })
+            let extra = layout.links.compactMap { link in
+                grows[link.to].map { ConstellationState.Edge(from: link.from, to: link.to, grow: $0.grow, opacity: $0.opacity * 0.55) }
+            }
+            for edge in extra + state.edges {
                 let a = star(edge.from), b = star(edge.to)
                 let length = simd_length(b - a)
                 guard length > starRadius * 3 else { continue }
@@ -388,13 +446,13 @@ extension LyricsMetalRenderer {
                     tint: node.isActive ? highlight : lyric), image.texture))
             }
 
-            // Nişangâh: aktif yıldızın üstünde; öncekinden yeni yıldıza yayla kayar.
+            // İşaretçi: aktif yıldızda ince çember ve uzun ışınlı dört köşeli yıldız; öncekinden yeni yıldıza yayla kayar.
             if let reticle = state.reticle {
-                let radius = (heroes.map(\.y).max() ?? 0) * 0.32
+                let radius = markerRadius
                 let p = star(reticle.from) + (star(reticle.to) - star(reticle.from)) * Float(reticle.progress)
                 encoder.setRenderPipelineState(shapePipeline)
                 drawShape(LyricsShapeUniforms(a: p, b: p, thickness: thickness, radius: radius, opacity: Float(reticle.opacity),
-                                              mode: 1, color: SIMD4(colors.lyric.float, 0.8), accent: highlight))
+                                              mode: 1, color: SIMD4(colors.lyric.float, 1), accent: SIMD4(colors.highlight.float, 0.5)))
             }
         }
         guard !iconDraws.isEmpty else { return }

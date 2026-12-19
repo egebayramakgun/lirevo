@@ -35,12 +35,15 @@ struct ConstellationTests {
     func layoutSpreadsWithoutOverlap(count: Int) {
         let area = SIMD2(1500.0, 800.0)
         let (labels, heroes) = Self.sizes(count, seed: count)
-        let positions = ConstellationLayout.layout(seed: count, labels: labels, heroes: heroes, area: area)
-        #expect(positions == ConstellationLayout.layout(seed: count, labels: labels, heroes: heroes, area: area))
+        let result = ConstellationLayout.layout(seed: count, labels: labels, heroes: heroes, area: area)
+        #expect(result == ConstellationLayout.layout(seed: count, labels: labels, heroes: heroes, area: area))
+        let positions = result.positions
         #expect(positions.count == count)
         #expect(positions.allSatisfy { abs($0.x) <= area.x / 2 && abs($0.y) <= area.y / 2 })
         let labelHeight = labels.map(\.y).max()!
-        func box(_ i: Int) -> SIMD2<Double> { positions[i] + SIMD2(0, labelHeight * ConstellationLayout.labelGap + labels[i].y / 2) }
+        func box(_ i: Int) -> SIMD2<Double> {
+            positions[i] + ConstellationLayout.textOffset(size: labels[i], labelHeight: labelHeight, markerRadius: 0, grow: 0)
+        }
         for i in 0..<count {
             for j in 0..<i {
                 let d = abs(box(i) - box(j)) - (labels[i] + labels[j]) / 2
@@ -48,6 +51,21 @@ struct ConstellationTests {
             }
             if i > 0 { #expect(simd_length(positions[i] - positions[i - 1]) > labelHeight * 2, "\(i) öncekine çok yakın") }
         }
+    }
+
+    /// Ek bağlantılar: ardışık olmayan yıldızlar arasında, geriye doğru; yıldız başına en çok 3 çizgi (zincir dahil).
+    @Test func extraLinksFormShapes() {
+        let (labels, heroes) = Self.sizes(18, seed: 18)
+        let result = ConstellationLayout.layout(seed: 18, labels: labels, heroes: heroes, area: SIMD2(1500, 800))
+        #expect(!result.links.isEmpty)
+        var degree = [Int](repeating: 0, count: 18)
+        for i in 1..<18 { degree[i] += 1; degree[i - 1] += 1 }
+        for link in result.links {
+            #expect(link.from < link.to - 1)
+            degree[link.from] += 1
+            degree[link.to] += 1
+        }
+        #expect(degree.allSatisfy { $0 <= ConstellationLayout.maxDegree })
     }
 
     /// Kare durumu: kümenin başlamış kelimeleri düğüm; aktif büyük, geride kalanlar etiket boyunda (satır sonu daha

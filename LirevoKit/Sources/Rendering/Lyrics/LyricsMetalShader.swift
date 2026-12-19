@@ -456,8 +456,8 @@ enum LyricsMetalShader {
         return length(p - (a + ab * t));
     }
 
-    /// Çizgi: kenarı yumuşatılmış kapsül. Nişangâh: ince çember, ortası boş artı çizgileri ve merkezde dört köşeli
-    /// küçük yıldız (vurgu renginde, hafif parıltılı).
+    /// Çizgi: kenarı yumuşatılmış kapsül. İşaretçi: ince çember, içinde uzun ışınlı dört köşeli yıldız ve parlak
+    /// çekirdek; çevresinde vurgu renginde hafif hale.
     fragment float4 shapeFragment(ShapeOut in [[stage_in]],
                                   constant FrameUniforms &frame [[buffer(0)]],
                                   constant ShapeUniforms &shape [[buffer(1)]]) {
@@ -467,24 +467,23 @@ enum LyricsMetalShader {
             float a = clamp(shape.thickness * 0.5 - d + 0.5, 0.0, 1.0) * shape.color.a * shape.opacity;
             result = float4(shape.color.rgb * a, a);
         } else {
+            // İşaretçi: ince çember + uzun, sivrilen ışınlı dört köşeli yıldız + parlak çekirdek; çevresinde vurgu
+            // renginde hafif hale.
             float2 q = in.p - shape.a;
             float r = length(q);
             float R = shape.radius;
             float w = shape.thickness * 0.5;
-            float ring = clamp(w - abs(r - R) + 0.5, 0.0, 1.0);
-            // Artı: çemberin içinden dışına uzanan dört kısa çizgi (merkez boş).
-            float lineMask = 0.0;
-            if (r > R * 0.5 && r < R * 1.45) {
-                lineMask = max(clamp(w - abs(q.x) + 0.5, 0.0, 1.0), clamp(w - abs(q.y) + 0.5, 0.0, 1.0));
-            }
-            float stroke = max(ring, lineMask) * shape.color.a;
-            // Dört köşeli yıldız: iki ince eşkenar dörtgen + yumuşak parıltı.
-            float2 aq = abs(q) / (R * 0.32);
-            float star = clamp(1.0 - min(aq.x + aq.y * 4.0, aq.y + aq.x * 4.0), 0.0, 1.0);
-            float glow = exp(-r / (R * 0.22)) * 0.6;
-            float sparkle = max(star, glow) * shape.accent.a;
-            float a = max(stroke, sparkle);
-            float3 rgb = (shape.color.rgb * stroke + shape.accent.rgb * sparkle) / max(stroke + sparkle, 1e-4);
+            float ring = clamp(w - abs(r - R) + 0.5, 0.0, 1.0) * 0.8;
+            float2 aq = abs(q);
+            float L = R * 0.95;
+            float w0 = max(R * 0.08, 0.9);
+            float rayX = aq.x < L ? clamp(w0 * pow(1.0 - aq.x / L, 1.7) - aq.y + 0.5, 0.0, 1.0) : 0.0;
+            float rayY = aq.y < L ? clamp(w0 * pow(1.0 - aq.y / L, 1.7) - aq.x + 0.5, 0.0, 1.0) : 0.0;
+            float core = exp(-r / max(R * 0.1, 0.5));
+            float white = max(max(ring, max(rayX, rayY)), core) * shape.color.a;
+            float halo = exp(-r / (R * 0.4)) * shape.accent.a * (1.0 - white);
+            float a = white + halo;
+            float3 rgb = (shape.color.rgb * white + shape.accent.rgb * halo) / max(a, 1e-4);
             a *= shape.opacity;
             result = float4(rgb * a, a);
         }

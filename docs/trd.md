@@ -404,7 +404,8 @@ struct SceneFrame: Sendable {
 - `Takımyıldız` (M7S-T3, `Rendering/Lyrics/Constellation.swift`): aynı boşluklu kelime dokuları. `ConstellationLayout.clusters` satırları kümelere ayırır (en çok 18 düğüm, alan küçükse `capacity`; satır bölünmez; 5 sn'lik arada yeni küme), `layout` kümenin yıldızlarını yerleştirir (önbellekte; görünüm boyutu değişince yenilenir), `ConstellationState` kare durumunu verir (saf).
   - Yerleşim: her yıldız öncekinden 24 rastgele aday (yön, alanla orantılı uzaklık); aktif boydaki yazısı önceki etiketlere değmeyen adaylardan önceki yıldızlara en uzak olanı, bir eşiğe kadar (ağ yayılır ama kenara dizilmez).
   - İlk sürüm (soldan sağa iki seviyeli dalga) okunur ama istenen yıldız haritası değildi (kullanıcı kararı 2026-12-19).
-  - Çizgi, yıldız ve nişangâh `shape*` shader'ı (kapsül uzaklığı; nişangâh çember + artı + yıldız). Çizgiler yıldızdan yıldıza, etiketlerin üstünden geçebilir.
+  - Ek bağlantılar yerleşimle birlikte üretilir (`Result.links`): ardışık olmayan en yakın yıldız, yıldız başına en çok 3 çizgi; ana zincirle aynı anda uzar, daha soluk.
+  - Çizgi, yıldız ve işaretçi `shape*` shader'ı (kapsül uzaklığı; işaretçi çember + sivrilen ışınlı dört köşeli yıldız + çekirdek + hale). Çizgiler yıldızdan yıldıza, etiketlerin üstünden geçebilir. Etiket yıldızın sağ altında; aktif kelime işaretçinin dışına çekilir (`textOffset`).
 - `estimated` kalitede kelime geçişi yumuşak dolma; `exact` kalitede keskin yanma.
 - Hareketi Azalt açıksa: 3D ve lens kapalı, yalnız renk geçişi.
 

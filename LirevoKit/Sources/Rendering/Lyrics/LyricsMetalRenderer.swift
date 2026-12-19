@@ -168,7 +168,7 @@ public final class LyricsMetalRenderer {
     /// Kelime stillerinin (Odak, Kolaj) dokuları: kelimeler ayrı sıralarda (`isolatedWords`).
     var heroCache: (key: CacheKey?, entries: [Int: (raster: LyricLineRaster, pad: Float, texture: MTLTexture)]) = (nil, [:])
     /// Takımyıldız: satırların küme numaraları ve küme başına yerleşim (doku anahtarı ve görünüm boyutu değişince boşalır).
-    var constellationCache: (key: CacheKey?, size: SIMD2<Float>, clusters: [Int], entries: [Int: [SIMD2<Double>]]) = (nil, .zero, [], [:])
+    var constellationCache: (key: CacheKey?, size: SIMD2<Float>, clusters: [Int], entries: [Int: ConstellationLayout.Result]) = (nil, .zero, [], [:])
     private let timings = OSAllocatedUnfairLock(initialState: [Double]())
 
     /// Satır dokuları: geçerlilik anahtarı + satır indeksine göre dokular.
