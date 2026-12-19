@@ -191,7 +191,7 @@ flowchart TD
 
 Uygulama (M9-T3, `Lirevo/Presentation/LockScreenActivation.swift`): öz-test alan oluşturur (kimlik ≠ 0), 1×1 pt saydam test panelini alana taşır ve alanı kaldırır; sonuç build başına `lockscreen_probe`'a yazılır (`ok` / `failed` / uzaktan kapatmada `disabled_remote`). Başarısızlıkta tercih kapanır ve o build kalıcı devre dışıdır. Açılışta tercih açıksa koşullar yeniden değerlendirilir; tercih korunur (build sonradan doğrulanırsa geri gelir). Sistem Durumu: tercih kapalı → kapalı (uyarı yok), açık ve çalışıyor → tamam, açık ama olmuyor → kullanılamıyor.
 
-Kilit ekranında gösterim yalnız "Her zaman" ve "Kilit ekranı ve Sahne Modu" görünürlüklerinde; "Yalnız Sahne Modu"nda kilitliyken her şey gizli (sahne açıksa da). Kart kilit ekranında alt ortadaysa sol alta geçer (parola alanı).
+Kilit ekranında gösterim yalnız "Her zaman" ve "Kilit ekranı ve Sahne Modu" görünürlüklerinde; "Yalnız Sahne Modu"nda kilitliyken her şey gizli (sahne açıksa da). Kilit ekranında yalnız ışık ve sözler; kart ve Sahne Modu yok (kilitlenince sahne kapanır).
 
 Çalışma zamanı (M9-T4, `LockScreenHost`): Her kilitlenmede host etkinleştirilir; hata fırlatırsa o oturum için `LockFallback` durumuna geçilir, bir sonraki kilit açılışta kullanıcıya tek seferlik bildirim gösterilir.
 
@@ -199,7 +199,7 @@ Kilit ekranında gösterim yalnız "Her zaman" ve "Kilit ekranı ve Sahne Modu" 
 
 1. Tetikleyiciler: menü "Sahne Modu", kısayol `⌃⌥⌘S`, veya "X dk boşta kalınca Sahne Modu" (varsayılan kapalı; 1–30 dk).
 2. Açılış: 400 ms karartma → tam ekran sahne (ışık + büyük sözler + kart).
-3. Kapanış: herhangi bir tuş (⌃⌘Q kilit kısayolu hariç: sahne kilit ekranında sürer, M9), tıklama veya 48 pt üzeri fare hareketi → 250 ms açılma (8 pt trackpad'de küçük kıpırdamayla kapanıyordu, M6-T7 elle test).
+3. Kapanış: herhangi bir tuş (⌃⌘Q de kapatır ve sisteme geçer, Mac kilitlenir; sahne kilit ekranına taşınmaz, M9), tıklama veya 48 pt üzeri fare hareketi → 250 ms açılma (8 pt trackpad'de küçük kıpırdamayla kapanıyordu, M6-T7 elle test).
 4. Çoklu ekran: ana ekranda sözler, diğer ekranlarda yalnız ışık + bulanık kapak (ayar).
 5. İlk kullanımda tek seferlik bilgi: "Sahne Modu kilit değildir; uzaklaşacaksan ⌃⌘Q."
 

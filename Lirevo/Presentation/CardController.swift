@@ -3,7 +3,6 @@
 import AppKit
 import Core
 import NowPlaying
-import Observation
 import os
 import Palette
 import Presentation
@@ -34,10 +33,8 @@ struct CardSettings: Equatable {
     }
 
     /// Ekranın alt kenarından 48 pt yukarıda, yatayda konuma göre (24 pt kenar boşluğu).
-    /// `lockScreen`: kilit ekranında alt orta macOS'un parola alanı; kart sol alt köşeye geçer (M9 elle test).
-    func frame(in screen: CGRect, lockScreen: Bool = false) -> CGRect {
+    func frame(in screen: CGRect) -> CGRect {
         let dims = size.dimensions
-        let position = lockScreen && position == .bottomCenter ? .bottomLeft : position
         let x: CGFloat = switch position {
         case .bottomCenter: screen.midX - dims.width / 2
         case .bottomLeft: screen.minX + 24
@@ -76,35 +73,11 @@ final class CardController {
 
     var isVisible: Bool { panel?.isVisible ?? false }
 
-    /// Kart penceresi (kilit ekranı alanına taşımak için, M9-T4).
-    var window: NSWindow? { panel }
-
-    /// Kilit ekranında kart salt bilgi: düğmeler gizli ve tıklama almaz (M9-T4). Kilitliyken düğmeye basmak macOS'un
-    /// parola uyarısını açıyordu (M9 elle test); kart yeniden kurulur.
-    var onLockScreen = false {
-        didSet {
-            presence.onLockScreen = onLockScreen
-            if onLockScreen != oldValue, panel != nil { rebuildPanel() }
-        }
-    }
-    /// Sahne görünümü kartı kilit ekranında parola alanından uzağa alır (gözlemlenir).
-    let presence = LockScreenPresence()
-
-    /// Kilit açılınca: kilit ekranı alanındaki panel bırakılır, gerekirse masaüstünde yenisi kurulur.
-    func rebuildPanel() {
-        panel?.orderOut(nil)
-        panel = nil
-        update()
-    }
-
     private func update() {
         if allowed {
             let panel = panel ?? makePanel()
-            panel.ignoresMouseEvents = onLockScreen
             self.panel = panel
-            if let screen = NSScreen.screens.first {
-                panel.setFrame(settings.frame(in: screen.frame, lockScreen: onLockScreen), display: true)
-            }
+            if let screen = NSScreen.screens.first { panel.setFrame(settings.frame(in: screen.frame), display: true) }
             panel.orderFrontRegardless()
         } else {
             panel?.orderOut(nil)
@@ -124,8 +97,7 @@ final class CardController {
         // VoiceOver: başlıksız panel "içeriği boş sistem iletişim kutusu" olarak okunmasın (M7-T7).
         panel.setAccessibilityTitle(String(localized: "Now playing"))
         panel.setAccessibilitySubrole(.floatingWindow)
-        let view = NSHostingView(rootView: CardContent(controller: self, nowPlaying: nowPlaying, settings: settings,
-                                                       interactive: !onLockScreen))
+        let view = NSHostingView(rootView: CardContent(controller: self, nowPlaying: nowPlaying, settings: settings))
         view.sizingOptions = []
         panel.contentView = view
         return panel
@@ -140,13 +112,6 @@ final class CardController {
     }
 }
 
-/// Kart kilit ekranında mı (Sahne görünümü için gözlemlenir).
-@MainActor
-@Observable
-final class LockScreenPresence {
-    var onLockScreen = false
-}
-
 private final class CardPanel: NSPanel {
     override var canBecomeKey: Bool { false }
 }
@@ -156,8 +121,7 @@ struct CardContent: View {
     let controller: CardController
     let nowPlaying: NowPlayingModel
     let settings: CardSettings
-    /// Etkileşimsizken (Sahne Modu, kilit ekranı) düğmeler hiç gösterilmez: fare hareketi sahneyi kapatır, kilitliyken
-    /// basmak parola ister (M9 elle test).
+    /// Etkileşimsizken (Sahne Modu) düğmeler hiç gösterilmez: fare hareketi sahneyi kapatır (M9 elle test).
     var interactive = true
 
     var body: some View {

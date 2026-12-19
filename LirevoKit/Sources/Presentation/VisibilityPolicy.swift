@@ -80,12 +80,9 @@ public struct VisibilityPolicy: Sendable, Equatable {
         if panicHidden { return .desktopHidden }
         if previewing, !isLocked, !stageActive { return .desktopVisible }
         if isIdle, !isPlaying { return .idle }
-        // Kilitliyken: katman açık ve mod "Yalnız Sahne Modu" değilse kilit ekranında (sahne açıksa sahne); değilse
-        // gizli. Sahne de kilit ekranının arkasında boşuna çizilmez (M9 elle test).
-        if isLocked {
-            guard showsOnLockScreen else { return .lockFallback }
-            return stageActive ? .stage : .lockVisible
-        }
+        // Kilitliyken: katman açık ve mod "Yalnız Sahne Modu" değilse kilit ekranında; değilse gizli. Sahne kilit ekranına
+        // taşınmaz (kilitlenince kapanır; kullanıcı kararı 2026-12-19).
+        if isLocked { return showsOnLockScreen ? .lockVisible : .lockFallback }
         if stageActive { return .stage }
         if mode == .always, !autoHidden, !panicHidden { return .desktopVisible }
         return .desktopHidden
@@ -102,8 +99,12 @@ public struct VisibilityPolicy: Sendable, Equatable {
         case .desktopHidden:
             let rim = rimWhenHidden && !panicHidden
             return VisibilityOutput(rim: rim, lyrics: false, card: false, keepAwake: rim, audioTap: rim)
-        case .stage, .lockVisible:
+        case .stage:
             return VisibilityOutput(rim: true, lyrics: true, card: card != .never, keepAwake: true, audioTap: true)
+        case .lockVisible:
+            // Kart kilit ekranında gösterilmez: parola alanının üstüne geliyor, kilitte kısa bir git-gel yapıyordu ve
+            // düğmeleri parola istiyordu (kullanıcı kararı 2026-12-19).
+            return VisibilityOutput(rim: true, lyrics: true, card: false, keepAwake: true, audioTap: true)
         }
     }
 }

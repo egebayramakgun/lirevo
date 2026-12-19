@@ -446,18 +446,17 @@ extension AppEnvironment {
         }
         visibility.update { $0.lockScreenAvailable = lockScreen.state == .enabled }
         let overlay = overlay, lyricsOverlay = lyricsOverlay
-        lockHost.windowNumbers = { [weak card, weak stage] in
-            (overlay.rim.allPanels.map(\.windowNumber) + lyricsOverlay.windows.allPanels.map(\.windowNumber)
-                + [card?.window?.windowNumber].compactMap { $0 } + (stage?.allWindows.map(\.windowNumber) ?? []))
+        // Kilit ekranında yalnız ışık ve sözler (kart ve Sahne Modu taşınmaz; kullanıcı kararı 2026-12-19: kart kilitte
+        // kısa bir git-gel yapıyordu, sahneden kilide geçiş sorunluydu).
+        lockHost.windowNumbers = {
+            overlay.rim.allPanels.map(\.windowNumber) + lyricsOverlay.windows.allPanels.map(\.windowNumber)
         }
-        lockHost.onLockChange = { [weak card] onLockScreen in card?.onLockScreen = onLockScreen }
+        lockHost.onLockChange = { [weak stage] onLockScreen in if onLockScreen { stage?.close() } }
         lockHost.onFallback = { [weak visibility] in visibility?.update { $0.lockScreenAvailable = false } }
-        lockHost.onUnlock = { [weak card, weak stage, weak visibility, weak lockScreen] in
+        lockHost.onUnlock = { [weak visibility, weak lockScreen] in
             // Kilit ekranı alanındaki pencereler bırakılır, masaüstünde yenileri kurulur.
-            stage?.close()
             overlay.rim.reloadContent()
             lyricsOverlay.windows.reloadContent()
-            card?.rebuildPanel()
             visibility?.update { $0.lockScreenAvailable = lockScreen?.state == .enabled }
         }
         let locks = eventBus.subscribe(to: LockStateChanged.self)

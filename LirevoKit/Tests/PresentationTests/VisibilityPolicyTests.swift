@@ -33,7 +33,7 @@ struct VisibilityPolicyTests {
         ("kilitli, katman var", playing { $0.isLocked = true; $0.lockScreenAvailable = true }, .lockVisible),
         ("kilitli, yalnız kilitliyken modu", playing { $0.isLocked = true; $0.lockScreenAvailable = true; $0.mode = .lockedOnly }, .lockVisible),
         ("kilitli, yalnız Sahne Modu", playing { $0.isLocked = true; $0.lockScreenAvailable = true; $0.mode = .stageOnly }, .lockFallback),
-        ("kilitli, sahne açık, katman var", playing { $0.isLocked = true; $0.lockScreenAvailable = true; $0.stageActive = true }, .stage),
+        ("kilitli, sahne açık, katman var", playing { $0.isLocked = true; $0.lockScreenAvailable = true; $0.stageActive = true }, .lockVisible),
         ("kilitli, sahne açık, katman yok", playing { $0.isLocked = true; $0.stageActive = true }, .lockFallback),
         ("kilit açıldı", playing { $0.isLocked = false }, .desktopVisible),
         ("ekran uyudu", playing { $0.screensAsleep = true }, .sleeping),
@@ -75,7 +75,7 @@ struct VisibilityPolicyTests {
         #expect(out(Self.playing { $0.panicHidden = true; $0.stageActive = true }) == [false, false, false, false, false])
         #expect(out(Self.playing { $0.stageActive = true }) == [true, true, true, true, true])          // Stage
         #expect(out(Self.playing { $0.stageActive = true; $0.card = .never }) == [true, true, false, true, true])
-        #expect(out(Self.playing { $0.isLocked = true; $0.lockScreenAvailable = true }) == [true, true, true, true, true])
+        #expect(out(Self.playing { $0.isLocked = true; $0.lockScreenAvailable = true }) == [true, true, false, true, true])  // kart yok
         #expect(out(Self.playing { $0.isLocked = true }) == [false, false, false, false, false])        // LockFallback
         #expect(out(Self.playing { $0.screensAsleep = true }) == [false, false, false, false, false])   // Sleeping
     }
