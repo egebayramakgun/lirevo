@@ -427,7 +427,7 @@ enum LyricsMetalShader {
         float thickness;     // çizgi kalınlığı (piksel)
         float radius;        // nokta ya da nişangâh yarıçapı (piksel)
         float opacity;
-        float mode;          // 0: çizgi, 1: nişangâh
+        float mode;          // 0: çizgi, 1: işaretçi (çember + yıldız), 2: küçük yıldız (düğüm)
         float4 color;
         float4 accent;       // nişangâh merkezindeki parıltı
     };
@@ -441,7 +441,7 @@ enum LyricsMetalShader {
                                 constant FrameUniforms &frame [[buffer(0)]],
                                 constant ShapeUniforms &shape [[buffer(1)]]) {
         float2 corner = float2(vid & 1, (vid >> 1) & 1);
-        float extent = max(shape.thickness, shape.radius * 1.5) + 2.0;
+        float extent = max(shape.thickness, shape.radius * 1.5) + 2.0;   // hale 1,35 R'de biter
         float2 low = min(shape.a, shape.b) - extent, high = max(shape.a, shape.b) + extent;
         float2 p = mix(low, high, corner);
         ShapeOut out;
@@ -457,7 +457,7 @@ enum LyricsMetalShader {
     }
 
     /// Çizgi: kenarı yumuşatılmış kapsül. İşaretçi: ince çember, içinde uzun ışınlı dört köşeli yıldız ve parlak
-    /// çekirdek; çevresinde vurgu renginde hafif hale.
+    /// çekirdek; çevresinde vurgu renginde hafif hale. Küçük yıldız: düğümler için çembersiz kısa ışınlı yıldız.
     fragment float4 shapeFragment(ShapeOut in [[stage_in]],
                                   constant FrameUniforms &frame [[buffer(0)]],
                                   constant ShapeUniforms &shape [[buffer(1)]]) {
@@ -468,20 +468,22 @@ enum LyricsMetalShader {
             result = float4(shape.color.rgb * a, a);
         } else {
             // İşaretçi: ince çember + uzun, sivrilen ışınlı dört köşeli yıldız + parlak çekirdek; çevresinde vurgu
-            // renginde hafif hale.
+            // renginde hafif hale. Küçük yıldız (düğüm): çembersiz, kısa ışınlı aynı yıldız.
+            bool marker = shape.mode < 1.5;
             float2 q = in.p - shape.a;
             float r = length(q);
             float R = shape.radius;
             float w = shape.thickness * 0.5;
-            float ring = clamp(w - abs(r - R) + 0.5, 0.0, 1.0) * 0.8;
+            float ring = marker ? clamp(w - abs(r - R) + 0.5, 0.0, 1.0) * 0.8 : 0.0;
             float2 aq = abs(q);
-            float L = R * 0.95;
-            float w0 = max(R * 0.08, 0.9);
+            float L = marker ? R * 0.95 : R;
+            float w0 = marker ? max(R * 0.08, 0.9) : max(R * 0.16, 0.75);
             float rayX = aq.x < L ? clamp(w0 * pow(1.0 - aq.x / L, 1.7) - aq.y + 0.5, 0.0, 1.0) : 0.0;
             float rayY = aq.y < L ? clamp(w0 * pow(1.0 - aq.y / L, 1.7) - aq.x + 0.5, 0.0, 1.0) : 0.0;
-            float core = exp(-r / max(R * 0.1, 0.5));
+            float core = exp(-r / max(R * (marker ? 0.1 : 0.2), 0.6));
             float white = max(max(ring, max(rayX, rayY)), core) * shape.color.a;
-            float halo = exp(-r / (R * 0.4)) * shape.accent.a * (1.0 - white);
+            // Hale dörtgenin kenarına varmadan sıfıra iner (yoksa kenar soluk bir kare olarak görünüyordu).
+            float halo = exp(-r / (R * 0.4)) * (1.0 - smoothstep(R * 0.9, R * 1.35, r)) * shape.accent.a * (1.0 - white);
             float a = white + halo;
             float3 rgb = (shape.color.rgb * white + shape.accent.rgb * halo) / max(a, 1e-4);
             a *= shape.opacity;

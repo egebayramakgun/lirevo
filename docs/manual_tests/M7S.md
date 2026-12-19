@@ -54,7 +54,7 @@ Otomatik (`swift test --package-path LirevoKit`):
 - `ConstellationTests`: kümeler (18 düğüm, satır bölünmez, uzun arada yeni küme), yerleşim (alan içinde, kararlı, etiketler çakışmıyor, ardışık yıldızlar arası görünür çizgi; 4–18 düğüm), kare durumu (aktif/etiket/çapa boyu, önceki satırlar daha soluk, çizgi uzaması, nişangâh kayması), önceki kümenin sönmesi, Hareketi Azalt.
 - `ConstellationSnapshotTests`: yerleşmiş, geçiş, dolu küme (13 kelime), uzun satır, Sahne boyutu, Hareketi Azalt, simgeler (`Snapshots/constellation-*.png`); Sahne boyutunda GPU medyanı < 2 ms.
 
-İlk sürüm (soldan sağa dalga) kullanıcının istediği görünüm değildi (2026-12-19, kullanıcının kendi tasarım görselleri): serbest yıldız haritası olarak yeniden yazıldı. Ardından işaretçi görsellerdeki gibi çember + uzun ışınlı yıldız oldu (artı çizgileri kalktı), etiketler yıldızın sağ altına alındı ve takımyıldız görüntüsü için ek (soluk) bağlantılar eklendi.
+İlk sürüm (soldan sağa dalga) kullanıcının istediği görünüm değildi (2026-12-19, kullanıcının kendi tasarım görselleri): serbest yıldız haritası olarak yeniden yazıldı. Ardından işaretçi görsellerdeki gibi çember + uzun ışınlı yıldız oldu (artı çizgileri kalktı), etiketler yıldızın sağ altına alındı ve takımyıldız görüntüsü için ek (soluk) bağlantılar eklendi. Kullanıcı bildirimi: işaretçinin çevresinde hafif bir kare görünüyordu (hale dörtgen kenarında kesiliyordu) → düzeltildi; diğer düğümlerde de küçük yıldızlar istendi → eklendi.
 
 Elle (kullanıcı). Kelime zamanlı sözü olan bir şarkı çal; Takımyıldız'ı seç.
 1. Kelimeler alana dağılmış yıldızlar olarak, altlarında küçük etiketle mi beliriyor? Ardışık yıldızlar ince çizgilerle bağlanıyor mu?

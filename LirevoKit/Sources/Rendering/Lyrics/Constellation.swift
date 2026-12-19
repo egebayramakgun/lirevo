@@ -409,11 +409,12 @@ extension LyricsMetalRenderer {
                 let end = a + u * (starRadius * 1.6 + (length - starRadius * 3.2) * Float(edge.grow))
                 drawShape(LyricsShapeUniforms(a: start, b: end, thickness: thickness, opacity: Float(edge.opacity), color: lineColor))
             }
-            // Yıldızlar (aktif olanınki nişangâhın içinde).
+            // Küçük yıldızlar (aktif olanınki işaretçinin içinde): kısa ışınlı dört köşeli, hafif haleli.
             for node in state.nodes where !node.isActive {
                 let p = star(node.index)
-                drawShape(LyricsShapeUniforms(a: p, b: p, thickness: starRadius * 2, opacity: Float(node.opacity) * 1.2,
-                                              color: lineColor))
+                drawShape(LyricsShapeUniforms(a: p, b: p, thickness: thickness, radius: starRadius * 3.6,
+                                              opacity: min(Float(node.opacity) * 1.25, 1), mode: 2, color: lineColor,
+                                              accent: SIMD4(colors.highlight.float, 0.35)))
             }
 
             // Kelimeler.

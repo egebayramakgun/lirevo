@@ -405,7 +405,7 @@ struct SceneFrame: Sendable {
   - Yerleşim: her yıldız öncekinden 24 rastgele aday (yön, alanla orantılı uzaklık); aktif boydaki yazısı önceki etiketlere değmeyen adaylardan önceki yıldızlara en uzak olanı, bir eşiğe kadar (ağ yayılır ama kenara dizilmez).
   - İlk sürüm (soldan sağa iki seviyeli dalga) okunur ama istenen yıldız haritası değildi (kullanıcı kararı 2026-12-19).
   - Ek bağlantılar yerleşimle birlikte üretilir (`Result.links`): ardışık olmayan en yakın yıldız, yıldız başına en çok 3 çizgi; ana zincirle aynı anda uzar, daha soluk.
-  - Çizgi, yıldız ve işaretçi `shape*` shader'ı (kapsül uzaklığı; işaretçi çember + sivrilen ışınlı dört köşeli yıldız + çekirdek + hale). Çizgiler yıldızdan yıldıza, etiketlerin üstünden geçebilir. Etiket yıldızın sağ altında; aktif kelime işaretçinin dışına çekilir (`textOffset`).
+  - Çizgi, yıldız ve işaretçi `shape*` shader'ı (kapsül uzaklığı; işaretçi çember + sivrilen ışınlı dört köşeli yıldız + çekirdek + hale; düğümlerde aynı yıldızın çembersiz kısa hâli). Hale dörtgenin kenarına varmadan sıfıra iner: önce kenarda soluk bir kare görünüyordu (kullanıcı bildirimi 2026-12-19). Çizgiler yıldızdan yıldıza, etiketlerin üstünden geçebilir. Etiket yıldızın sağ altında; aktif kelime işaretçinin dışına çekilir (`textOffset`).
 - `estimated` kalitede kelime geçişi yumuşak dolma; `exact` kalitede keskin yanma.
 - Hareketi Azalt açıksa: 3D ve lens kapalı, yalnız renk geçişi.
 
