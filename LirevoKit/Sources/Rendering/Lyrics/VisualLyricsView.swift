@@ -146,7 +146,9 @@ public struct LyricsAppearance: Sendable, Equatable {
 /// Kelime simgeleri (ui_ux_brief §7.2): eşleşen kelimenin hemen yanında. Yeri satır boyunca ayrılmıştır (simge
 /// çıkınca kelimeler kaymaz); kelime söylenmeden önce ikincil renkte soluk (yoksa satır ortasında boşluk kalır),
 /// söylenince vurgu renginde 1,2× pop, satır bitince söz renginde %40.
-public struct VisualLyricsView: View {
+public struct VisualLyricsView: View, Equatable {
+    nonisolated public static func == (a: VisualLyricsView, b: VisualLyricsView) -> Bool { a.renderKey == b.renderKey }
+
     let lines: [LyricLine]
     let frame: LyricsFrame
     let isInstrumental: Bool
@@ -165,6 +167,41 @@ public struct VisualLyricsView: View {
     }
 
     private var focus: Int? { frame.focusLineIndex().flatMap { lines.indices.contains($0) ? $0 : nil } }
+
+    /// Görüntüyü belirleyen değerler (M8-T1 boş kare atlama): `.equatable()` ile kullanılınca değişmeyen karelerde gövde
+    /// yeniden hesaplanmaz. Kelimeler arası boşlukta sabit; dolgu, simge pop'u ve enstrümantal noktalar sürerken değişir.
+    struct RenderKey: Equatable {
+        var lineCount: Int
+        var firstStart: TimeInterval
+        var focus: Int?
+        var line: Int?
+        var word: Int?
+        var progress: Int
+        var focusEnded: Bool
+        var nextEnded: Bool
+        var pop: Int
+        var dots: TimeInterval?
+        var iconsTrack: String?
+        var iconLines: Int
+        var colors: [Double]
+        var appearance: LyricsAppearance
+    }
+
+    nonisolated var renderKey: RenderKey {
+        let f = frame.focusLineIndex().flatMap { lines.indices.contains($0) ? $0 : nil }
+        var pop = 0
+        if let l = frame.lineIndex, let w = frame.wordIndex, lines.indices.contains(l), lines[l].words.indices.contains(w) {
+            pop = Int((min(frame.time - lines[l].words[w].start, 1) * 100).rounded())
+        }
+        let c = [colors.lyric, colors.highlight, colors.secondary].flatMap { [$0.x, $0.y, $0.z] }
+        return RenderKey(
+            lineCount: lines.count, firstStart: lines.first?.start ?? 0, focus: f, line: frame.lineIndex, word: frame.wordIndex,
+            progress: Int((frame.wordProgress * 200).rounded()),
+            focusEnded: f.map { frame.time >= lines[$0].end } ?? false,
+            nextEnded: f.flatMap { lines.indices.contains($0 + 1) ? frame.time >= lines[$0 + 1].end : nil } ?? false,
+            pop: pop, dots: isInstrumental || frame.isInstrumentalBreak ? frame.time : nil,
+            iconsTrack: icons?.trackID, iconLines: icons?.lines.count ?? 0, colors: c, appearance: appearance)
+    }
 
     public var body: some View {
         ZStack {

@@ -156,3 +156,57 @@ extension GPUSuites {
     }
 }
 }
+
+/// M8-T1: boş kare atlama — imza oturmuş durumda sabit, geçişte ve dolguda değişir; Ship sallanması her kare çizilir.
+@MainActor
+struct FrameSignatureTests {
+    static var timeline: LyricsTimeline { GPUSuites.VisualLyricsSnapshotTests.timeline }
+
+    func sig(_ style: LyricsStyle, _ t: TimeInterval, reduceMotion: Bool = false) -> Int? {
+        LyricsMetalRenderer.frameSignature(style: style, timeline: Self.timeline, time: t, colors: .fallback,
+                                           appearance: LyricsAppearance(fontSize: 36, reduceMotion: reduceMotion),
+                                           viewSize: CGSize(width: 900, height: 400), scale: 2, icons: nil)
+    }
+
+    @Test func settledWordStylesAreStable() {
+        for style in [LyricsStyle.focus, .collage, .constellation] {
+            // "out" 7,2'de başlar; yaylar ve simge pop'u ~1 sn'de oturur (8,2). Satır 2 9'da: 8,25 ve 8,35 aynı.
+            #expect(sig(style, 8.25) == sig(style, 8.35), "\(style)")
+            #expect(sig(style, 7.25) != sig(style, 7.3), "\(style) geçişte değişmeli")
+        }
+    }
+
+    @Test func fisheyeStableBetweenWordsOnly() {
+        #expect(sig(.fisheye, 6.45) != sig(.fisheye, 6.5))       // "sailing" dolarken
+        #expect(sig(.fisheye, 8.25) == sig(.fisheye, 8.35))      // satır 1 bitti (8,0), sonraki satıra kayma 8,4'te başlar
+        #expect(sig(.fisheye, 8.45) != sig(.fisheye, 8.5))       // kayma sürüyor
+    }
+
+    @Test func shipAlwaysDrawsUnlessReduceMotion() {
+        #expect(sig(.ship, 8) == nil && sig(.visual, 8) == nil)
+        #expect(sig(.ship, 8.25, reduceMotion: true) == sig(.ship, 8.35, reduceMotion: true))
+    }
+
+    @Test func inputsChangeSignature() {
+        let a = sig(.focus, 8.5)
+        let b = LyricsMetalRenderer.frameSignature(style: .focus, timeline: Self.timeline, time: 8.5, colors: .fallback,
+                                                   appearance: LyricsAppearance(fontSize: 40), viewSize: CGSize(width: 900, height: 400),
+                                                   scale: 2, icons: nil)
+        #expect(a != b)
+    }
+}
+
+/// M8-T1: Visual stil `.equatable()` anahtarı — kelimeler arası boşlukta sabit, dolgu sürerken değişir.
+@MainActor
+struct VisualRenderKeyTests {
+    func key(_ t: TimeInterval) -> VisualLyricsView.RenderKey {
+        let tl = GPUSuites.VisualLyricsSnapshotTests.timeline
+        return VisualLyricsView(lines: tl.lines, frame: tl.frame(at: t)).renderKey
+    }
+
+    @Test func stableBetweenWordsChangesDuringFill() {
+        #expect(key(8.25) == key(8.35))
+        #expect(key(6.45) != key(6.5))
+        #expect(key(4.3) != key(5.05))
+    }
+}

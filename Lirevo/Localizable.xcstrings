@@ -1094,6 +1094,38 @@
         }
       }
     },
+    "Efficient (30 fps)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efficient (30 fps)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verimli (30 fps)"
+          }
+        }
+      }
+    },
+    "Efficient uses about a quarter less CPU; the difference is hard to see." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efficient uses about a quarter less CPU; the difference is hard to see."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verimli, CPU'yu yaklaşık dörtte bir azaltır; fark zor görülür."
+          }
+        }
+      }
+    },
     "Experimental" : {
       "localizations" : {
         "en" : {
@@ -1236,6 +1268,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Yazı tipi"
+          }
+        }
+      }
+    },
+    "Frame rate when plugged in" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frame rate when plugged in"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fişteyken kare hızı"
           }
         }
       }
@@ -1608,6 +1656,22 @@
         }
       }
     },
+    "On battery, %@ always uses 30 fps." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On battery, %@ always uses 30 fps."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pildeyken %@ her zaman 30 fps kullanır."
+          }
+        }
+      }
+    },
     "On battery, macOS turns the display off shortly after locking; the layer shows while the display is on." : {
       "localizations" : {
         "en" : {
@@ -1656,6 +1720,22 @@
         }
       }
     },
+    "Performance" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performance"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Performans"
+          }
+        }
+      }
+    },
     "Show on the lock screen" : {
       "localizations" : {
         "en" : {
@@ -1684,6 +1764,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kilit ekranında gösterilsin mi?"
+          }
+        }
+      }
+    },
+    "Smooth (60 fps)" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Smooth (60 fps)"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akıcı (60 fps)"
           }
         }
       }

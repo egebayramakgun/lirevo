@@ -146,7 +146,7 @@ Kodda karşılıkları (`Scene.builtins`, M6-T3):
 - Ekranı uyanık tut (müzik çalarken).
 - Boşta kalınca Sahne Modu: Kapalı / 1–30 dk.
 - Otomatik gizle: Tam ekran uygulamalarda, video görüşme uygulamalarında, sunumlarda (her biri anahtar) + özel uygulama listesi.
-- Güç: Pilde kare hızını sınırla, Düşük Güç Modu'nda sadeleştir.
+- Performans (M8-T1): "Fişteyken kare hızı": Verimli (30 fps, varsayılan) / Akıcı (60 fps). Pilde gri ve her zaman 30 fps ("Pildeyken … her zaman 30 fps kullanır."). Düşük Güç Modu ve ısınmada 24 fps, ışık sadeleşir.
 - **Deneysel** (M9-T5, ayrı bölüm): Kilit ekranında göster. Açarken uyarı (belgelenmemiş macOS arayüzleri, güncellemede bozulabilir; kilitli ekrana bakan herkes görür) → öz-test ("Kontrol ediliyor…") → "Açık. Denemek için ⌃⌘Q" ya da turuncu neden + "Sahne Modu'nu aç" önerisi. Altta not: pildeyken macOS kilitten kısa süre sonra ekranı kapatır. Menüde tek seferlik uyarı satırı: katman son kilitte açılamadıysa.
 - Girişte başlat.
 - Teşhis: Sistem Durumu'nu aç, Teşhis paketini kopyala.

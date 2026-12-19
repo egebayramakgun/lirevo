@@ -186,6 +186,8 @@ final class AppEnvironment {
             overlay.reloadMotionPreferences()
             lyricsOverlay.reloadStyle()
             displayAwake.enabled = (prefs.object(forKey: DisplayAwake.enabledKey) as? Bool) ?? true
+            // Performans seçimi (Verimli/Akıcı) değişmişse yeni kare hızı yayınlanır.
+            Task { await power.refresh() }
         }
         visibility.onPrefsTick = reloadAll
         let sceneStore = SceneStore(folder: storage.applicationSupport.appending(path: "scenes", directoryHint: .isDirectory),

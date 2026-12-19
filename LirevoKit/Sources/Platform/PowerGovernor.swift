@@ -12,11 +12,18 @@ public struct PowerConditions: Sendable, Equatable {
     public var source: Source
     public var lowPowerMode: Bool
     public var thermal: ProcessInfo.ThermalState
+    /// Kullanıcı tercihi (M8-T1, Ayarlar > Gelişmiş > Performans): fişteyken 60 fps "Akıcı"; kapalıysa 30 fps "Verimli".
+    /// Pilde, Düşük Güç Modu'nda ve ısınmada etkisiz.
+    public var smooth: Bool
 
-    public init(source: Source, lowPowerMode: Bool, thermal: ProcessInfo.ThermalState) {
+    /// `performance.smooth` (varsayılan kapalı: Verimli).
+    public static let smoothKey = "performance.smooth"
+
+    public init(source: Source, lowPowerMode: Bool, thermal: ProcessInfo.ThermalState, smooth: Bool = false) {
         self.source = source
         self.lowPowerMode = lowPowerMode
         self.thermal = thermal
+        self.smooth = smooth
     }
 
     /// Sistemden anlık okuma. Güç kaynağı bilgisi alınamazsa (masaüstü Mac) fiş kabul edilir.
@@ -28,7 +35,8 @@ public struct PowerConditions: Sendable, Equatable {
             source = .battery
         }
         return PowerConditions(source: source, lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled,
-                               thermal: ProcessInfo.processInfo.thermalState)
+                               thermal: ProcessInfo.processInfo.thermalState,
+                               smooth: UserDefaults.standard.bool(forKey: smoothKey))
     }
 }
 
@@ -53,7 +61,10 @@ public struct PowerBudget: BusEvent, Equatable {
         self.reason = reason
     }
 
+    /// Fişte, "Akıcı".
     public static let ac = PowerBudget(maxFramesPerSecond: 60, limitGlow: false, staticRim: false, reason: .ac)
+    /// Fişte, "Verimli" (varsayılan; M8-T1 ölçümü: 60 fps'e göre CPU ~%27 daha az).
+    public static let acEfficient = PowerBudget(maxFramesPerSecond: 30, limitGlow: false, staticRim: false, reason: .ac)
     public static let battery = PowerBudget(maxFramesPerSecond: 30, limitGlow: false, staticRim: false, reason: .battery)
     public static let lowPower = PowerBudget(maxFramesPerSecond: 24, limitGlow: true, staticRim: false, reason: .lowPower)
     public static let thermal = PowerBudget(maxFramesPerSecond: 24, limitGlow: true, staticRim: true, reason: .thermal)
@@ -64,7 +75,8 @@ public struct PowerBudget: BusEvent, Equatable {
         default: break
         }
         if c.lowPowerMode { return .lowPower }
-        return c.source == .battery ? .battery : .ac
+        if c.source == .battery { return .battery }
+        return c.smooth ? .ac : .acEfficient
     }
 }
 

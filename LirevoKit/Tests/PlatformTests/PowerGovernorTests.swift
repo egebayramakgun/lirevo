@@ -8,10 +8,15 @@ import Testing
 
 struct PowerGovernorTests {
     @Test func budgetTableFollowsPriority() {
-        func b(_ s: PowerConditions.Source, low: Bool = false, _ t: ProcessInfo.ThermalState = .nominal) -> PowerBudget {
-            PowerBudget.budget(for: PowerConditions(source: s, lowPowerMode: low, thermal: t))
+        func b(_ s: PowerConditions.Source, low: Bool = false, _ t: ProcessInfo.ThermalState = .nominal,
+               smooth: Bool = true) -> PowerBudget {
+            PowerBudget.budget(for: PowerConditions(source: s, lowPowerMode: low, thermal: t, smooth: smooth))
         }
         #expect(b(.ac) == .ac && PowerBudget.ac.maxFramesPerSecond == 60)
+        // M8-T1: fişte "Verimli" (varsayılan) 30 fps; pilde seçim etkisiz.
+        #expect(b(.ac, smooth: false) == .acEfficient && PowerBudget.acEfficient.maxFramesPerSecond == 30)
+        #expect(b(.battery, smooth: true) == .battery && b(.ac, low: true, smooth: true) == .lowPower)
+        #expect(PowerConditions(source: .ac, lowPowerMode: false, thermal: .nominal).smooth == false)
         #expect(b(.battery) == .battery && PowerBudget.battery.maxFramesPerSecond == 30)   // kabul ölçütü: pilde 30 fps
         #expect(b(.ac, low: true) == .lowPower && b(.battery, low: true) == .lowPower)
         #expect(PowerBudget.lowPower.maxFramesPerSecond == 24 && PowerBudget.lowPower.limitGlow)
@@ -24,7 +29,7 @@ struct PowerGovernorTests {
         let bus = EventBus()
         let budgets = bus.subscribe(to: PowerBudget.self)
         let healths = bus.subscribe(to: HealthChanged.self)
-        let state = OSAllocatedUnfairLock(initialState: PowerConditions(source: .ac, lowPowerMode: false, thermal: .nominal))
+        let state = OSAllocatedUnfairLock(initialState: PowerConditions(source: .ac, lowPowerMode: false, thermal: .nominal, smooth: true))
         let governor = PowerGovernor(eventBus: bus, read: { state.withLock { $0 } })
         var budgetIterator = budgets.makeAsyncIterator()
         var healthIterator = healths.makeAsyncIterator()

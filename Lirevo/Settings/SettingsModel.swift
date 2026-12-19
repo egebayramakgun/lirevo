@@ -198,6 +198,15 @@ final class SettingsModel {
         set { defaults.set(newValue.rawValue, forKey: VisibilityCoordinator.modeKey); touch() }
     }
 
+    /// Fişteyken kare hızı (M8-T1): Akıcı 60 fps, Verimli 30 fps (varsayılan). Pilde her zaman 30.
+    var smoothPerformance: Bool {
+        get { access(keyPath: \.scene); return defaults.bool(forKey: PowerConditions.smoothKey) }
+        set { defaults.set(newValue, forKey: PowerConditions.smoothKey); touch() }
+    }
+
+    /// Şu an pilde mi (seçim etkisiz, gri).
+    var onBattery: Bool { PowerConditions.current().source == .battery }
+
     var keepAwake: Bool {
         get { access(keyPath: \.scene); return (defaults.object(forKey: DisplayAwake.enabledKey) as? Bool) ?? true }
         set { defaults.set(newValue, forKey: DisplayAwake.enabledKey); touch() }

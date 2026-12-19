@@ -137,6 +137,8 @@ public actor PolledPlayerSource: NowPlayingSource {
     /// Bir okuma yapar ve bir sonraki okumaya kadar beklenecek süreyi döndürür;
     /// `nil` = bir olay (bildirim, açılış, `refresh`) gelene kadar yoklama yok.
     func poll() async -> TimeInterval? {
+        let signpost = Signposts.nowPlaying.beginInterval("player poll")
+        defer { Signposts.nowPlaying.endInterval("player poll", signpost) }
         guard driver.isRunning() else {
             // Oynatıcı kapalı: hata değil, script yok.
             hasAccess = false

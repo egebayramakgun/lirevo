@@ -4,6 +4,7 @@ import AppKit
 import Core
 import NowPlaying
 import Palette
+import Platform
 import Presentation
 import Rendering
 import SceneEngine
@@ -162,6 +163,18 @@ extension SettingsPart2Tests {
 }
 
 extension SettingsPart2Tests {
+    /// M8-T1: fişteyken kare hızı seçimi (varsayılan Verimli); kayıt güç bütçesinin okuduğu anahtara.
+    @Test func performanceSetting() {
+        let d = defaults()
+        let model = SettingsModel(store: SceneStore(folder: FileManager.default.temporaryDirectory.appending(path: "perf-\(UUID().uuidString)"),
+                                                    defaults: d, eventBus: EventBus()), defaults: d)
+        #expect(!model.smoothPerformance)
+        model.smoothPerformance = true
+        #expect(d.bool(forKey: PowerConditions.smoothKey))
+        model.smoothPerformance = false
+        #expect(!d.bool(forKey: PowerConditions.smoothKey))
+    }
+
     /// Uygulama dili sistemden bağımsız seçilir; yeniden başlatma gerektiği gösterilir; "Sistemle aynı" geri alır.
     @Test func appLanguageSetting() {
         let d = defaults()

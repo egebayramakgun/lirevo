@@ -56,6 +56,7 @@ public struct LyricsOverlayView: View {
                                          icons: model.icons?.trackID == timeline.document.trackID ? model.icons : nil,
                                          colors: model.colors,
                                          appearance: appearance)
+                        .equatable()   // M8-T1: değişmeyen karede gövde yeniden hesaplanmaz
                     }
                 case .fisheye, .ship, .focus, .collage, .constellation:
                     MetalLyricsView(style: model.style, timeline: timeline, icons: model.icons, colors: model.colors,

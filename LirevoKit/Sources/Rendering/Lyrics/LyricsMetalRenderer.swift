@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import AppKit
+import Core
 import Lyrics
 import Metal
 import QuartzCore
@@ -441,6 +442,15 @@ public final class LyricsMetalRenderer {
     public func render(layer: CAMetalLayer, style: LyricsStyle, timeline: LyricsTimeline, time: TimeInterval,
                        colors: LyricsColors, appearance: LyricsAppearance, viewSize: CGSize, scale: CGFloat,
                        icons: LyricsIconSet? = nil) {
+        // Boş kare atlama (M8-T1): görüntü bir önceki kareyle aynı olacaksa çizilmez; katman son kareyi tutar.
+        let key = ObjectIdentifier(layer)
+        let signature = Self.frameSignature(style: style, timeline: timeline, time: time, colors: colors, appearance: appearance,
+                                            viewSize: viewSize, scale: scale, icons: icons)
+        if let signature, lastSignatures[key] == signature { skippedFrames += 1; return }
+        if lastSignatures.count > 16 { lastSignatures.removeAll() }
+        lastSignatures[key] = signature
+        let signpost = Signposts.rendering.beginInterval("lyrics frame")
+        defer { Signposts.rendering.endInterval("lyrics frame", signpost) }
         guard let drawable = layer.nextDrawable(), let buffer = queue.makeCommandBuffer() else { return }
         encode(into: buffer, texture: drawable.texture, style: style, timeline: timeline, time: time, colors: colors,
                appearance: appearance, viewSize: viewSize, scale: scale, icons: icons)
@@ -451,6 +461,75 @@ public final class LyricsMetalRenderer {
             if gpu > 0 { timings.withLock { $0.append(gpu); if $0.count > 600 { $0.removeFirst($0.count - 600) } } }
         }
         buffer.commit()
+    }
+
+    /// Katman başına son çizilen karenin imzası (boş kare atlama).
+    private var lastSignatures: [ObjectIdentifier: Int] = [:]
+    /// Katman kapanınca: aynı adresteki yeni bir katman ilk karesini atlamasın.
+    public func forget(layer: CAMetalLayer) {
+        lastSignatures[ObjectIdentifier(layer)] = nil
+    }
+
+    /// Atlanan kare sayısı (teşhis, testler).
+    public private(set) var skippedFrames = 0
+
+    /// Bu anda çizilecek görüntünün imzası: aynıysa kare atlanır. Zamana bağlı her şey (kayma, dolgu, yay, sallanma)
+    /// içine girer; `nil` = her kare çiz.
+    /// - Kelime stilleri: yığın/takımyıldız durumu (yaylar oturunca sabit). Fisheye: kayma konumu ve aktif kelimenin
+    ///   dolgusu (kelimeler arası boşlukta sabit). Ship: sallanma sürekli → Hareketi Azalt dışında her kare.
+    nonisolated static func frameSignature(style: LyricsStyle, timeline: LyricsTimeline, time: TimeInterval, colors: LyricsColors,
+                                           appearance: LyricsAppearance, viewSize: CGSize, scale: CGFloat,
+                                           icons: LyricsIconSet?) -> Int? {
+        var h = Hasher()
+        h.combine(style)
+        h.combine(timeline.document.trackID)
+        h.combine(timeline.lines.count)
+        for c in [colors.lyric, colors.highlight, colors.secondary] { h.combine(c.x); h.combine(c.y); h.combine(c.z) }
+        h.combine(appearance.fontSize); h.combine(appearance.maxWidth); h.combine(appearance.scrimOpacity)
+        h.combine(appearance.reduceMotion); h.combine(appearance.fontFamily); h.combine(appearance.fontWeight)
+        h.combine(viewSize.width); h.combine(viewSize.height); h.combine(scale)
+        h.combine(icons?.trackID); h.combine(icons?.lines.count)
+        /// Yayların sonsuz küçük kuyruğu imzayı bozmasın: binde bir hassasiyet (görünmez fark).
+        func q(_ x: Double) -> Double { (x * 1000).rounded() }
+        let frame = timeline.frame(at: time)
+        h.combine(frame.lineIndex); h.combine(frame.wordIndex)
+        switch style {
+        case .focus, .collage:
+            let lines = timeline.lines
+            for item in FocusStack.items(lines: lines, time: time, reduceMotion: appearance.reduceMotion,
+                                         config: style == .collage ? .collage : .focus) {
+                h.combine(item.line); h.combine(item.word); h.combine(q(item.depth)); h.combine(q(item.opacity))
+                h.combine(q(item.punch)); h.combine(q(item.motion))
+            }
+            // Simge pop'u (aktif kelimede, ~1 sn'de oturur).
+            if let line = frame.lineIndex, let word = frame.wordIndex, timeline.lines[line].words.indices.contains(word) {
+                h.combine(q(min(time - timeline.lines[line].words[word].start, 1)))
+            }
+        case .constellation:
+            for f in ConstellationState.frames(lines: timeline.lines, clusters: ConstellationLayout.clusters(timeline.lines),
+                                               time: time, reduceMotion: appearance.reduceMotion) {
+                h.combine(f.cluster)
+                for n in f.nodes { h.combine(n.index); h.combine(q(n.scale)); h.combine(q(n.opacity)) }
+                for e in f.edges { h.combine(q(e.grow)); h.combine(q(e.opacity)) }
+                if let r = f.reticle { h.combine(r.to); h.combine(q(r.progress)); h.combine(q(r.opacity)) }
+            }
+            if let line = frame.lineIndex, let word = frame.wordIndex, timeline.lines[line].words.indices.contains(word) {
+                h.combine(q(min(time - timeline.lines[line].words[word].start, 1)))
+            }
+        case .fisheye:
+            h.combine(FisheyeScroll.position(lines: timeline.lines, frame: frame, reduceMotion: appearance.reduceMotion).map(q))
+            h.combine(q(frame.wordProgress))
+            if let line = frame.lineIndex, let word = frame.wordIndex, timeline.lines[line].words.indices.contains(word) {
+                h.combine(q(min(time - timeline.lines[line].words[word].start, 1)))
+            }
+        case .ship:
+            guard appearance.reduceMotion else { return nil }
+            h.combine(FisheyeScroll.position(lines: timeline.lines, frame: frame, reduceMotion: true).map(q))
+            h.combine(q(frame.wordProgress))
+        case .visual:
+            return nil
+        }
+        return h.finalize()
     }
 
     /// Son ~600 karenin GPU süreleri (sn).

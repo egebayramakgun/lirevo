@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import Core
 import Foundation
 import Metal
 import QuartzCore
@@ -106,6 +107,8 @@ public final class RimLightRenderer: @unchecked Sendable {
         layers: [(strip: RimStrip, layer: CAMetalLayer)], geometry: RimGeometry, params: RimParams,
         scale: Double, time: Double, dynamics: RimDynamics = .neutral
     ) {
+        let signpost = Signposts.rendering.beginInterval("rim frame")
+        defer { Signposts.rendering.endInterval("rim frame", signpost) }
         guard let buffer = queue.makeCommandBuffer() else { return }
         var drawables: [CAMetalDrawable] = []
         var targets: [(RimStrip, MTLTexture)] = []

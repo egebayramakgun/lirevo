@@ -523,10 +523,16 @@ protocol PresentationHost: AnyObject {
 | SceneEngine | ≤ 0.5 ms/kare |
 | Işık render | GPU ≤ 1 ms/kare/ekran |
 | Söz render | GPU ≤ 2 ms/kare |
-| Toplam CPU | ≤ %5 ortalama |
+| Toplam CPU | Çalarken, ışık + sözler, M1 Pro: "Verimli" (30 fps, varsayılan) ~%10–20 stile göre, "Akıcı" (60 fps) ~%23; boşta ~%0. Eski hedef ≤ %5, canlı GPU katmanlarıyla gerçekçi değildi (M8-T1 ölçümü, kullanıcı kararı 2026-12-19; `docs/manual_tests/M8.md`) |
 | Ağ | Parça başına ≤ 2 istek (söz + kapak), önbellek isabetinde 0 |
 
-Ölçüm: Instruments (Time Profiler, Metal System Trace, Energy Log) + uygulama içi `os_signpost` aralıkları.
+Ölçüm: Instruments (Time Profiler, Metal System Trace, Energy Log) + uygulama içi `os_signpost` aralıkları (`Core/Signposts.swift`: "rim frame", "lyrics frame", "player poll") + `Tools/Perf/measure_cpu.sh` (çalışan uygulamanın ortalama CPU'su ve isteğe bağlı `sample` profili).
+
+M8-T1 bulguları ve kararlar:
+- CPU'nun çoğu çizim kodunda değil, kare başına GPU gönderimi ve sistemin kare zamanlamasında (ışık ekran başına 4 katman + söz katmanı). Maliyet kare hızıyla orantılı.
+- Fişte kare hızı kullanıcı seçimi (`performance.smooth`, Ayarlar > Gelişmiş > Performans): Verimli 30 fps (varsayılan) / Akıcı 60 fps. Pilde her zaman 30, Düşük Güç ve ısınmada 24 (`PowerBudget.budget`).
+- Boş kare atlama: Metal söz stillerinde görüntü imzası (`LyricsMetalRenderer.frameSignature`; yaylar binde bir hassasiyetle) önceki kareyle aynıysa çizilmez. Visual stilde `VisualLyricsView.RenderKey` + `.equatable()`. Ship sallanması sürekli olduğundan her kare çizilir (Hareketi Azalt hariç).
+- Kalan en pahalı stil Visual (SwiftUI, ~%24): Metal'e taşınması ayrı iş olarak önerildi.
 
 ## 7. Gözlemlenebilirlik
 - `os.Logger`: subsystem = bundle ID (`app.lirevo`, `Bundle.main`'den okunur), alt sistem başına kategori (`Core/Log.swift`, `LogCategory`): `app, eventBus, health, featureFlags, persistence, nowPlaying, lyrics, palette, audio, scene, rendering, presentation, lockScreen, platform, power, language, network, updates, capabilities`.

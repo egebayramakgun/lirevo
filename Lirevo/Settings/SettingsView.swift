@@ -2,6 +2,7 @@
 
 import AppKit
 import Carbon.HIToolbox
+import Core
 import Platform
 import Presentation
 import SceneEngine
@@ -405,6 +406,18 @@ struct AdvancedPane: View {
                     ForEach([1, 2, 5, 10, 15, 20, 30], id: \.self) { m in Text("After \(m) min").tag(m) }
                 } label: { Text("Stage Mode when idle") }
             } header: { Text("Visibility") }
+
+            Section {
+                Picker(selection: $model.smoothPerformance) {
+                    Text("Efficient (30 fps)").tag(false)
+                    Text("Smooth (60 fps)").tag(true)
+                } label: { Text("Frame rate when plugged in") }
+                .disabled(model.onBattery)
+                Text(model.onBattery ? "On battery, \(AppInfo.current.name) always uses 30 fps."
+                     : "Efficient uses about a quarter less CPU; the difference is hard to see.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            } header: { Text("Performance") }
 
             Section {
                 Toggle(isOn: Binding(get: { model.autoHide(AutoHideRules.fullscreenKey) }, set: { model.setAutoHide(AutoHideRules.fullscreenKey, $0) })) {

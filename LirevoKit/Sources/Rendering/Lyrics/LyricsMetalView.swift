@@ -273,6 +273,7 @@ public final class LyricsMetalView: NSView {
     func stop() {
         link?.invalidate()
         link = nil
+        renderer.forget(layer: metalLayer)
     }
 
     override public func viewDidMoveToWindow() {
