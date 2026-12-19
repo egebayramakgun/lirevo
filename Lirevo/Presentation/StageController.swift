@@ -116,6 +116,10 @@ final class StageController {
         let keys: NSEvent.EventTypeMask = [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown, .scrollWheel]
         let moves: NSEvent.EventTypeMask = [.mouseMoved, .leftMouseDragged, .rightMouseDragged]
         if let local = NSEvent.addLocalMonitorForEvents(matching: keys.union(moves), handler: { [weak self] event in
+            // ⌃⌘Q yutulmaz: Apple menüsündeki "Ekranı Kilitle" kısayolu olarak sisteme ulaşmalı (yoksa kilitlenmiyordu).
+            if event.type == .keyDown, StageController.isLockShortcut(keyCode: event.keyCode, modifiers: event.modifierFlags) {
+                return event
+            }
             MainActor.assumeIsolated { self?.handle(event) }
             return keys.contains(NSEvent.EventTypeMask(type: event.type)) ? nil : event
         }) { monitors.append(local) }
@@ -225,10 +229,16 @@ struct StageView: View {
             // İpuçları alt ortada, okunur boyda ve koyu bir kapsül üstünde (köşede %50 opak 11 pt fark edilmiyordu,
             // M6-T7 elle test).
             if let card {
+                // Kilit ekranında alt orta macOS'un parola alanı: kart sol alta geçer (M9 elle test).
+                let aside = card.presence.onLockScreen
                 VStack {
                     Spacer()
-                    CardContent(controller: card, nowPlaying: nowPlaying, settings: cardSettings, interactive: false)
-                        .padding(.bottom, 48)
+                    HStack {
+                        CardContent(controller: card, nowPlaying: nowPlaying, settings: cardSettings, interactive: false)
+                        if aside { Spacer() }
+                    }
+                    .padding(.leading, aside ? 48 : 0)
+                    .padding(.bottom, 48)
                 }
             }
             VStack {

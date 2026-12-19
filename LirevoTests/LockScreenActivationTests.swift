@@ -121,6 +121,17 @@ struct LockScreenActivationTests {
         #expect(VisibilityCoordinator.mode(in: defaults) == .always)
     }
 
+    /// Kilit ekranında alt ortadaki kart sol alta geçer (parola alanı); köşedekiler yerinde kalır.
+    @Test func cardAvoidsPasswordField() {
+        let screen = CGRect(x: 0, y: 0, width: 1728, height: 1117)
+        var settings = CardSettings()
+        settings.position = .bottomCenter
+        #expect(settings.frame(in: screen, lockScreen: true).minX == 24)
+        #expect(settings.frame(in: screen).midX == screen.midX)
+        settings.position = .bottomRight
+        #expect(settings.frame(in: screen, lockScreen: true) == settings.frame(in: screen))
+    }
+
     /// Sahne Modu ⌃⌘Q ile kapanmaz (sahne kilit ekranında sürsün); başka tuşlar kapatır.
     @Test func lockShortcutKeepsStage() {
         #expect(StageController.isLockShortcut(keyCode: 12, modifiers: [.control, .command]))

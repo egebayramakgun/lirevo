@@ -145,7 +145,11 @@ final class AppEnvironment {
         self.lockScreen = lockScreen
         Task { await lockScreen.refresh() }
         let lockHost = LockScreenHost(bridge: bridge, defaults: defaults)
-        lockHost.isEnabled = { [weak lockScreen] in lockScreen?.state == .enabled }
+        // "Yalnız Sahne Modu" görünürlüğünde kilit ekranına taşınmaz (VisibilityPolicy.showsOnLockScreen ile aynı).
+        let lockPrefs = defaults
+        lockHost.isEnabled = { [weak lockScreen] in
+            lockScreen?.state == .enabled && VisibilityCoordinator.mode(in: lockPrefs) != .stageOnly
+        }
         self.lockHost = lockHost
         nowPlayingModel.start()
         overlay.start()

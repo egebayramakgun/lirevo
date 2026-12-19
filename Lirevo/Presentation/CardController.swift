@@ -3,6 +3,7 @@
 import AppKit
 import Core
 import NowPlaying
+import Observation
 import os
 import Palette
 import Presentation
@@ -33,8 +34,10 @@ struct CardSettings: Equatable {
     }
 
     /// Ekranın alt kenarından 48 pt yukarıda, yatayda konuma göre (24 pt kenar boşluğu).
-    func frame(in screen: CGRect) -> CGRect {
+    /// `lockScreen`: kilit ekranında alt orta macOS'un parola alanı; kart sol alt köşeye geçer (M9 elle test).
+    func frame(in screen: CGRect, lockScreen: Bool = false) -> CGRect {
         let dims = size.dimensions
+        let position = lockScreen && position == .bottomCenter ? .bottomLeft : position
         let x: CGFloat = switch position {
         case .bottomCenter: screen.midX - dims.width / 2
         case .bottomLeft: screen.minX + 24
@@ -79,8 +82,13 @@ final class CardController {
     /// Kilit ekranında kart salt bilgi: düğmeler gizli ve tıklama almaz (M9-T4). Kilitliyken düğmeye basmak macOS'un
     /// parola uyarısını açıyordu (M9 elle test); kart yeniden kurulur.
     var onLockScreen = false {
-        didSet { if onLockScreen != oldValue, panel != nil { rebuildPanel() } }
+        didSet {
+            presence.onLockScreen = onLockScreen
+            if onLockScreen != oldValue, panel != nil { rebuildPanel() }
+        }
     }
+    /// Sahne görünümü kartı kilit ekranında parola alanından uzağa alır (gözlemlenir).
+    let presence = LockScreenPresence()
 
     /// Kilit açılınca: kilit ekranı alanındaki panel bırakılır, gerekirse masaüstünde yenisi kurulur.
     func rebuildPanel() {
@@ -94,7 +102,9 @@ final class CardController {
             let panel = panel ?? makePanel()
             panel.ignoresMouseEvents = onLockScreen
             self.panel = panel
-            if let screen = NSScreen.screens.first { panel.setFrame(settings.frame(in: screen.frame), display: true) }
+            if let screen = NSScreen.screens.first {
+                panel.setFrame(settings.frame(in: screen.frame, lockScreen: onLockScreen), display: true)
+            }
             panel.orderFrontRegardless()
         } else {
             panel?.orderOut(nil)
@@ -128,6 +138,13 @@ final class CardController {
         case .next: nowPlaying.send(.next)
         }
     }
+}
+
+/// Kart kilit ekranında mı (Sahne görünümü için gözlemlenir).
+@MainActor
+@Observable
+final class LockScreenPresence {
+    var onLockScreen = false
 }
 
 private final class CardPanel: NSPanel {

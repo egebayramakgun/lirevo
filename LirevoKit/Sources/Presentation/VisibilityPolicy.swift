@@ -70,14 +70,23 @@ public struct VisibilityPolicy: Sendable, Equatable {
 
     public init() {}
 
+    /// Kilit ekranında gösterilir mi: katman açık ve mod "Yalnız Sahne Modu" değil ("Her zaman" ve "Kilit ekranı ve
+    /// Sahne Modu").
+    public var showsOnLockScreen: Bool { lockScreenAvailable && mode != .stageOnly }
+
     public var state: VisibilityState {
         if screensAsleep { return .sleeping }
         // Panik gizle: tekrar basılana kadar her şey gizli, Sahne Modu ve kilit ekranı dahil (app_flow §6).
         if panicHidden { return .desktopHidden }
         if previewing, !isLocked, !stageActive { return .desktopVisible }
         if isIdle, !isPlaying { return .idle }
+        // Kilitliyken: katman açık ve mod "Yalnız Sahne Modu" değilse kilit ekranında (sahne açıksa sahne); değilse
+        // gizli. Sahne de kilit ekranının arkasında boşuna çizilmez (M9 elle test).
+        if isLocked {
+            guard showsOnLockScreen else { return .lockFallback }
+            return stageActive ? .stage : .lockVisible
+        }
         if stageActive { return .stage }
-        if isLocked { return lockScreenAvailable ? .lockVisible : .lockFallback }
         if mode == .always, !autoHidden, !panicHidden { return .desktopVisible }
         return .desktopHidden
     }
