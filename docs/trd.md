@@ -453,6 +453,7 @@ protocol PresentationHost: AnyObject {
   2. `isSupported()`: macOS build numarası yerel allowlist'te **ve** `capabilities.json` bunu kapatmamış **ve** sembol çözümleme (`dlsym`) başarılı.
   3. Tüm private çağrılar tek dosyada, `dlsym` ile dinamik; sembol yoksa `unsupported` döner, çökme yok.
   4. Öz-test: etkinleştirmede semboller çözülür ve alan oluşturulur (kimlik ≠ 0); başarısızsa kalıcı olarak (o OS build için) devre dışı + kullanıcıya Sahne Modu önerisi. Alan ataması programla doğrulanamıyor (`SLSCopySpacesForWindows` çalışan durumda da boş döner, `docs/spikes/S5.md`); görünürlük build başına elle doğrulanıp allowlist'e yazılır. Alan mutlak seviyesi 400.
+  - Uygulama (M9-T1): `LirevoKit/Sources/LockScreenBridge` hedefi (LirevoKit ürününde, yalnız `Core`'a bağlı). `SkyLightAPI.swift` tek private dosya: SkyLight `dlopen`, yedi sembol `dlsym` (`SLSMainConnectionID`, `SLSSpaceCreate`, `SLSSpaceSetAbsoluteLevel`, `SLSShowSpaces`, `SLSHideSpaces`, `SLSSpaceAddWindowsAndRemoveFromSpaces`, `SLSSpaceDestroy`); biri eksikse hiçbir çağrı yapılmaz. `LockScreenBridge.makeSpace()` alanı seviye 400'de oluşturup gösterir; `LockScreenSpace` pencere ekler, gösterir/gizler, bir kez kaldırır. `ModuleGraphTests.privateAPIOnlyInBridge` başka dosyada `dlsym`/`SLS…`/SkyLight geçmediğini denetler.
   5. Kilit sırasında çökme koruması: bridge ayrı bir yardımcı süreçte (XPC servis) çalıştırılabilir → v1'de aynı süreçte, v1.5'te XPC'ye taşınması değerlendirilecek (bkz. Plan M9).
 
 **VisibilityPolicy** (durum makinesi, ayrıntı `app_flow.md` §6)

@@ -15,7 +15,7 @@ let package = Package(
             name: "LirevoKit",
             targets: [
                 "Core", "Persistence", "NowPlaying", "Lyrics", "Palette", "Analysis",
-                "SceneEngine", "Rendering", "Presentation", "Platform", "Language", "Services",
+                "SceneEngine", "Rendering", "Presentation", "Platform", "Language", "Services", "LockScreenBridge",
             ]
         ),
     ],
@@ -37,6 +37,8 @@ let package = Package(
         .target(name: "SceneEngine", dependencies: ["Core", "NowPlaying", "Lyrics", "Palette", "Analysis"]),
         .target(name: "Rendering", dependencies: ["Core", "SceneEngine", "Language", "Lyrics"]),
         .target(name: "Presentation", dependencies: ["Core", "SceneEngine", "Rendering", "Platform"]),
+        // Private API (SkyLight) yalnız bu hedefte, dlopen/dlsym ile (CLAUDE.md; docs/trd.md §4.7). M9.
+        .target(name: "LockScreenBridge", dependencies: ["Core"]),
 
         .testTarget(name: "CoreTests", dependencies: ["Core"]),
         .testTarget(name: "CAtomicsTests", dependencies: ["CAtomics"]),
@@ -47,12 +49,13 @@ let package = Package(
         .testTarget(name: "RenderingTests", dependencies: ["Rendering", "SceneEngine", "Lyrics"], exclude: ["Snapshots"]),
         .testTarget(name: "SceneEngineTests", dependencies: ["SceneEngine", "Analysis", "Lyrics", "Palette", "Core"]),
         .testTarget(name: "PlatformTests", dependencies: ["Platform", "Core"]),
+        .testTarget(name: "LockScreenBridgeTests", dependencies: ["LockScreenBridge", "Core"]),
         .testTarget(name: "LyricsTests", dependencies: ["Lyrics", "Core", "Persistence"], resources: [.copy("Fixtures")]),
         .testTarget(name: "LanguageTests", dependencies: ["Language", "Lyrics", "Core", "Persistence"]),
         .testTarget(name: "PersistenceTests", dependencies: ["Persistence", "Core", .product(name: "GRDB", package: "GRDB.swift")]),
         .testTarget(name: "PackageStructureTests", dependencies: [
             "Core", "Persistence", "NowPlaying", "Lyrics", "Palette", "Analysis",
-            "SceneEngine", "Rendering", "Presentation", "Platform", "Language", "Services",
+            "SceneEngine", "Rendering", "Presentation", "Platform", "Language", "Services", "LockScreenBridge",
         ]),
     ],
     swiftLanguageModes: [.v6]
