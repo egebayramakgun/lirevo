@@ -39,6 +39,6 @@ struct LockScreenEligibilityTests {
     }
 
     @Test func allowlistContainsSpikeBuild() {
-        #expect(LockScreenEligibility.verifiedBuilds.isSuperset(of: ["26B131", "26C62"]))
+        #expect(LockScreenEligibility.verifiedBuilds.isSuperset(of: ["26B131", "26C62", "26C91"]))
     }
 }

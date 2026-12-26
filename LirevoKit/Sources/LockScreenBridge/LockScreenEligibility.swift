@@ -12,6 +12,7 @@ public enum LockScreenEligibility {
     public static let verifiedBuilds: Set<String> = [
         "26B131",   // macOS 27.2.1, S5 Test A (2026-11-17)
         "26C62",    // macOS 27.3, S5 yeniden (2026-12-19, docs/manual_tests/M9.md)
+        "26C91",    // macOS 27.3.1, S5 yeniden (2026-12-26, docs/manual_tests/M9.md)
     ]
 
     /// Bu build için daha önce kaydedilmiş öz-test sonucu (`lockscreen_probe`).
