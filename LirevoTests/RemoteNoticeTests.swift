@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import Foundation
+import Services
 import Testing
 @testable import Lirevo
 
@@ -20,5 +22,11 @@ struct RemoteNoticeTests {
         #expect(restarted.message == nil)
         restarted.show("B")
         #expect(restarted.message == "B")
+    }
+
+    /// Derlenen uygulamada adres ve açık anahtar geçerli (`Config/App.xcconfig` → Info.plist).
+    @Test func builtAppIsConfigured() throws {
+        let configuration = try #require(CapabilitiesConfiguration(infoDictionary: Bundle.main.infoDictionary ?? [:]))
+        #expect(configuration.url.lastPathComponent == "capabilities.json" && configuration.publicKey.count == 32)
     }
 }

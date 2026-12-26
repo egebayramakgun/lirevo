@@ -2,12 +2,12 @@
 //
 // capabilities.json imzalama aracı (M8-T3, docs/backend_schema.md §8.2).
 //
-//   swift Tools/Capabilities/capabilities.swift keygen          Anahtar çifti üretir; gizli anahtar giriş Keychain'ine yazılır,
+//   swift -suppress-warnings Tools/Capabilities/capabilities.swift keygen          Anahtar çifti üretir; gizli anahtar giriş Keychain'ine yazılır,
 //                                                               yalnız AÇIK anahtar yazdırılır. Var olan anahtarın üstüne yazmaz.
-//   swift Tools/Capabilities/capabilities.swift public          Açık anahtarı yazdırır.
-//   swift Tools/Capabilities/capabilities.swift sign <dosya>    Dosyayı denetler, imzalar, <dosya>.sig yazar.
-//   swift Tools/Capabilities/capabilities.swift verify <dosya> <açık anahtar>
-//   swift Tools/Capabilities/capabilities.swift selftest        Keychain'e dokunmadan imza/doğrulama denemesi.
+//   swift -suppress-warnings Tools/Capabilities/capabilities.swift public          Açık anahtarı yazdırır.
+//   swift -suppress-warnings Tools/Capabilities/capabilities.swift sign <dosya>    Dosyayı denetler, imzalar, <dosya>.sig yazar.
+//   swift -suppress-warnings Tools/Capabilities/capabilities.swift verify <dosya> <açık anahtar>
+//   swift -suppress-warnings Tools/Capabilities/capabilities.swift selftest        Keychain'e dokunmadan imza/doğrulama denemesi.
 //
 // Gizli anahtar hiçbir zaman ekrana, dosyaya ya da depoya yazılmaz. Her kullanımda macOS onay ister.
 

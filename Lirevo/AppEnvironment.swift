@@ -75,7 +75,8 @@ final class AppEnvironment {
         includeSampleServices: Bool = AppEnvironment.sampleServicesDefault,
         nowPlayingSources: [any NowPlayingSource]? = nil,
         audioSource: (any AudioCaptureSource)? = nil,
-        capabilitiesConfiguration: CapabilitiesConfiguration? = .init(infoDictionary: Bundle.main.infoDictionary ?? [:]),
+        /// Testlerde varsayılan `nil`: uzaktan kapatma dosyası için ağ isteği yapılmaz. Uygulama Info.plist'ten verir.
+        capabilitiesConfiguration: CapabilitiesConfiguration? = nil,
         defaults: UserDefaults = .standard
     ) {
         self.appInfo = appInfo

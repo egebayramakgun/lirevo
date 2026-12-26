@@ -83,10 +83,10 @@ swift run --package-path Tools/LirevoBench -c release LirevoBench lrclib --out T
 swift run --package-path Tools/LirevoBench -c release LirevoBench symbols --out Tools/LirevoBench/Results/symbols-$(date +%F).json
 
 # Uzaktan kapatma dosyası: anahtar (kullanıcı çalıştırır; gizli anahtar Keychain'de), imzalama, araç denemesi
-swift Tools/Capabilities/capabilities.swift keygen
-swift Tools/Capabilities/capabilities.swift sign site/capabilities.json
+swift -suppress-warnings Tools/Capabilities/capabilities.swift keygen
+swift -suppress-warnings Tools/Capabilities/capabilities.swift sign site/capabilities.json
 Tools/Capabilities/verify_site.sh   # yayındaki imza denetimi (OpenSSL 3)
-swift Tools/Capabilities/capabilities.swift selftest
+swift -suppress-warnings Tools/Capabilities/capabilities.swift selftest
 
 # Loglar
 log stream --level debug --predicate 'subsystem BEGINSWITH "app.lirevo"'

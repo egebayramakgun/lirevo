@@ -15,10 +15,10 @@ PRODUCT_BUNDLE_IDENTIFIER = app.lirevo
 APP_WEBSITE = https:/$()/lirevo.app
 
 // Uzaktan kapatma dosyası (docs/backend_schema.md §8.2). İkisi de dolu değilse servis kapalıdır ve istek yapılmaz.
-// Anahtar: `swift Tools/Capabilities/capabilities.swift keygen` çıktısı (açık anahtar; gizli anahtar Keychain'de kalır).
+// Anahtar: `swift -suppress-warnings Tools/Capabilities/capabilities.swift keygen` çıktısı (açık anahtar; gizli anahtar Keychain'de kalır).
 // Base64'te `//` çıkarsa `/$()/` diye böl.
 APP_CAPABILITIES_URL = $(APP_WEBSITE)/capabilities.json
-APP_CAPABILITIES_PUBLIC_KEY =
+APP_CAPABILITIES_PUBLIC_KEY = /NoZ9aunDbfgqPplDhz5q26kBMmcqa9xGlbdeiUSZ2c=
 
 MARKETING_VERSION = 0.1.0
 CURRENT_PROJECT_VERSION = 1

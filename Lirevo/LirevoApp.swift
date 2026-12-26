@@ -2,12 +2,14 @@
 
 import AppKit
 import Core
+import Services
 import SwiftUI
 
 /// Menü çubuğu uygulaması. Dock ikonu yoktur (`LSUIElement = YES`, docs/prd.md F-01).
 @main
 struct LirevoApp: App {
-    @State private var environment = AppEnvironment()
+    @State private var environment = AppEnvironment(
+        capabilitiesConfiguration: CapabilitiesConfiguration(infoDictionary: Bundle.main.infoDictionary ?? [:]))
 
     init() {
         // Kestirmeler ya da Siri uygulamayı kapalıyken başlatınca macOS onu "yalnız arka plan" (BackgroundOnly) süreç
