@@ -16,6 +16,7 @@ struct MenuPanelView: View {
     var stage: StageController?
     var scenes: MenuSceneState?
     var lockScreen: LockScreenActivation?
+    var remoteNotice: RemoteNotice?
 
     @Environment(\.openWindow) private var openWindow
 
@@ -33,6 +34,9 @@ struct MenuPanelView: View {
             }
             if let lockScreen, lockScreen.fallbackNotice {
                 LockScreenFallbackRow(activation: lockScreen)
+            }
+            if let remoteNotice, let text = remoteNotice.message {
+                RemoteNoticeRow(notice: remoteNotice, text: text)
             }
             Divider()
             if nowPlaying.item != nil {

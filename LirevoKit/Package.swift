@@ -41,6 +41,7 @@ let package = Package(
         .target(name: "LockScreenBridge", dependencies: ["Core"]),
 
         .testTarget(name: "CoreTests", dependencies: ["Core"]),
+        .testTarget(name: "ServicesTests", dependencies: ["Services", "Core"]),
         .testTarget(name: "CAtomicsTests", dependencies: ["CAtomics"]),
         .testTarget(name: "NowPlayingTests", dependencies: ["NowPlaying", "Core"]),
         .testTarget(name: "PaletteTests", dependencies: ["Palette", "Core", "Persistence"]),

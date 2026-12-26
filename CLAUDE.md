@@ -82,6 +82,11 @@ swift run --package-path Tools/LirevoBench -c release LirevoBench lrclib --out T
 # Kelime → simge kapsam raporu (aynı korpus; ağ gerekir, ~3 dk)
 swift run --package-path Tools/LirevoBench -c release LirevoBench symbols --out Tools/LirevoBench/Results/symbols-$(date +%F).json
 
+# Uzaktan kapatma dosyası: anahtar (kullanıcı çalıştırır; gizli anahtar Keychain'de), imzalama, araç denemesi
+swift Tools/Capabilities/capabilities.swift keygen
+swift Tools/Capabilities/capabilities.swift sign capabilities.json
+swift Tools/Capabilities/capabilities.swift selftest
+
 # Loglar
 log stream --level debug --predicate 'subsystem BEGINSWITH "app.lirevo"'
 

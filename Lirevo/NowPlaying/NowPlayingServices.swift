@@ -25,7 +25,7 @@ final class NowPlayingServices {
 
     /// - Parameter sources: Testler için sahte kaynaklar; `nil` ise gerçek Spotify ve Müzik kaynakları.
     init(appInfo: AppInfo, eventBus: EventBus, database: AppDatabase, sources: [any NowPlayingSource]? = nil,
-         lyricsProviders: [any LyricsProvider]? = nil, flags: FeatureFlags = .default) {
+         lyricsProviders: [any LyricsProvider]? = nil, flags: LiveFlags = LiveFlags()) {
         self.eventBus = eventBus
         clock = PlaybackClock(eventBus: eventBus)
         self.sources = sources ?? [
@@ -37,8 +37,10 @@ final class NowPlayingServices {
             offsetStore: DatabaseTrackOffsetStore(database: database))
         palette = PaletteService(database: database, eventBus: eventBus, userAgent: appInfo.userAgent)
         // Söz zinciri (docs/trd.md §4.2): yerel dosya → önbellek → LRCLIB (bayrak açıksa).
-        var providers: [any LyricsProvider] = [LocalFileProvider(folders: { LocalLyricsFolders.existing(in: .standard) })]
-        if flags.isEnabled(.lrclibProvider) { providers.append(LRCLIBProvider(userAgent: appInfo.userAgent, eventBus: eventBus)) }
+        let providers: [any LyricsProvider] = [
+            LocalFileProvider(folders: { LocalLyricsFolders.existing(in: .standard) }),
+            GatedLyricsProvider(LRCLIBProvider(userAgent: appInfo.userAgent, eventBus: eventBus)) { flags[.lrclibProvider] },
+        ]
         lyrics = LyricsService(chain: LyricsChain(providers: lyricsProviders ?? providers, cache: CacheProvider(database: database)),
                                eventBus: eventBus)
     }

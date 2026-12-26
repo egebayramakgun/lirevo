@@ -131,7 +131,7 @@ import Testing
         #expect(!environment.usesSampleServices)
         #expect(environment.database.isPersistent)
         let registered = await eventually {
-            environment.systemStatus.entries.map(\.id) == [.spotify, .music, .systemAudio, .lyrics, .palette, .symbols, .rimLight, .power, .lockScreen, .persistence]
+            environment.systemStatus.entries.map(\.id) == [.spotify, .music, .systemAudio, .lyrics, .palette, .symbols, .rimLight, .power, .lockScreen, .capabilities, .persistence]
         }
         #expect(registered)
         #expect(FileManager.default.fileExists(atPath: storage.databaseURL.path(percentEncoded: false)))

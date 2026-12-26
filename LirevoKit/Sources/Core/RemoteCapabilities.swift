@@ -42,23 +42,18 @@ public struct RemoteCapabilities: Sendable, Equatable, Decodable {
 
     public var schema: Int
     public var issuedAt: Date?
-    /// Biçimde tanımlı, henüz uygulanmıyor: anlamı M8-T3'te netleşecek
-    /// (docs/backend_schema.md §8.2 açık not).
-    public var minAppVersion: String?
     public var features: [String: FeatureRule]
-    /// Doluysa menüde tek seferlik gösterilir (M8-T3).
+    /// Doluysa menüde tek seferlik gösterilir.
     public var message: String?
 
     public init(
         schema: Int = RemoteCapabilities.supportedSchema,
         issuedAt: Date? = nil,
-        minAppVersion: String? = nil,
         features: [String: FeatureRule] = [:],
         message: String? = nil
     ) {
         self.schema = schema
         self.issuedAt = issuedAt
-        self.minAppVersion = minAppVersion
         self.features = features
         self.message = message
     }
@@ -67,7 +62,6 @@ public struct RemoteCapabilities: Sendable, Equatable, Decodable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         schema = try container.decode(Int.self, forKey: .schema)
         issuedAt = try container.decodeIfPresent(Date.self, forKey: .issuedAt)
-        minAppVersion = try container.decodeIfPresent(String.self, forKey: .minAppVersion)
         features = try container.decodeIfPresent([String: FeatureRule].self, forKey: .features) ?? [:]
         message = try container.decodeIfPresent(String.self, forKey: .message)
     }
@@ -79,7 +73,7 @@ public struct RemoteCapabilities: Sendable, Equatable, Decodable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case schema, issuedAt, minAppVersion, features, message
+        case schema, issuedAt, features, message
     }
 }
 

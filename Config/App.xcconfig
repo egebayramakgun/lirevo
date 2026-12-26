@@ -14,6 +14,12 @@ PRODUCT_BUNDLE_IDENTIFIER = app.lirevo
 // xcconfig'de `//` yorum başlattığı için `$()` ile bölünür.
 APP_WEBSITE = https:/$()/lirevo.app
 
+// Uzaktan kapatma dosyası (docs/backend_schema.md §8.2). İkisi de dolu değilse servis kapalıdır ve istek yapılmaz.
+// Anahtar: `swift Tools/Capabilities/capabilities.swift keygen` çıktısı (açık anahtar; gizli anahtar Keychain'de kalır).
+// Base64'te `//` çıkarsa `/$()/` diye böl.
+APP_CAPABILITIES_URL =
+APP_CAPABILITIES_PUBLIC_KEY =
+
 MARKETING_VERSION = 0.1.0
 CURRENT_PROJECT_VERSION = 1
 

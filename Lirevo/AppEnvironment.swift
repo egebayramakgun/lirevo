@@ -15,6 +15,7 @@ import Persistence
 import Platform
 import Presentation
 import SceneEngine
+import Services
 
 /// Uygulama genelindeki servislerin sahibi (AppCoordinator'ın ilk hâli, docs/trd.md §3).
 ///
@@ -36,6 +37,10 @@ final class AppEnvironment {
     let power: PowerGovernor
     let screenSleep: ScreenSleepMonitor
     let lockState: LockStateMonitor
+    /// Uzaktan kapatma dosyası (M8-T3) ve onun canlı bayrakları.
+    let flags = LiveFlags()
+    let capabilities: CapabilitiesService
+    let remoteNotice: RemoteNotice
     let displayAwake: DisplayAwake
     private(set) var visibility: VisibilityCoordinator?
     let foregroundApps: ForegroundAppMonitor
@@ -70,6 +75,7 @@ final class AppEnvironment {
         includeSampleServices: Bool = AppEnvironment.sampleServicesDefault,
         nowPlayingSources: [any NowPlayingSource]? = nil,
         audioSource: (any AudioCaptureSource)? = nil,
+        capabilitiesConfiguration: CapabilitiesConfiguration? = .init(infoDictionary: Bundle.main.infoDictionary ?? [:]),
         defaults: UserDefaults = .standard
     ) {
         self.appInfo = appInfo
@@ -78,7 +84,13 @@ final class AppEnvironment {
         database = AppDatabase.open(at: storage.databaseURL, eventBus: eventBus)
         usesSampleServices = includeSampleServices
         systemStatus = SystemStatusModel(registry: healthRegistry, eventBus: eventBus)
-        nowPlaying = NowPlayingServices(appInfo: appInfo, eventBus: eventBus, database: database, sources: nowPlayingSources)
+        // Son geçerli kapatma dosyası burada uygulanır; özellikler bundan sonra kurulur.
+        capabilities = CapabilitiesService(
+            configuration: capabilitiesConfiguration, directory: storage.applicationSupport.appending(path: "capabilities"),
+            flags: flags, appVersion: appInfo.version, defaults: defaults, eventBus: eventBus,
+            fetch: CapabilitiesService.session(userAgent: appInfo.userAgent))
+        remoteNotice = RemoteNotice(defaults: defaults)
+        nowPlaying = NowPlayingServices(appInfo: appInfo, eventBus: eventBus, database: database, sources: nowPlayingSources, flags: flags)
         nowPlayingModel = NowPlayingModel(arbiter: nowPlaying.arbiter, clock: nowPlaying.clock, eventBus: eventBus)
         audioAnalysis = AudioAnalysisService(
             eventBus: eventBus, source: audioSource ?? AudioTapSession(),
@@ -93,7 +105,7 @@ final class AppEnvironment {
         lockScreenHealth = LockScreenHealthService(eventBus: eventBus)
         foregroundApps = ForegroundAppMonitor(eventBus: eventBus)
         displayAwake = DisplayAwake(enabled: (defaults.object(forKey: DisplayAwake.enabledKey) as? Bool) ?? true)
-        symbols = SymbolMapper(database: database,
+        symbols = SymbolMapper(database: database, flags: flags,
                                userSeedURL: storage.applicationSupport.appending(path: "symbols/seed.json"))
         lyricsOverlay = LyricsOverlayController(eventBus: eventBus, position: { clock.reading().lyricsPosition },
                                                 symbols: symbols)
@@ -120,6 +132,7 @@ final class AppEnvironment {
         let rimHealth = overlay.health
         let power = power
         let lockScreenHealth = lockScreenHealth
+        let capabilities = capabilities
         Task {
             // Sıra docs/app_flow.md §11 tablosunu izler; veritabanı en sonda.
             for source in sources { await registry.register(source) }
@@ -130,6 +143,7 @@ final class AppEnvironment {
             await registry.register(rimHealth)
             await registry.register(power)
             await registry.register(lockScreenHealth)
+            await registry.register(capabilities)
             for service in samples { await registry.register(service) }
             await registry.register(database)
             await database.startMaintenanceSchedule()
@@ -137,7 +151,8 @@ final class AppEnvironment {
         }
         systemStatus.startObserving()
         let bridge = LockScreenBridge()
-        let lockScreen = LockScreenActivation(bridge: bridge, probes: database, defaults: defaults)
+        let lockScreen = LockScreenActivation(bridge: bridge, probes: database, defaults: defaults,
+                                              featureEnabled: { [flags] in flags[.lockScreenBridge] })
         lockScreen.onChange = { [weak lockScreen] _ in
             guard let health = lockScreen?.health else { return }
             Task { await lockScreenHealth.set(health) }
@@ -151,6 +166,7 @@ final class AppEnvironment {
             lockScreen?.state == .enabled && VisibilityCoordinator.mode(in: lockPrefs) != .stageOnly
         }
         self.lockHost = lockHost
+        startCapabilities(lockScreen: lockScreen)
         nowPlayingModel.start()
         overlay.start()
         lyricsOverlay.start()
@@ -475,5 +491,23 @@ extension AppEnvironment {
             }
         }
         if lockState.isLocked { lockHost.lockChanged(true) }
+    }
+}
+
+extension AppEnvironment {
+    /// Uzaktan kapatma dosyası: günlük kontrol; değişince kilit ekranı yeniden değerlendirilir, mesaj menüde gösterilir.
+    fileprivate func startCapabilities(lockScreen: LockScreenActivation) {
+        let updates = eventBus.subscribe(to: CapabilitiesUpdated.self)
+        let service = capabilities, notice = remoteNotice
+        Task { [weak lockScreen] in
+            for await update in updates {
+                notice.show(update.message)
+                await lockScreen?.refresh()
+            }
+        }
+        Task {
+            notice.show(await service.state.message)
+            await service.start()
+        }
     }
 }

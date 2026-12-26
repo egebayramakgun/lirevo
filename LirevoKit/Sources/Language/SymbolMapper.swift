@@ -64,7 +64,9 @@ public actor SymbolMapper: HealthReporting {
     private let seed: SymbolSeed
     private let seedError: String?
     private let database: AppDatabase?
-    private let useEmbedding: Bool
+    /// Uzaktan kapatılabilir (M8-T3): kullanırken okunur.
+    private let flags: LiveFlags
+    private nonisolated var useEmbedding: Bool { flags[.symbolMapperML] }
     private let symbolExists: @Sendable (String) -> Bool
     private var memory: [String: SymbolMatch?] = [:]
     private var embeddings: [String: NLEmbedding?] = [:]
@@ -72,7 +74,7 @@ public actor SymbolMapper: HealthReporting {
 
     /// - `userSeedURL`: kullanıcı eklemeleri (yoksa ya da bozuksa yok sayılır).
     /// - `symbolExists`: SF Symbol doğrulaması (testlerde değiştirilir).
-    public init(database: AppDatabase?, flags: FeatureFlags = .default, userSeedURL: URL? = nil,
+    public init(database: AppDatabase?, flags: LiveFlags = LiveFlags(), userSeedURL: URL? = nil,
                 bundledConcepts: [SymbolSeed.Concept]? = nil,
                 symbolExists: @escaping @Sendable (String) -> Bool = SymbolMapper.systemSymbolExists) {
         var userConcepts: [SymbolSeed.Concept] = []
@@ -87,7 +89,7 @@ public actor SymbolMapper: HealthReporting {
             seedError = "seedUnavailable"
         }
         self.database = database
-        useEmbedding = flags.isEnabled(.symbolMapperML)
+        self.flags = flags
         self.symbolExists = symbolExists
     }
 

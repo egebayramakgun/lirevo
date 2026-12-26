@@ -360,7 +360,7 @@ Her olay ayrı bir `BusEvent` tipidir ve yayınlayan servisin modülünde tanım
 | `powerBudgetChanged` | PowerGovernor | `PowerBudget` | SceneEngine, Renderer'lar |
 | `sceneChanged` | SceneStore | `Scene` | SceneEngine |
 | `healthChanged` | Herhangi bir servis | `SubsystemID`, `HealthState` | Sistem Durumu, Menü ikonu |
-| `capabilitiesUpdated` | CapabilitiesService | `Capabilities` | FeatureFlags |
+| `capabilitiesUpdated` | CapabilitiesService | `CapabilitiesUpdated` (bayraklar, mesaj) | Kilit ekranı katmanı, menü mesajı |
 
 ## 7. Dış servis sözleşmeleri
 
@@ -434,7 +434,6 @@ Ed25519 ile imzalı; imza `capabilities.json.sig` dosyasında. Uygulama yalnızc
 {
   "schema": 1,
   "issuedAt": "2026-11-07T00:00:00Z",
-  "minAppVersion": "1.0.0",
   "features": {
     "lockScreenBridge": {
       "enabled": true,
@@ -451,7 +450,12 @@ Ed25519 ile imzalı; imza `capabilities.json.sig` dosyasında. Uygulama yalnızc
 - Alınamaz veya imza geçersizse: yerel varsayılanlar + son geçerli kopya.
 - `message` doluysa (örn. kritik hata bilgisi) menüde tek seferlik gösterilir.
 - Özellik kuralında `enabled` eksikse `true` sayılır; `blockedOSBuilds`/`blockedAppVersions` tam eşleşmeyle karşılaştırılır.
-- **Açık not (M8-T3'te netleşecek):** `minAppVersion` alanının anlamı tanımlı değil (dosyanın hangi sürümlere uygulanacağı mı, yoksa "güncelle" mesajı eşiği mi). Şimdilik okunur ama uygulanmaz.
+- `issuedAt` zorunlu sayılır: eldeki geçerli kopyadan eski (ya da tarihsiz) dosya, imzası doğru olsa da reddedilir (geri sarma koruması).
+- `.sig`: Ed25519 imzasının (dosyanın ham baytları üzerinde) Base64 metni. Dosyadaki tek bir boşluk değişse yeniden imzalanır.
+- `message` düz metindir, 300 karakterde kesilir; kullanıcı kapatınca aynı mesaj bir daha gösterilmez.
+- `minAppVersion` kaldırıldı (M8-T3): anlamı belirsizdi. Kapatma dosyası her sürüme uygulanır, güncelleme eşiği Sparkle'ın işi, sürüme özel kapatma `blockedAppVersions` ile. Dosyada bulunursa yok sayılır.
+- Adres ve açık anahtar `Config/App.xcconfig`: `APP_CAPABILITIES_URL`, `APP_CAPABILITIES_PUBLIC_KEY`. İkisi de dolu değilse servis kapalı, istek yapılmaz.
+- İmzalama: `swift Tools/Capabilities/capabilities.swift keygen | sign <dosya> | verify`. Gizli anahtar yalnız Keychain'de.
 
 ## 9. Gizlilik envanteri
 

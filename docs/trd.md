@@ -506,7 +506,10 @@ protocol PresentationHost: AnyObject {
 - Deterministik: aynı girdiler aynı videoyu üretir. Gerçek zamanlıdan hızlı çalışır.
 
 ### 4.11 Services
-- `CapabilitiesService`: Günde bir `capabilities.json`; ETag ile; imza doğrulama (Ed25519, Sparkle anahtarından ayrı).
+- `CapabilitiesService` (M8-T3): Günde bir `capabilities.json`; ETag ile; imza doğrulama (Ed25519, Sparkle anahtarından ayrı).
+  - Son geçerli kopya `Application Support/<ad>/capabilities/`; her okunuşta yeniden doğrulanır ve kurulurken eşzamanlı uygulanır. Başarısız denemeden sonra saatte bir.
+  - Bayraklar `LiveFlags` ile çalışırken değişir: LRCLIB (`GatedLyricsProvider`; kapalıyken "yok" değil hata döner, negatif önbellek oluşmaz), kelime simgesi genişletmesi, kilit ekranı katmanı.
+  - Sağlık: ayarlanmamış → kapalı; reddedilen dosya → kısıtlı; ağ yok → tamam (son kopya sürer).
 - `UpdateService`: Sparkle `SPUStandardUpdaterController`.
 
 ## 5. Eşzamanlılık modeli

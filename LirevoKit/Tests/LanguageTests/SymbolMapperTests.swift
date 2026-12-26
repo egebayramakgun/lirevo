@@ -61,7 +61,7 @@ import Testing
 
 @Suite struct SymbolMapperTests {
     static func mapper(database: AppDatabase? = nil, embedding: Bool = true, exists: @escaping @Sendable (String) -> Bool = { _ in true }) -> SymbolMapper {
-        SymbolMapper(database: database, flags: FeatureFlags(enabled: embedding ? [.symbolMapperML] : []), symbolExists: exists)
+        SymbolMapper(database: database, flags: LiveFlags(FeatureFlags(enabled: embedding ? [.symbolMapperML] : [])), symbolExists: exists)
     }
 
     @Test func seedMatchesInBothLanguages() async {

@@ -237,6 +237,7 @@ Sahne düzenleme kuralı: Bir sahne seçiliyken Işık/Sözler sekmesindeki değ
 | Kelime simgeleri (M5-T13) | Çalışıyor, açıklama: "724 kelime · benzer kelimeler dahil" (gömme genişletmesi açıkken) / Kullanılamıyor (tohum sözlük yüklenemedi) | — |
 | Kilit ekranı katmanı | Kapalı / Etkin / Bu macOS'ta desteklenmiyor | Sahne Modu'nu dene |
 | Güç | Çalışıyor, açıklama: "Fişe takılı · 60 fps" / "Pilde · 30 fps" / "Düşük Güç Modu · 24 fps"; Kısıtlı: "Mac ısındı · ışık durduruldu" (termal) | — |
+| Uzaktan yapılandırma (M8-T3) | Çalışıyor / Kısıtlı (gelen dosya reddedildi, son geçerli kopya sürüyor) / Kapalı (adres ya da anahtar ayarlı değil) | — |
 | Güncelleme | Güncel / Yeni sürüm var | Güncelle |
 | Veritabanı | Çalışıyor / Kısıtlı (geçici bellek içi) | — |
 

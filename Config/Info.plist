@@ -6,6 +6,10 @@
 <dict>
 	<key>AppWebsiteURL</key>
 	<string>$(APP_WEBSITE)</string>
+	<key>AppCapabilitiesURL</key>
+	<string>$(APP_CAPABILITIES_URL)</string>
+	<key>AppCapabilitiesPublicKey</key>
+	<string>$(APP_CAPABILITIES_PUBLIC_KEY)</string>
 	<!-- Otomasyon (Apple Events) izin istemindeki açıklama; çevirisi Lirevo/InfoPlist.xcstrings. -->
 	<!-- Sistem sesi (Core Audio process tap) izin istemindeki açıklama; çevirisi Lirevo/InfoPlist.xcstrings. -->
 	<key>NSAudioCaptureUsageDescription</key>

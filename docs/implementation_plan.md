@@ -210,7 +210,7 @@ Kullanıcı kararı (2026-12-18): M8'den önce söz stilleri çoğaltılır. Ön
 |---|---|---|
 | M8-T1 | Performans geçişi: Instruments, `os_signpost`; bütçeler (`trd.md` §6) | Ölçüm raporu `docs/manual_tests/M8.md`; %5 hedefi gerçekçi değildi, bütçe ölçüme göre güncellendi; Verimli/Akıcı ayarı ve boş kare atlama (kullanıcı kararı 2026-12-19) |
 | M8-T2 | Hata enjeksiyonu testleri: her alt sistemi tek tek kapat (`app_flow.md` §13) | Hiçbirinde çökme yok, beklenen düşük mod (`LIREVO_FAULTS`, `FaultInjectionTests`; elle `docs/manual_tests/M8.md`) |
-| M8-T3 | `CapabilitiesService` (imzalı JSON, son geçerli kopya) | İmza bozuk dosya reddediliyor |
+| M8-T3 | `CapabilitiesService` (imzalı JSON, son geçerli kopya) | İmza bozuk dosya reddediliyor (`CapabilitiesServiceTests`); açık: anahtar üretimi ve barındırma adresi (kullanıcı), ardından canlı deneme (`docs/manual_tests/M8.md`) |
 | ~~M8-T4~~ | Kaldırıldı: lisans sistemi yok (açık kaynak) | — |
 | M8-T5 | Sparkle (EdDSA, appcast, kilitliyken ertele) | Eski sürümden güncelleme testi |
 | M8-T6 | `release.sh`: arşiv → Developer ID imza → notarize → staple → dmg → appcast | Temiz bir Mac'te Gatekeeper uyarısız açılış |

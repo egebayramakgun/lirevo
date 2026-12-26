@@ -51,7 +51,6 @@ import Testing
         {
           "schema": 1,
           "issuedAt": "2026-11-07T00:00:00Z",
-          "minAppVersion": "1.0.0",
           "features": {
             "lockScreenBridge": { "enabled": true, "blockedOSBuilds": ["25C5048a"], "blockedAppVersions": [] },
             "lrclibProvider": { "enabled": true },

@@ -98,7 +98,7 @@ import Testing
     /// değişince simgeler yeniden kurulur.
     @Test func iconsArriveAfterLyricsAndFollowTheTrack() async throws {
         let defaults = Self.freshDefaults()
-        let mapper = SymbolMapper(database: nil, flags: FeatureFlags(enabled: []), symbolExists: { _ in true })
+        let mapper = SymbolMapper(database: nil, flags: LiveFlags(FeatureFlags(enabled: [])), symbolExists: { _ in true })
         let c = LyricsOverlayController(eventBus: EventBus(), position: { 1.5 }, idleDelay: .seconds(30), defaults: defaults,
                                         symbols: mapper, reduceMotion: { false })
         defer { c.stop() }
