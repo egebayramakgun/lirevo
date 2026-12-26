@@ -42,7 +42,7 @@ extension GPUSuites {
         #expect(rm.new.offset == 0 && rm.new.alpha > 0 && rm.new.alpha < 1)
     }
 
-    @Test func gpuTimeAtStageSize() throws {
+    @Test(.realGPU) func gpuTimeAtStageSize() throws {
         let renderer = try LyricsMetalRenderer()
         let size = CGSize(width: 1728, height: 1117)
         let appearance = LyricsAppearance(fontSize: size.height * 0.07, maxWidth: size.width * 0.7, scrimOpacity: 0.35)

@@ -378,7 +378,7 @@ extension GPUSuites {
     @Test func shipReduceMotion() throws { try snapshots.assertSnapshot(try ship(at: 6.6, reduceMotion: true), "ship-reduce-motion") }
 
     /// Kare başına GPU süresi < 2 ms (S6 ölçütü; lensin tam ekran ara dokusu yok). Sahne Modu boyutu, 2x, zemin açık.
-    @Test func gpuTimeAtStageSize() throws {
+    @Test(.realGPU) func gpuTimeAtStageSize() throws {
         let renderer = try LyricsMetalRenderer()
         let size = CGSize(width: 1728, height: 1117)
         let appearance = LyricsAppearance(fontSize: size.height * 0.07, maxWidth: size.width * 0.7, scrimOpacity: 0.35)

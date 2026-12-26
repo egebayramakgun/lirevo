@@ -147,7 +147,7 @@ extension GPUSuites {
     }
 
     /// Kare başına GPU süresi < 2 ms, Sahne Modu boyutunda (2x), uzun satırda.
-    @Test func gpuTimeAtStageSize() throws {
+    @Test(.realGPU) func gpuTimeAtStageSize() throws {
         let renderer = try LyricsMetalRenderer()
         let size = CGSize(width: 1728, height: 1117)
         let appearance = LyricsAppearance(fontSize: size.height * 0.07, maxWidth: size.width * 0.7, scrimOpacity: 0.35)

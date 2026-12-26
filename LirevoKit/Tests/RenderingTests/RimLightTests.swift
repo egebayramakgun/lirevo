@@ -180,7 +180,7 @@ extension GPUSuites {
     }
 
     /// Kabul ölçütü (M4-T2): 5K ekranda GPU ≤ 1 ms. 2560×1440 pt @2x = 5120×2880 px, varsayılan parametreler.
-    @Test func fiveKFrameFitsGPUBudget() throws {
+    @Test(.realGPU) func fiveKFrameFitsGPUBudget() throws {
         let renderer = try RimLightRenderer()
         let geometry = RimGeometry(screenSize: CGSize(width: 2560, height: 1440), cornerRadius: 0, params: RimParams())
         // Üç tur, en iyi turun medyanı: paralel çalışan testlerin (snapshot çizimi) GPU yükü sonucu bozmasın.
