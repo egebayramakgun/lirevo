@@ -94,6 +94,25 @@ struct LockScreenActivationTests {
         #expect(bridge.spaces.isEmpty)
     }
 
+    /// Uzaktan kapalıyken anahtara basmak önceki tercihi ve başarısız kaydı silmez (M8-T3 canlı deneme).
+    @Test func remoteBlockKeepsPreferenceAndFailure() async throws {
+        let defaults = freshDefaults(), probes = FakeProbes()
+        defaults.set(true, forKey: LockScreenActivation.preferenceKey)
+        #expect(await make(probes: probes, defaults: defaults, enabled: false).enable() == .unavailable(.disabledRemotely))
+        let restored = make(probes: probes, defaults: defaults)
+        await restored.refresh()
+        #expect(restored.state == .enabled)
+
+        try await probes.storeLockScreenProbe(LockScreenProbeRecord(osBuild: "B1", result: .failed, detail: "x"))
+        await make(probes: probes, defaults: defaults, enabled: false).enable()
+        #expect(await probes.result("B1") == .failed)
+
+        // Hiç açılmamışsa açılmış sayılmaz.
+        let fresh = freshDefaults()
+        await make(defaults: fresh, enabled: false).enable()
+        #expect(!fresh.bool(forKey: LockScreenActivation.preferenceKey))
+    }
+
     /// Açılışta: tercih açıksa koşullar yeniden değerlendirilir (ör. macOS güncellendi); kapalıysa kapalı.
     @Test func refreshOnLaunch() async {
         let defaults = freshDefaults()

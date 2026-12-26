@@ -134,10 +134,11 @@ final class LockScreenActivation {
     func enable() async -> State {
         let verdict = await eligibility()
         guard verdict.isEligible else {
-            if verdict == .disabledRemotely {
+            // Başarısız öz-test ya da kilitte çökme kaydının üstüne yazılmaz: uzaktan geri açılınca o engel sürmeli.
+            if verdict == .disabledRemotely, (try? await probes.lockScreenProbe(osBuild: osBuild))?.result != .failed {
                 try? await probes.storeLockScreenProbe(LockScreenProbeRecord(osBuild: osBuild, result: .disabledRemote))
             }
-            defaults.set(false, forKey: Self.preferenceKey)
+            // Tercihe dokunulmaz: daha önce açıksa engel kalkınca katman kendiliğinden geri gelir.
             state = .unavailable(verdict)
             Log.logger(.lockScreen).info("Kilit ekranı açılamadı: \(String(describing: verdict), privacy: .public)")
             return state
