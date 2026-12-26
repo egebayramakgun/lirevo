@@ -84,7 +84,8 @@ swift run --package-path Tools/LirevoBench -c release LirevoBench symbols --out 
 
 # Uzaktan kapatma dosyası: anahtar (kullanıcı çalıştırır; gizli anahtar Keychain'de), imzalama, araç denemesi
 swift Tools/Capabilities/capabilities.swift keygen
-swift Tools/Capabilities/capabilities.swift sign capabilities.json
+swift Tools/Capabilities/capabilities.swift sign site/capabilities.json
+Tools/Capabilities/verify_site.sh   # yayındaki imza denetimi (OpenSSL 3)
 swift Tools/Capabilities/capabilities.swift selftest
 
 # Loglar

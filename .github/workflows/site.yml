@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# M8-T3: `site/` klasörünü GitHub Pages'e yayınlar (https://lirevo.app): açılış sayfası ve imzalı capabilities.json.
+# Gizli anahtar gerektirmez; dosya yerelde imzalanır (Tools/Capabilities).
+# Depo ayarı: Settings > Pages > Source: GitHub Actions, Custom domain: lirevo.app.
+
+name: Site
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to GitHub Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify capabilities signature
+        run: Tools/Capabilities/verify_site.sh
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "issuedAt": "2026-12-26T00:00:00Z",
+  "features": {
+    "lockScreenBridge": { "enabled": true, "blockedOSBuilds": [], "blockedAppVersions": [] },
+    "lrclibProvider": { "enabled": true },
+    "symbolMapperML": { "enabled": true }
+  },
+  "message": null
+}

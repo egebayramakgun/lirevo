@@ -455,6 +455,7 @@ Ed25519 ile imzalı; imza `capabilities.json.sig` dosyasında. Uygulama yalnızc
 - `message` düz metindir, 300 karakterde kesilir; kullanıcı kapatınca aynı mesaj bir daha gösterilmez.
 - `minAppVersion` kaldırıldı (M8-T3): anlamı belirsizdi. Kapatma dosyası her sürüme uygulanır, güncelleme eşiği Sparkle'ın işi, sürüme özel kapatma `blockedAppVersions` ile. Dosyada bulunursa yok sayılır.
 - Adres ve açık anahtar `Config/App.xcconfig`: `APP_CAPABILITIES_URL`, `APP_CAPABILITIES_PUBLIC_KEY`. İkisi de dolu değilse servis kapalı, istek yapılmaz.
+- Barındırma: `site/` klasörü GitHub Pages'ten `https://lirevo.app`'te yayınlanır (`.github/workflows/site.yml`; alan adı kullanıcının, 2026-12-26). Yayından önce `Tools/Capabilities/verify_site.sh` imzayı uygulamaya gömülen anahtarla doğrular.
 - İmzalama: `swift Tools/Capabilities/capabilities.swift keygen | sign <dosya> | verify`. Gizli anahtar yalnız Keychain'de.
 
 ## 9. Gizlilik envanteri
