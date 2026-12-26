@@ -44,6 +44,7 @@ public final class AudioTapSession: AudioCaptureSource, @unchecked Sendable {
     deinit { stop() }
 
     public func start(writer: AudioRingWriter) throws {
+        if FaultInjection.isActive(.noAudioTap) { throw AudioTapError.createTap(-1) }
         lock.lock(); defer { lock.unlock() }
         stopLocked()
 

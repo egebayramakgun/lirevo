@@ -199,7 +199,7 @@ public final class LyricsMetalRenderer {
     /// Cihaz başına derlenmiş kütüphane.
     private static let libraries = OSAllocatedUnfairLock(initialState: [ObjectIdentifier: MTLLibrary]())
 
-    public init(device: MTLDevice? = MTLCreateSystemDefaultDevice()) throws {
+    public init(device: MTLDevice? = FaultInjection.isActive(.noMetal) ? nil : MTLCreateSystemDefaultDevice()) throws {
         guard let device, let queue = device.makeCommandQueue() else { throw LyricsMetalError.noDevice }
         self.device = device
         self.queue = queue

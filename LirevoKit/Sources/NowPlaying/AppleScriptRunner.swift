@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+import Core
 import Foundation
 import os
 
@@ -112,7 +113,8 @@ final class AppleScriptRunner: Sendable {
         _ source: String, timeout: TimeInterval = 0.75,
         parse: @escaping @Sendable (NSAppleEventDescriptor) throws -> T
     ) async throws -> T {
-        try await Self.executor.run(gate: gate, timeout: timeout) {
+        if FaultInjection.isActive(.scriptTimeout) { throw NowPlayingError.timedOut }
+        return try await Self.executor.run(gate: gate, timeout: timeout) {
             try parse(try Self.execute(source))
         }
     }

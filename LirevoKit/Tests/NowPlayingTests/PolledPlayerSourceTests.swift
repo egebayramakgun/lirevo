@@ -220,6 +220,24 @@ private func next(_ stream: AsyncStream<SourceUpdate>, _ count: Int) async -> [S
         #expect(await source.health == .ok)
     }
 
+    /// M8-T2 hata enjeksiyonu: `noAutomation` reddedilmiş izin gibi davranır (script gönderilmez), `scriptTimeout`
+    /// AppleScript çağrısını zaman aşımına düşürür; ikisi de çökmeden geri çekilir.
+    @Test func injectedFaults() async throws {
+        let driver = FakeDriver()
+        driver.state.withLock { $0.playback = [playing(1)]; $0.track = .success(song) }
+        await FaultInjection.$override.withValue([.noAutomation]) {
+            let source = makeSource(driver)
+            #expect(await source.poll() == 5)
+            #expect(driver.state.withLock { $0.playbackReads } == 0)
+            #expect(await source.health == .unavailable(reason: PolledPlayerSource.HealthReason.automationDenied))
+        }
+        await FaultInjection.$override.withValue([.scriptTimeout]) {
+            await #expect(throws: NowPlayingError.timedOut) {
+                try await AppleScriptRunner().run("return 1") { $0.int32Value }
+            }
+        }
+    }
+
     @Test func unknownPermissionStatusNeverScriptsAndCountsAsFailure() async {
         let driver = FakeDriver()
         driver.state.withLock { $0.automation = .unknown(-1712); $0.playback = [playing(1)]; $0.track = .success(song) }

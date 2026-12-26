@@ -275,6 +275,8 @@ flowchart TD
 | Ekran tak/çıkar | Pencereler geçersiz | Yeniden kurulum, sahne kesintisiz |
 | AppleScript zaman aşımı | Pozisyon güncel değil | Tahmin devam eder, geri çekilme |
 
+Hata enjeksiyonu (M8-T2, yalnız Debug): `LIREVO_FAULTS` ortam değişkeni (`noMetal`, `noAudioTap`, `noNetwork`, `badDatabase`, `noAutomation`, `scriptTimeout`, `all`) satırları gerçek uygulamada taklit eder (`Core/FaultInjection.swift`). Testler görev yerel geçersiz kılmayla (`FaultInjection.$override`) her satırı tek tek ve hepsini birlikte dener (`FaultInjectionTests` ve paketteki `*FaultTests`).
+
 ## 14. Güncelleme akışı
 
 - Sparkle günlük kontrol → bildirim → "Yükle ve yeniden başlat". Kilitliyken veya Stage'de güncelleme penceresi gösterilmez, sonraya ertelenir.

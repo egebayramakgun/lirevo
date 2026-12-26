@@ -23,6 +23,7 @@ public struct ITunesArtworkLookup: Sendable {
         configuration.httpAdditionalHeaders = ["User-Agent": userAgent]
         let session = URLSession(configuration: configuration)
         self.init(country: country) { url in
+            if FaultInjection.isActive(.noNetwork) { throw URLError(.notConnectedToInternet) }
             let (data, response) = try await session.data(from: url)
             guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
             return data

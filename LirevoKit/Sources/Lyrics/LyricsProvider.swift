@@ -98,6 +98,7 @@ public enum HTTP {
         let session = URLSession(configuration: configuration)
         return { request in
             guard request.url?.scheme == "https" else { throw URLError(.appTransportSecurityRequiresSecureConnection) }
+            if FaultInjection.isActive(.noNetwork) { throw URLError(.notConnectedToInternet) }
             let (data, response) = try await session.data(for: request)
             guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
             return (data, http)

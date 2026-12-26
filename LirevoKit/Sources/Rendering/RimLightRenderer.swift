@@ -46,7 +46,7 @@ public final class RimLightRenderer: @unchecked Sendable {
     /// Cihaz başına derlenmiş kütüphane (derleme ~10–50 ms, bir kez).
     private static let libraries = OSAllocatedUnfairLock(initialState: [ObjectIdentifier: MTLLibrary]())
 
-    public init(device: MTLDevice? = MTLCreateSystemDefaultDevice()) throws {
+    public init(device: MTLDevice? = FaultInjection.isActive(.noMetal) ? nil : MTLCreateSystemDefaultDevice()) throws {
         guard let device, let queue = device.makeCommandQueue() else { throw RimLightError.noDevice }
         self.device = device
         self.queue = queue

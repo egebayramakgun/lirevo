@@ -150,7 +150,8 @@ public actor PolledPlayerSource: NowPlayingSource {
         }
         if !hasAccess {
             // Script göndermeden önce: istem açmayan izin kontrolü.
-            switch await driver.automationStatus() {
+            // M8-T2: `noAutomation` hatası reddedilmiş izni taklit eder.
+            switch FaultInjection.isActive(.noAutomation) ? .denied : await driver.automationStatus() {
             case .granted:
                 break
             case let .unknown(code):

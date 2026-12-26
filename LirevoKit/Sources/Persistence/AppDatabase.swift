@@ -37,6 +37,7 @@ public actor AppDatabase: HealthReporting {
     public static func open(at url: URL, eventBus: EventBus? = nil) -> AppDatabase {
         let log = Log.logger(.persistence)
         do {
+            if FaultInjection.isActive(.badDatabase) { throw CocoaError(.fileReadCorruptFile) }
             try FileManager.default.createDirectory(
                 at: url.deletingLastPathComponent(), withIntermediateDirectories: true
             )
