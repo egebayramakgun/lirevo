@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "issuedAt": "2026-12-26T00:00:00Z",
+  "issuedAt": "2026-12-26T14:04:29Z",
   "features": {
-    "lockScreenBridge": { "enabled": true, "blockedOSBuilds": [], "blockedAppVersions": [] },
+    "lockScreenBridge": { "enabled": false, "blockedOSBuilds": [], "blockedAppVersions": [] },
     "lrclibProvider": { "enabled": true },
     "symbolMapperML": { "enabled": true }
   },
-  "message": null
+  "message": "Test: the lock screen layer is turned off remotely. / Test: kilit ekranı katmanı uzaktan kapatıldı."
 }
